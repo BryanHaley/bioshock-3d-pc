@@ -1,0 +1,13 @@
+# The original game is never committed: put your own copy here
+/original/
+/build/
+*.o
+*.mod
+*.dat
+__pycache__/
+
+# Where things are on this machine
+CMakeUserPresets.json
+
+# Zips made for sharing
+/dist/
