@@ -237,18 +237,6 @@ static void ApplyEvent(const MidiEvent &event, Channel *channels, std::vector<Vo
 
 bool Music_IsMusic(const unsigned char *data, int size) { return size > 14 && memcmp(data, "MThd", 4) == 0; }
 
-// One of the game's pieces has the softest loudness on every note, which nobody could hear. Those play at half.
-static void FixSilentNotes(std::vector<MidiEvent> *events) {
-  auto is_loud_note = [](const MidiEvent &event) { return event.status >> 4 == 9 && event.second > 1; };
-  if (std::none_of(events->begin(), events->end(), is_loud_note)) {
-    for (MidiEvent &event : *events) {
-      if (event.status >> 4 == 9 && event.second == 1) {
-        event.second = 64;
-      }
-    }
-  }
-}
-
 struct MusicPlayer {
   std::vector<MidiEvent> events;
   Channel channels[CHANNELS];
@@ -280,7 +268,6 @@ void Music_Start(const unsigned char *data, int size) {
   }
   std::stable_sort(player.events.begin(), player.events.end(),
                    [](const MidiEvent &a, const MidiEvent &b) { return a.tick < b.tick; });
-  FixSilentNotes(&player.events);
   for (int i = 0; i < SINE_SIZE; i++) {
     sines[i] = sinf(TURN * i / SINE_SIZE);
   }
