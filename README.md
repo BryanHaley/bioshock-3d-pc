@@ -161,4 +161,4 @@ Good places to start reading: `app.cpp`, `game.cpp`, `level.cpp` and `player.cpp
 - Some functions are still plain ones that take a struct, where the class they belong to isn't clear.
 - The recorded game runs 913 of the functions. The others have been compared one by one with made-up inputs, but not in play.
 
-For personal use. The game belongs to its owners. SDL is under the zlib licence and Dear ImGui under the MIT licence; both come with their own licence files in `external/`.
+The rebuilt code is MIT licensed. The game assets (not shared here) belong to its owners. SDL is under the zlib licence and Dear ImGui under the MIT licence; both come with their own licence files in `external/`.
