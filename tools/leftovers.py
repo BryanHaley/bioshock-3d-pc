@@ -1,4 +1,4 @@
-"""leftovers.py <original module> <out.o>: an object file with everything in the original game that has no C source:
+"""leftovers.py <original module> <out.o> <objects... or @list>: an object file with everything in the original game that has no source:
 the classes' method tables, the constants, the variables' first values and the small routines marked "original" in
 names.csv. Every reference in them is left to the linker, so they can end up at any address."""
 import bisect
@@ -6,6 +6,7 @@ import struct
 import sys
 
 from link import BASE, Module, library_ways
+import objects
 from objects import ABSOLUTE, CALL, RELATIVE, word
 from symbols import Symbols
 
@@ -25,10 +26,18 @@ def branch_target(at, instruction):
 
 
 class Leftovers:
-    def __init__(self, module, symbols):
+    def __init__(self, module, symbols, compiled):
         self.module, self.body, self.symbols = module, module.original, symbols
-        self.own = sorted((a - BASE, a - BASE + symbols.size[n]) for a, n in symbols.functions.items())
-        self.names = {a - BASE: n for n, a in symbols.address.items()}
+        self.own = sorted((a - BASE, a - BASE + size) for a, size in symbols.size.items())
+        self.names, self.also = {}, []
+        for name, address in symbols.address.items():
+            if name in symbols.tables:                          # the compiler makes these tables again
+                continue
+            if address - BASE in self.names:
+                self.also.append((address - BASE, name))
+            if address - BASE not in self.names or name in compiled:
+                self.names[address - BASE] = name
+        self.compiled = compiled
         self.library = {(a & ~1) - BASE: n for n, a in reversed(symbols.library.items())}
         self.library.update({at: self.library[target] for target, at in library_ways(module).items() if target in self.library})
         self.originals = sorted(a - BASE for a in symbols.originals)
@@ -183,9 +192,9 @@ class Leftovers:
                     mark(now, at, i)
                     was = now
         local = len(symbols)
-        for at, name in sorted(self.names.items()):
+        for at, name in sorted(set(self.names.items()) | set(self.also)):
             i = self.section_of(at)
-            if i is not None and at not in mine:
+            if i is not None and at not in mine and name not in self.compiled:
                 index[name] = len(symbols)
                 kind = 2 if at in self.originals else 1
                 symbols.append(struct.pack("<IIIBBH", text(name), at - self.sections[i][0], 0, 16 | kind, 0, i + 1))
@@ -229,8 +238,9 @@ class Leftovers:
         open(path, "wb").write(out + b"".join(heads))
 
 
-def main(original, out):
-    leftovers = Leftovers(Module(original), Symbols())
+def main(original, out, paths):
+    compiled = {f.name for path in paths for f in objects.read(path) if not f.private}
+    leftovers = Leftovers(Module(original), Symbols(), compiled)
     leftovers.write(out)
     for target in sorted(set(leftovers.lost)):
         print(f"nothing is known about {BASE + target:#x}")
@@ -238,4 +248,4 @@ def main(original, out):
 
 
 if __name__ == "__main__":
-    sys.exit(main(*sys.argv[1:3]))
+    sys.exit(main(sys.argv[1], sys.argv[2], sys.argv[3:] if sys.argv[3][:1] != "@" else open(sys.argv[3][1:]).read().split()))

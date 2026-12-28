@@ -2,21 +2,29 @@
 #define MEMORY_H
 
 #include "common.h"
+#include "menu_screens.h"
 
-struct Buffer {
+class Buffer {
+public:
+  void Destroy(int free_memory);
+  void TextBufferDestroy(int free_memory);
+
   int length;
   int length_2;
   unsigned char unknown_8;
   char reserved_9[3];
 };
 
-struct MemoryTracker {
-  Block103 *unknown_0;
-  Block *unknown_4;
-  unsigned int unknown_8;
-};
+class MemoryTracker {
+public:
+  MemoryTracker(int owner);
 
-struct Tracker {
+  void AddAllocation(int size, int address, char *path, int line);
+  void RecordFree(int address, int file_name, int line);
+  void SetAllocation(int size, int address, char *path, int line, int index);
+  int ReportLeaks();
+  int TallyByKind(Vec3 *totals);
+
   Owner8 *owner;
   Entries2 *entries;
   int entry_count;
@@ -28,13 +36,6 @@ struct Arrays {
   int reserved_0[7];
   int unknown_1c;
   int result;
-};
-
-struct Bytes {
-  unsigned char unknown_0;
-  unsigned char unknown_1;
-  unsigned char unknown_2;
-  unsigned char unknown_3;
 };
 
 struct Entries2 {
@@ -64,45 +65,92 @@ struct Block {
   int unknown_10c;
 };
 
-struct SlotTable {
-  Owner *owner;
-  int reserved_4[2];
-  String unknown_c;
-  int reserved_10[2];
-  int unknown_18;
-  int reserved_1c[3];
-  TrackEntries *entries;
+class HeapArray {
+public:
+  ~HeapArray();
+
+  int Load(unsigned int length, PngBytes *data);
+
+  int reserved_0;
+  Palette *palette;
+};
+
+class IntCell {
+public:
+  IntCell();
+
+  int reserved_0;
+};
+
+class RecordTable {
+public:
+  RecordTable();
+
+  int Add(int kind, Vec3 *position, int particle_count, Entity *owner);
+  void FreeSlot(int slot_index);
+  void SetQuadTextureRect(TexturedQuad *quad, int left, int top, int right, int bottom);
+  void SortByDistance();
+  void UpdateAndRender();
+  void Destroy(int free_memory);
+  void Load();
+
+  short free_slot;
+  short saved_frame;
+  short saved_frame_2;
+  char reserved_6[2];
+  int reserved_8[9];
+  TexturedQuad *particle_quad;
+  PlayerView19 *player;
+  Sprites2 *sprites;
+  unsigned char active_count;
+  char reserved_39[3];
+  Vec3 offset_4;
+  int reserved_48[137];
+  EffectModel **splicer_shocks;
+  EffectModel **turret_shocks;
+  EffectModel **bot_shocks;
+  EffectModel **camera_shocks;
+  EffectModel **big_daddy_shocks;
+  EffectModel **water_sparks;
+  WaterBolts **water_bolts;
+};
+
+class SmallEntry {
+public:
+  SmallEntry();
+
+  int reserved_0;
+  int range;
+  int reserved_8[5];
+};
+
+class SoundPromptScreen : public Screen {
+public:
+  SoundPromptScreen();
+  virtual ~SoundPromptScreen() {}
+  virtual int Update(int argument1);
+  virtual int Render();
+
+  int unknown_4;
+  int unknown_8;
+};
+
+class TriggerSounds {
+public:
+  void Destroy(int should_free);
+
+  int reserved_0[375];
 };
 
 extern const char Object_methods[];
 extern const char table[];
 
-Tracker *MemoryTracker_Create(Tracker *, int);
-void MemoryTracker_AddAllocation(Tracker *, int, int, char *, int);
-Tracker *MemoryTracker_FindAllocations(Tracker *, int, int *, int *);
-void MemoryTracker_RecordFree(Tracker *, int, int, int);
-void MemoryTracker_SetAllocation(Tracker *, int, int, char *, int, int);
-int operator_delete(int);
-int operator_delete_array(int);
-BoundingBox *operator_new(int);
-BoundingBox *operator_new_array(int);
-int Memory_ReportLeaks(MemoryTracker *);
-int Memory_TallyByKind(Tracker *, Vec3 *);
-void SlotTable_Release(SlotTable *);
-int SlotTable_Destroy(SlotTable *, int);
-BoundingBox *SmallRecord_Create(BoundingBox *);
-BoundingBox *SmallRecord_Construct(BoundingBox *);
-int ArrayHolder_Destroy(Holder *, int);
-int Buffer_Destroy(Buffer *, int);
+MemoryTracker *MemoryTracker_FindAllocations(MemoryTracker *, int, int *, int *);
+SmallRecord *SmallRecord_Create(SmallRecord *);
+SmallRecord *SmallRecord_Construct(SmallRecord *);
 int Bytes_Delete(int, int);
-Object *Flag_Create(Object *);
-int HeapArray_Destroy(Array *, int);
-void IntCell_Create(int *);
-BoundingBox *Pointer_Create(BoundingBox *, int *);
-BoundingBox *RecordTable_Create(BoundingBox *);
-int SlotArrays_Destroy(Arrays *, int);
-int SlotGroup_Destroy(Group *, int);
-BoundingBox *SmallEntry_Create(BoundingBox *);
-BoundingBox *SmallObject_Destroy(BoundingBox *, int);
+Pointer *Pointer_Create(Pointer *, int *);
+void SlotArrays_Destroy(Arrays *, int);
+void SlotGroup_Destroy(Group *, int);
 
 #endif

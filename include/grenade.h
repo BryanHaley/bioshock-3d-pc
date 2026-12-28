@@ -3,19 +3,24 @@
 
 #include "common.h"
 #include "enemy.h"
+#include "entity.h"
 
-struct Grenade {
-  int methods;
-  int reserved_4[16];
-  unsigned short sector;
-  char reserved_46[34];
-  int position;
-  int reserved_6c[2];
-  int is_solid;
-  int reserved_78[10];
-  int radius;
-  int reserved_a4[40];
-  Entity *thrower;
+class Grenade : public Entity {
+public:
+  Grenade();
+  virtual ~Grenade();
+  virtual int Update(BaseEngine *engine);
+  virtual int Render();
+  virtual int HandleMessage(EntityMessage *message, int extra);
+  virtual int UpdateFloorHeight();
+  virtual int Reset();
+
+  void Explode(Vec3 *position);
+  int Fly();
+  int Throw(Vec3 *start, Vec3 *direction, AnimatedEntity *thrower, int speed);
+
+  int reserved_140;
+  AnimatedEntity *thrower;
   int reserved_148[6];
   int unknown_160;
   Model *model;
@@ -26,13 +31,14 @@ struct Grenade {
   int has_bounced;
   int is_exploding;
   Vec3 origin;
-  Vec3 previous_position;
+  Vec3 previous_position_2;
   Vec3 direction;
   Vec3 offset;
   unsigned char speed;
   char reserved_1b1[3];
   Holder4 *holder;
   int unknown_1b8;
+  int reserved_1bc[3];
 };
 
 struct Trajectory {
@@ -88,17 +94,6 @@ struct UseState {
 
 extern const char Grenade_methods[];
 
-Grenade *Grenade_Create(Grenade *);
-void Grenade_Explode(Grenade *, Vec3 *);
-int Grenade_Fly(Grenade *);
-int Grenade_HandleMessage(Grenade *, EntityMessage *);
-int Grenade_Render(Grenade *);
-int Grenade_Reset(void);
-int Grenade_Throw(Grenade *, Vec3 *, Vec3 *, Entity *, int);
-int Grenade_Update(Grenade *);
-void Grenade_UpdateFloorHeight(void);
-Quad *Grenade_Destroy(Grenade *, int);
-void Trajectory_CalculatePosition(Vec3 *, Trajectory *);
 void Trajectory_CalculateSamples(Trajectory *, Vec3 *, Vec3 *);
 void Trajectory_Launch(Trajectory *, Vec3 *, Vec3 *, Entity *, int, int);
 void Trajectory_SetupLeg(Trajectory *, Vec3 *, int, UnusedValue *);

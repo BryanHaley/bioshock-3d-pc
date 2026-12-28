@@ -3,14 +3,14 @@
 #define BREW_H
 
 #define NULL 0
-typedef int (*Function)();
+typedef int (*Function)(...);
+typedef void (*VoidFunction)(...);
 typedef struct BrewHelpers BrewHelpers;
-typedef struct App App;
+class App;
 
 /* A value at a distance from an address, for the places whose type isn't known. */
 #define AT(type, base, offset) (*(type *)((int)(base) + (offset)))
 
-/* Calls a method. A class's table holds each method's distance from the table itself. */
 /* The compiler library's own helpers for arrays of objects, and its check for division by zero. */
 #define Array_Construct __vecmap1c__FPvT1iPFPv_v
 #define Array_Destruct __vecmap1ci__FPvT1iPFPvi_v
@@ -18,20 +18,16 @@ typedef struct App App;
 #define Array_Delete __vec_dtor__FPvUiPFPvi_vPFPv_v
 #define CheckDivisor __rt_divtest
 
-/* The game's own memory allocation goes by the names that the compiler library looks for. */
-#define operator_new_array __na__FUi
-#define operator_new __nw__FUi
-#define operator_delete_array __da__FPv
-#define operator_delete __dl__FPv
-
+/* Calls a method the long way, through the class's table. Used where object->Method() makes other code than the
+ * original has. A table holds each method's distance from the table itself. */
 #define VCALL(object, method) ((Function)(AT(int, AT(int, object, 0), method) + AT(int, object, 0)))
-#define VCALL_VOID(object, method) ((void (*)())(AT(int, AT(int, object, 0), method) + AT(int, object, 0)))
+#define VCALL_VOID(object, method) ((void (*)(...))(AT(int, AT(int, object, 0), method) + AT(int, object, 0)))
 
 /* Numbers with a fraction are kept as 16.16 fixed point. */
 #define FIXED_MUL(a, b) ((int)(((long long)(a) >> 1) * ((long long)(b) >> 1) >> 14))
 
 /* BREW leaves the address of its helper functions right before the game's code. */
-void game_start();
+extern "C" void game_start();
 #define GET_HELPER() (*(BrewHelpers **)((int)game_start - 4))
 #define GetApp() (GET_HELPER()->GetAppInstance())
 #define MEMMOVE (GET_HELPER()->memmove)
@@ -54,8 +50,17 @@ void game_start();
 #define AEE_GETJULIANDATE (GET_HELPER()->aee_GetJulianDate)
 #define STRSTR (GET_HELPER()->strstr)
 
-void *memcpy(void *, const void *, unsigned int);
-void __rt_memclr(void *, unsigned int);
+extern "C" void *memcpy(void *, const void *, unsigned int);
+extern "C" void __rt_memclr(void *, unsigned int);
+
+/* Builds an object in memory that is already there. */
+#define CONSTRUCT(object, type, arguments) ((object)->type::type arguments)
+
+/* For a method that must return a number in some classes, but not in this one. */
+#define RETURN_NOTHING return 0
+
+/* Entity::GetPosition, with its result put straight where it belongs. */
+#define GET_POSITION(entity, result) (VCALL_VOID(entity, ENTITY_GET_POSITION)(result, entity))
 
 /* The methods of each kind of object, as distances into its class table. */
 

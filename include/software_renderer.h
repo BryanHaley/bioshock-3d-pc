@@ -5,99 +5,117 @@
 #include "lists.h"
 #include "matrices.h"
 
-struct MeshList {
-  int reserved_0;
-  LevelMesh **level_mesh;
-  int count;
-  int capacity;
-  int unknown_10;
-};
+class RendererBase {
+public:
+  virtual ~RendererBase();
+  virtual int Initialise();
+  virtual int Shutdown();
+  virtual void BeginFrame();
+  virtual int EndFrame();
+  virtual void DrawModel(Model *model, int apply_transform);
+  virtual int Method6();
+  virtual int DrawScaledModel(Model *model, int use_scale);
+  virtual int DrawMesh(Mesh *mesh, int argument2, int argument3);
+  virtual int Method9();
+  virtual int GetWidth();
+  virtual int GetHeight();
+  virtual void DrawOpaqueMeshes();
+  virtual void DrawBlendedMeshes();
+  virtual void RenderNode();
+  virtual int Begin2D();
+  virtual RenderState *End2D();
+  virtual int SetTexture(int argument1);
+  virtual int SetDepthTest(int argument1, int argument2, int argument3, int argument4);
+  virtual int SetDepthWrite(int argument1);
+  virtual int SetLighting(int mode);
+  virtual int SetNormals(int enabled);
+  virtual int SetVertices(int argument1);
+  virtual void SetMaterial(Material *material);
+  virtual int SetBlendMode(int mode);
+  virtual int SetCulling();
+  virtual void ResetState();
+  virtual int CreateBlankTexture(int *texture_id);
+  virtual int Method28();
+  virtual int GetModelMatrix();
+  virtual int GetViewMatrix();
+  virtual int Method31();
 
-struct OpaqueMeshes {
-  int methods;
-  int result;
-};
+  int PartitionByDepth(SortedChild **items, int first, int last);
+  void SortByDepth(SortedChild **items, int first, int last);
+  void SortChildren(int skip_second_list);
 
-struct SoftwareRenderer {
-  MethodTable *renderer;
-  RenderContext *context;
-  int reserved_8[4];
-  Engine *engine;
-  int triangle_count;
-  char reserved_20[9];
-  signed char old_mode;
-  unsigned char mode;
-  unsigned char enabled;
-  int reserved_2c;
-  int unknown_30;
-  int u_step;
-  int unknown_38;
-  DrawEntry **blended_draw_entries;
-  DrawEntry **opaque_draw_entries;
-  int red_step;
-  int unknown_48;
-  Textures **textures;
-  unsigned int unknown_50;
-  int blue_step;
-  int reserved_58;
-  MeshList blended_meshes;
-  OpaqueMeshes opaque_meshes;
-  unsigned int opaque_mesh_count;
-  int reserved_7c[2];
-  TextureCache opaque_textures;
-  TextureCache blended_textures;
-  int reserved_ac[3];
-  CameraNode *width;
-  int height;
-  int bytes_per_pixel;
-  int bits_per_pixel;
-  int frame_buffer;
-  Display *display;
-  DeviceBitmap *device_bitmap;
-  CameraNode *screen_width;
-  int screen_height;
-  int value_h;
-  DeviceDib *device_dib;
-  DepthSurface *depth_surface;
-  ColourSurface *colour_surface;
-};
-
-struct Array3 {
-  int methods;
-  int result;
-};
-
-struct RendererBase {
-  MethodTable *method_table;
   int reserved_4;
   int green_scale;
   int blue_scale;
   int alpha_scale;
   Log *log;
-  Engine *engine;
-  int unknown_1c;
+  GameEngine *engine;
+  int triangle_count;
   int reserved_20[2];
-  unsigned char unknown_28;
-  unsigned char unknown_29;
-  unsigned char unknown_2a;
-  unsigned char unknown_2b;
+  unsigned char offset;
+  signed char old_mode;
+  unsigned char mode;
+  unsigned char enabled;
   unsigned char unknown_2c;
   char reserved_2d[3];
   int unknown_30;
   int unknown_34;
-  int reserved_38;
-  int unknown_3c;
-  int unknown_40;
-  int reserved_44;
-  int unknown_48;
-  int zero;
-  int unknown_50;
-  int unknown_54;
-  int unknown_58;
-  StringArray string_array;
+  int unknown_38;
+  DrawNode **blended_draw_entries;
+  DrawNode **opaque_draw_entries;
+  unsigned short unknown_44;
+  char reserved_46[2];
+  ColourArray unknown_48;
   StringArray string_array_2;
   ItemArray item_array;
   ItemArray item_array_2;
+  int reserved_ac[3];
+  CameraNode *width;
+  int height;
+  int bytes_per_pixel;
+  int bits_per_pixel;
+};
+
+class SoftwareRenderer : public RendererBase {
+public:
+  virtual ~SoftwareRenderer();
+  virtual int Initialise();
+  virtual int Shutdown();
+  virtual void BeginFrame();
+  virtual int EndFrame();
+  virtual int GetWidth();
+  virtual int GetHeight();
+  virtual int Begin2D();
+  virtual RenderState *End2D();
+  virtual int SetTexture(int argument1);
+  virtual int SetDepthTest(int argument1, int argument2, int argument3, int argument4);
+  virtual int SetDepthWrite(int argument1);
+  virtual int SetLighting(int mode);
+  virtual int SetNormals(int enabled);
+  virtual int SetVertices(int argument1);
+  virtual void SetMaterial(Material *material);
+  virtual int SetBlendMode(int mode);
+  virtual int Method28();
+  virtual int GetModelMatrix();
+  virtual int GetViewMatrix();
+  virtual int Method31();
+  virtual int Method32();
+
+  void CreateFrameBuffer(int bits_per_pixel);
+  void AddLevelMeshes(Model *level);
+  void BuildDrawLists();
+  void FreeLevel();
+  void FillRect(int left, int top, int right, int bottom, int red, int green, int blue, int alpha);
+
+  int frame_buffer;
+  Display *display;
+  DeviceBitmap *device_bitmap;
+  CameraNode *screen_width;
+  int screen_height;
+  int reserved_dc;
+  DeviceDib *device_dib;
+  DepthSurface *depth_surface;
+  ColourSurface *colour_surface;
 };
 
 struct Block3 {
@@ -120,7 +138,7 @@ struct Axis {
   int quat_x;
 };
 
-struct Copy {
+struct CopyData {
   int reserved_0[8509];
 };
 
@@ -132,12 +150,12 @@ struct Rotation {
   Block3 *unknown_10;
   int unknown_14;
   int unknown_18;
-  Copy *copy;
+  CopyData *copy;
   int unknown_20;
   int unknown_24;
   int unknown_28;
   int unknown_2c;
-  Copy *copy_2;
+  CopyData *copy_2;
   int unknown_34;
   int unknown_38;
   int unknown_3c;
@@ -165,11 +183,6 @@ struct Projection {
   int reserved_40[49];
 };
 
-struct Block10 {
-  Projection *projection;
-  int *unknown_4;
-};
-
 struct LastRow2 {
   int methods;
   int reserved_4;
@@ -180,11 +193,6 @@ struct LastRow3 {
   int methods;
   int reserved_4;
   int unknown_8;
-};
-
-struct Graphics2 {
-  int reserved_0;
-  State *state;
 };
 
 struct Renderer3 {
@@ -286,267 +294,13 @@ struct LinearLight {
   int value_4;
 };
 
-struct RenderContext {
-  int unknown_0;
-  int unknown_4;
-  int unknown_8;
-  int unknown_c;
-  int unknown_10;
-  int value;
-  int unknown_18;
-  int unknown_1c;
-  int unknown_20;
-  int smooth;
-  int unknown_28;
-  int unknown_2c;
-  int draw_enabled;
-  int unknown_34;
-  int shade_mode;
-  int reserved_3c;
-  signed char *array;
-  Texcoords *texcoords;
-  int reserved_48;
-  TransformedVertex *transformed_vertex;
-  int reserved_50;
-  unsigned int unknown_54;
-  int mode;
-  int unknown_5c;
-  int type;
-  int vertex_count;
-  int unknown_68;
-  int reserved_6c;
-  int stride;
-  int reserved_74[8];
-  TriangleIndex *triangle_index;
-  int unknown_98;
-  int reserved_9c[17];
-  unsigned short count;
-  unsigned short count_2;
-  int reserved_e4[3906];
-  int unknown_3dec;
-  int reserved_3df0[5];
-  unsigned char texture_format;
-  unsigned char mode_2;
-  char reserved_3e06[2];
-  int unknown_3e08;
-  int colour;
-  unsigned char blend_source;
-  unsigned char blend_destination;
-  char reserved_3e12[2];
-  int matrix_stack;
-  int matrix_mode;
-  unsigned char mode_3;
-  unsigned char unknown_3e1d;
-  unsigned char enabled;
-  unsigned char unknown_3e1f;
-  int reserved_3e20[4];
-  int unknown_3e30;
-  int unknown_3e34;
-  int unknown_3e38;
-  int unknown_3e3c;
-  int reserved_3e40[4];
-  int unknown_3e50;
-  int unknown_3e54;
-  int unknown_3e58;
-  int unknown_3e5c;
-  int unknown_3e60;
-  int reserved_3e64[27];
-  Stack *modelview_stack;
-  int unknown_3ed4;
-  int reserved_3ed8;
-  int stack_data;
-  int clip_left;
-  CameraNode *texture_width;
-  int clip_top;
-  int texture_height;
-  int view_left;
-  int view_right;
-  int view_top;
-  int view_bottom;
-  int near_z;
-  int far_z;
-  int reserved_3f08[1500];
-  unsigned short current_texture;
-  char reserved_567a[2];
-  int first_id;
-  signed char blend_mode;
-  char reserved_5681[3];
-  int value_2;
-  int fixed_scale;
-  short unknown_568c;
-  char reserved_568e[2];
-  unsigned int *table;
-  int reserved_5694;
-  int is_2d;
-  int value_3;
-  int mode_4;
-  Function span_routine;
-  RenderContext *render_context;
-  int unknown_56ac;
-  int unknown_56b0;
-  int unknown_56b4;
-  int unknown_56b8;
-  int unknown_56bc;
-  int unknown_56c0;
-  int unknown_56c4;
-  int unknown_56c8;
-  int unknown_56cc;
-  int unknown_56d0;
-  int unknown_56d4;
-  int unknown_56d8;
-  int unknown_56dc;
-  int unknown_56e0;
-  int unknown_56e4;
-  int unknown_56e8;
-  int unknown_56ec;
-  int unknown_56f0;
-  int unknown_56f4;
-  int unknown_56f8;
-  int unknown_56fc;
-  int unknown_5700;
-  int unknown_5704;
-  int unknown_5708;
-  int unknown_570c;
-  int unknown_5710;
-  int unknown_5714;
-  int unknown_5718;
-  int unknown_571c;
-  int unknown_5720;
-  int unknown_5724;
-  int unknown_5728;
-  int unknown_572c;
-  int unknown_5730;
-  int unknown_5734;
-  int unknown_5738;
-  int unknown_573c;
-  int unknown_5740;
-  int unknown_5744;
-  int unknown_5748;
-  int unknown_574c;
-  int unknown_5750;
-  int unknown_5754;
-  int unknown_5758;
-  int unknown_575c;
-  int unknown_5760;
-  int unknown_5764;
-  int unknown_5768;
-  int unknown_576c;
-  int unknown_5770;
-  int unknown_5774;
-  int unknown_5778;
-  int unknown_577c;
-  int unknown_5780;
-  int unknown_5784;
-  int unknown_5788;
-  int unknown_578c;
-  int unknown_5790;
-  int unknown_5794;
-  int unknown_5798;
-  int unknown_579c;
-  int unknown_57a0;
-  int unknown_57a4;
-  int unknown_57a8;
-  int unknown_57ac;
-  int unknown_57b0;
-  int unknown_57b4;
-  int unknown_57b8;
-  int unknown_57bc;
-  int unknown_57c0;
-  int unknown_57c4;
-  int unknown_57c8;
-  int unknown_57cc;
-  int unknown_57d0;
-  int unknown_57d4;
-  int unknown_57d8;
-  int unknown_57dc;
-  int unknown_57e0;
-  int unknown_57e4;
-  int unknown_57e8;
-  int unknown_57ec;
-  int unknown_57f0;
-  int unknown_57f4;
-  int unknown_57f8;
-  int unknown_57fc;
-  int unknown_5800;
-  int unknown_5804;
-  int unknown_5808;
-  int unknown_580c;
-  int unknown_5810;
-  int unknown_5814;
-  int unknown_5818;
-  int unknown_581c;
-  int unknown_5820;
-  int unknown_5824;
-  int unknown_5828;
-  int unknown_582c;
-  int unknown_5830;
-  int unknown_5834;
-  int unknown_5838;
-  int unknown_583c;
-  int unknown_5840;
-  int unknown_5844;
-  int unknown_5848;
-  int unknown_584c;
-  int unknown_5850;
-  int unknown_5854;
-  int unknown_5858;
-  int unknown_585c;
-  int unknown_5860;
-  int unknown_5864;
-  int unknown_5868;
-  int unknown_586c;
-  int unknown_5870;
-  int reserved_5874[3];
-  int unknown_5880;
-  int unknown_5884;
-  int reserved_5888[2];
-  int unknown_5890;
-  int unknown_5894;
-  int reserved_5898[2];
-  int unknown_58a0;
-  int unknown_58a4;
-  Function edge_routine;
-  int unknown_58ac;
-  int unknown_58b0;
-  int unknown_58b4;
-  int unknown_58b8;
-  int unknown_58bc;
-  int unknown_58c0;
-  int unknown_58c4;
-  int unknown_58c8;
-  int unknown_58cc;
-  int unknown_58d0;
-  int unknown_58d4;
-  int unknown_58d8;
-  int unknown_58dc;
-  int unknown_58e0;
-  int unknown_58e4;
-  int unknown_58e8;
-  int reserved_58ec[112];
-  Function step_routine;
-  int unknown_5ab0;
-  int unknown_5ab4;
-  int unknown_5ab8;
-  int unknown_5abc;
-  int unknown_5ac0;
-  int unknown_5ac4;
-  int unknown_5ac8;
-  int unknown_5acc;
-  int unknown_5ad0;
-  int unknown_5ad4;
-  int unknown_5ad8;
-  int unknown_5adc;
-  int unknown_5ae0;
-  int unknown_5ae4;
-  int unknown_5ae8;
-  int unknown_5aec;
-  int reserved_5af0[113];
-  int span_set;
-  int edge_set;
-  unsigned char bits_per_pixel;
-  char reserved_5cbd[3];
-  int near_limit;
-  int height;
+class RenderContext {
+public:
+  RenderContext(GameEngine *engine, RenderContext *unused);
+  ~RenderContext();
+
+  SoftwareRenderer *renderer;
+  RenderState *context;
 };
 
 struct Renderer4 {
@@ -558,7 +312,7 @@ struct Renderer4 {
   int reserved_54[35];
   unsigned short vertex_count;
   char reserved_e2[15854];
-  MatrixStack *matrix_stack;
+  Matrix *matrix_stack;
   int matrix_depth;
 };
 
@@ -853,17 +607,13 @@ struct Vertices2 {
   char reserved_13[29];
 };
 
-struct Graphics {
-  int *graphics_table;
-};
-
 struct Mesh {
   Octree *octree;
   int reserved_4[3];
   SecondPoint *second_point;
   int reserved_14[13];
   int *texture;
-  EdgePoint *points;
+  Vec3 *points;
   int reserved_50[2];
   Corners *corners;
   int *visible_flags;
@@ -1120,26 +870,6 @@ struct Bitmap {
   char reserved_1e[2];
 };
 
-struct Array6 {
-  int data;
-  int reserved_4[10];
-  int size;
-  int type;
-  int stride;
-};
-
-struct Texture27 {
-  int reserved_0[3];
-  int unknown_c;
-  int unknown_10;
-  int unknown_14;
-  int reserved_18[5];
-  int unknown_2c;
-  int unknown_30;
-  int key_colour;
-  int unknown_38;
-};
-
 struct DepthRange {
   int unknown_0;
   int unknown_4;
@@ -1149,10 +879,6 @@ struct DepthPointer {
   int unknown_0;
 };
 
-struct Array7 {
-  TrackEntries *entries;
-};
-
 struct Renderer12 {
   int reserved_0[4];
   int unknown_10;
@@ -1160,7 +886,7 @@ struct Renderer12 {
   int reserved_18[17];
   int unknown_5c;
   int unknown_60;
-  Matrix matrix;
+  int matrix[160856];
 };
 
 struct Dib {
@@ -1661,7 +1387,7 @@ struct SecondVertex {
   int second_word_9;
 };
 
-struct DrawState {
+struct DrawStateData {
   int unknown_0;
   int last_word;
   int last_word_2;
@@ -1761,7 +1487,15 @@ struct ThirdSaved {
   int saved_third_word_9;
 };
 
-struct BlitImage {
+class BlitImage {
+public:
+  void Draw();
+  int LockScreen();
+  void SetPosition(int x, int y);
+  void SetScale(int scale_x, int scale_y);
+  void SetSize(int width, int height);
+  void SetSourceRect(int left, int top, int right, int bottom);
+
   int x;
   int y;
   int source_x;
@@ -1809,16 +1543,12 @@ struct TopAttributes {
   int unknown_84;
 };
 
-struct Color {
+class Color {
+public:
   int red;
   int green;
   int blue;
   int alpha;
-};
-
-struct DrawEntry {
-  int mesh;
-  Vec3 view_position;
 };
 
 struct Slot26 {
@@ -1922,6 +1652,340 @@ struct Renderer {
   int far_depth;
 };
 
+class TriangleBuffer {
+public:
+  int ResetLighting();
+  void Destroy2(int should_free);
+
+  Vec3 *data;
+  signed char *array;
+  Texcoords *texcoords;
+  int reserved_c;
+  TransformedVertex *transformed_vertex;
+  int unknown_14;
+  unsigned int max_vertices;
+  int mode;
+  int unknown_20;
+  int type;
+  int vertex_count;
+  int size;
+  int type_2;
+  int stride;
+  int reserved_38[8];
+  TriangleIndex *triangle_index;
+  int clip_flags;
+  int unknown_60;
+  Matrix unknown_64;
+  unsigned short count;
+  unsigned short count_2;
+  int reserved_a8[3902];
+};
+
+struct Copy {
+  int reserved_0[8509];
+};
+
+class DrawNode {
+public:
+  DrawNode();
+
+  void Free(int should_free);
+
+  int mesh;
+  Vec3 view_position;
+};
+
+struct DrawState {
+  int unknown_0;
+  int last_word;
+  int last_word_2;
+  int last_word_3;
+  int last_word_4;
+  int unknown_14;
+  int last_word_5;
+  int last_word_6;
+  int last_word_7;
+  int last_word_8;
+  int unknown_28;
+  int last_word_9;
+  int unknown_30;
+  int unknown_34;
+  int unknown_38;
+  int unknown_3c;
+  Indices6 *indices;
+  int unknown_44;
+};
+
+class RenderState {
+public:
+  void DrawShadedTriangles(int vertex_total, int unused, RenderContext *software_renderer);
+  void DrawTexturedShadedTriangles(int unused, int unused2, RenderContext *software_renderer);
+  void InitEdgeRoutines();
+  void InitSpanRoutines();
+  void LoadIdentity();
+  void PopMatrix();
+  RenderState *PushMatrix();
+  RenderState *SelectRoutines(int capability, int value);
+  int TransformVertices(Vec3 *positions, unsigned int count, TransformedVertex *out, int scale_shift, Matrix *matrix);
+  void SetEdgeFlag(int flag, int enable);
+  RenderState *SetSpanFlag(int flag, int enable);
+  int ClipEdgeNear(ClipEdge *edge, ClippedCorner *out, int near_depth);
+  int ClipTriangleNear(int corners, ClippedVertex *out, CameraNode *unused);
+
+  int unknown_0;
+  int unknown_4;
+  int unknown_8;
+  int unknown_c;
+  int unknown_10;
+  int value;
+  int unknown_18;
+  int unknown_1c;
+  int unknown_20;
+  int smooth;
+  int unknown_28;
+  int unknown_2c;
+  int draw_enabled;
+  int unknown_34;
+  int shade_mode;
+  TriangleBuffer unknown_3c;
+  int reserved_3ddc[4];
+  int unknown_3dec;
+  int reserved_3df0[5];
+  unsigned char texture_format;
+  unsigned char mode_2;
+  char reserved_3e06[2];
+  int unknown_3e08;
+  int colour;
+  unsigned char blend_source;
+  unsigned char blend_destination;
+  char reserved_3e12[2];
+  MatrixStack *matrix_stack;
+  int matrix_mode;
+  unsigned char mode_3;
+  unsigned char unknown_3e1d;
+  unsigned char enabled;
+  unsigned char unknown_3e1f;
+  int reserved_3e20[4];
+  int unknown_3e30;
+  int unknown_3e34;
+  int unknown_3e38;
+  int unknown_3e3c;
+  int reserved_3e40[4];
+  int unknown_3e50;
+  int unknown_3e54;
+  int unknown_3e58;
+  int unknown_3e5c;
+  int unknown_3e60;
+  int reserved_3e64[27];
+  MatrixStack modelview_stack;
+  MatrixStack unknown_3ed8;
+  int clip_left;
+  CameraNode *texture_width;
+  int clip_top;
+  int texture_height;
+  int view_left;
+  int view_right;
+  int view_top;
+  int view_bottom;
+  int near_z;
+  int far_z;
+  int reserved_3f08[1500];
+  unsigned short current_texture;
+  char reserved_567a[2];
+  int first_id;
+  signed char blend_mode;
+  char reserved_5681[3];
+  int value_2;
+  int fixed_scale;
+  short unknown_568c;
+  char reserved_568e[2];
+  unsigned int *table;
+  int reserved_5694;
+  int is_2d;
+  int value_3;
+  int mode_4;
+  Function span_routine;
+  RenderState *render_context;
+  int unknown_56ac;
+  int unknown_56b0;
+  int unknown_56b4;
+  int unknown_56b8;
+  int unknown_56bc;
+  int unknown_56c0;
+  int unknown_56c4;
+  int unknown_56c8;
+  int unknown_56cc;
+  int unknown_56d0;
+  int unknown_56d4;
+  int unknown_56d8;
+  int unknown_56dc;
+  int unknown_56e0;
+  int unknown_56e4;
+  int unknown_56e8;
+  int unknown_56ec;
+  int unknown_56f0;
+  int unknown_56f4;
+  int unknown_56f8;
+  int unknown_56fc;
+  int unknown_5700;
+  int unknown_5704;
+  int unknown_5708;
+  int unknown_570c;
+  int unknown_5710;
+  int unknown_5714;
+  int unknown_5718;
+  int unknown_571c;
+  int unknown_5720;
+  int unknown_5724;
+  int unknown_5728;
+  int unknown_572c;
+  int unknown_5730;
+  int unknown_5734;
+  int unknown_5738;
+  int unknown_573c;
+  int unknown_5740;
+  int unknown_5744;
+  int unknown_5748;
+  int unknown_574c;
+  int unknown_5750;
+  int unknown_5754;
+  int unknown_5758;
+  int unknown_575c;
+  int unknown_5760;
+  int unknown_5764;
+  int unknown_5768;
+  int unknown_576c;
+  int unknown_5770;
+  int unknown_5774;
+  int unknown_5778;
+  int unknown_577c;
+  int unknown_5780;
+  int unknown_5784;
+  int unknown_5788;
+  int unknown_578c;
+  int unknown_5790;
+  int unknown_5794;
+  int unknown_5798;
+  int unknown_579c;
+  int unknown_57a0;
+  int unknown_57a4;
+  int unknown_57a8;
+  int unknown_57ac;
+  int unknown_57b0;
+  int unknown_57b4;
+  int unknown_57b8;
+  int unknown_57bc;
+  int unknown_57c0;
+  int unknown_57c4;
+  int unknown_57c8;
+  int unknown_57cc;
+  int unknown_57d0;
+  int unknown_57d4;
+  int unknown_57d8;
+  int unknown_57dc;
+  int unknown_57e0;
+  int unknown_57e4;
+  int unknown_57e8;
+  int unknown_57ec;
+  int unknown_57f0;
+  int unknown_57f4;
+  int unknown_57f8;
+  int unknown_57fc;
+  int unknown_5800;
+  int unknown_5804;
+  int unknown_5808;
+  int unknown_580c;
+  int unknown_5810;
+  int unknown_5814;
+  int unknown_5818;
+  int unknown_581c;
+  int unknown_5820;
+  int unknown_5824;
+  int unknown_5828;
+  int unknown_582c;
+  int unknown_5830;
+  int unknown_5834;
+  int unknown_5838;
+  int unknown_583c;
+  int unknown_5840;
+  int unknown_5844;
+  int unknown_5848;
+  int unknown_584c;
+  int unknown_5850;
+  int unknown_5854;
+  int unknown_5858;
+  int unknown_585c;
+  int unknown_5860;
+  int unknown_5864;
+  int unknown_5868;
+  int unknown_586c;
+  int unknown_5870;
+  int reserved_5874[3];
+  int unknown_5880;
+  int unknown_5884;
+  int reserved_5888[2];
+  int unknown_5890;
+  int unknown_5894;
+  int reserved_5898[2];
+  int unknown_58a0;
+  int unknown_58a4;
+  Function edge_routine;
+  int unknown_58ac;
+  int unknown_58b0;
+  int unknown_58b4;
+  int unknown_58b8;
+  int unknown_58bc;
+  int unknown_58c0;
+  int unknown_58c4;
+  int unknown_58c8;
+  int unknown_58cc;
+  int unknown_58d0;
+  int unknown_58d4;
+  int unknown_58d8;
+  int unknown_58dc;
+  int unknown_58e0;
+  int unknown_58e4;
+  int unknown_58e8;
+  int reserved_58ec[112];
+  Function step_routine;
+  int unknown_5ab0;
+  int unknown_5ab4;
+  int unknown_5ab8;
+  int unknown_5abc;
+  int unknown_5ac0;
+  int unknown_5ac4;
+  int unknown_5ac8;
+  int unknown_5acc;
+  int unknown_5ad0;
+  int unknown_5ad4;
+  int unknown_5ad8;
+  int unknown_5adc;
+  int unknown_5ae0;
+  int unknown_5ae4;
+  int unknown_5ae8;
+  int unknown_5aec;
+  int reserved_5af0[113];
+  int span_set;
+  int edge_set;
+  unsigned char bits_per_pixel;
+  char reserved_5cbd[3];
+  int near_limit;
+  int height;
+};
+
+class RenderTexture {
+public:
+  int reserved_0[3];
+  int unknown_c;
+  int unknown_10;
+  int unknown_14;
+  int reserved_18[5];
+  int unknown_2c;
+  int unknown_30;
+  int key_colour;
+  int unknown_38;
+};
+
 extern const char SoftwareRenderer_methods[];
 extern const char ColourArray_methods[];
 extern const char RendererBase_methods[];
@@ -1969,42 +2033,15 @@ extern unsigned char empty_text_11;
 extern unsigned char empty_text_12;
 extern int graphics_instance;
 
-int Renderer_CreateBlankTexture(int, int *);
-void Renderer_CreateFrameBuffer(SoftwareRenderer *, int);
-void Renderer_AddLevelMeshes(SoftwareRenderer *, LevelView *);
 void Renderer_BindTexture(int, int);
-void Renderer_BuildDrawLists(SoftwareRenderer *);
 int Renderer_ClearBuffers(int);
-void Renderer_ClearScreen(SoftwareRenderer *);
 void Renderer_CullTriangles(Renderer5 *);
-void Renderer_DeleteTextures(unsigned int, int *);
-void Renderer_DrawBlendedMeshes(SoftwareRenderer *);
-void Renderer_DrawMesh(SoftwareRenderer *, Mesh *);
-void Renderer_DrawModel(SoftwareRenderer *, Model *, int);
-void Renderer_DrawOpaqueMeshes(SoftwareRenderer *);
-void Renderer_DrawScaledModel(RenderContext *, AnimatedModel *, int);
-void Renderer_DrawShadedTriangles(RenderContext *, int, int, SoftwareRenderer *);
-Matrix *Renderer_DrawTexturedShadedTriangles(RenderContext *, int, int, SoftwareRenderer *);
-void Renderer_DrawTexturedTriangles(RenderContext *, int, TriangleIndex *, SoftwareRenderer *);
-RenderContext *Renderer_Enable(int);
-RenderContext *Renderer_End2D(RenderContext *);
-void Renderer_FreeLevel(SoftwareRenderer *);
-void Renderer_GenerateTextureIds(unsigned int, int *);
-void Renderer_InitEdgeRoutines(RenderContext *);
-void Renderer_InitSpanRoutines(RenderContext *);
-int Renderer_Initialise(SoftwareRenderer *);
-void Renderer_LoadIdentity(RenderContext *);
-Matrix *Renderer_MultMatrix(Matrix *);
-void Renderer_PopMatrix(RenderContext *);
-int Renderer_Present(SoftwareRenderer *);
+void Renderer_DeleteTextures(unsigned int, Texture *);
+void Renderer_DrawTexturedTriangles(RenderState *, int, TriangleIndex *, SoftwareRenderer *);
+RenderState *Renderer_Enable(int);
+void Renderer_GenerateTextureIds(unsigned int, Texture *);
 void Renderer_ProjectVertices(Renderer8 *);
-RenderContext *Renderer_PushMatrix(RenderContext *);
-int Renderer_ResetLighting(Renderer3 *);
-Matrix *Renderer_Rotate(CameraNode *, CameraNode *, CameraNode *);
-Matrix *Renderer_Scale(int, int, int);
-RenderContext *Renderer_SelectRoutines(RenderContext *, int, int);
-void Renderer_Set2DProjection(int *);
-void Renderer_SetBlendMode(SoftwareRenderer *, int);
+void Renderer_Scale(int, int, int);
 void Renderer_SetClipRect(int, int, int, int);
 void Renderer_SetClipRect2(int, int, int, int);
 void Renderer_SetColour(int, int, int, int);
@@ -2014,27 +2051,22 @@ void Renderer_SetDrawOption(int);
 void Renderer_SetEffectMode(int);
 void Renderer_SetFrustum(int, int, int, int, int, int);
 void Renderer_SetHint(int, int);
-RenderContext *Renderer_SetLight(unsigned int, int, int);
-RenderContext *Renderer_SetLightValues(unsigned int, int, LightValues *);
-void Renderer_SetLighting(SoftwareRenderer *, int);
-void Renderer_SetMaterial(SoftwareRenderer *, Material *);
-RenderContext *Renderer_SetMaterialColour(int, int, unsigned int);
+RenderState *Renderer_SetLight(unsigned int, int, int);
+RenderState *Renderer_SetLightValues(unsigned int, int, LightValues *);
+RenderState *Renderer_SetMaterialColour(int, int, unsigned int);
 void Renderer_SetMaterialVector(int, int, int);
-RenderContext *Renderer_SetMatrixMode(int);
+RenderState *Renderer_SetMatrixMode(int);
 void Renderer_SetNormalPointer(int, int, int);
-void Renderer_SetNormalsEnabled(SoftwareRenderer *, int);
 void Renderer_SetOrtho(int, int, int, int, int, int);
 void Renderer_SetPackedColour(int);
 void Renderer_SetShadeMode(int, int);
 void Renderer_SetShadeModel(int);
-RenderContext *Renderer_SetState(int, int, int);
+RenderState *Renderer_SetState(int, int, int);
 int Renderer_SetTextureImage(int, int, int, int, int, int, int, int, short *);
 int *Renderer_SetTextureParameter(int, int, int);
 void Renderer_SetUserData(int, int, int, TransformedVertex *);
 int Renderer_SetViewSize(int, int);
-void Renderer_Shutdown(SoftwareRenderer *);
 void Renderer_SortTrianglesByDepth(Renderer13 *);
-int Renderer_TransformVertices(RenderContext *, Vec3 *, unsigned int, TransformedVertex *, int, Matrix *);
 int *SoftwareRenderer_AddTriangleByteIndexed(Renderer *, int, int, int, int, int, int, int, int, int, int, int, int,
                                              int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
                                              int, int, int, int);
@@ -2044,69 +2076,55 @@ int *SoftwareRenderer_AddTriangleShortIndexed(Renderer *, int, int, int, int, in
 void SoftwareRenderer_ClipDepthByteIndexed(Renderer *, int);
 void SoftwareRenderer_ClipDepthShortIndexed(Renderer *, int);
 int SoftwareRenderer_ClipEdge(Renderer *, ClipPoint *, ClipPoint *, LeftSpanEdge *, PlanePoint *, CutPoint *);
-void SoftwareRenderer_DrawColoredSpans(Gradients *, LeftEdge *, RightEdge *, Texture9 *, unsigned short *, int, int,
-                                       Bitmap4 *);
+void SoftwareRenderer_DrawColoredSpans(TriangleGradients *, LeftEdge *, RightEdge *, Texture9 *, unsigned short *, int,
+                                       int, Bitmap4 *);
 void SoftwareRenderer_DrawElements(Renderer2 *, int *);
-void SoftwareRenderer_DrawFlatColorSpans(Gradients *, LeftEdge *, RightEdge *, unsigned short *, int, unsigned short *,
-                                         Bitmap2 *);
-void SoftwareRenderer_DrawSpansAlpha(SoftwareRenderer *, LeftEdge *, RightEdge *, Texture20 *, unsigned short *, int,
+void SoftwareRenderer_DrawFlatColorSpans(TriangleGradients *, LeftEdge *, RightEdge *, unsigned short *, int,
+                                         unsigned short *, Bitmap2 *);
+void SoftwareRenderer_DrawSpansAlpha(RenderContext *, LeftEdge *, RightEdge *, Texture20 *, unsigned short *, int,
                                      unsigned short *, Entity *);
-void SoftwareRenderer_DrawSpansAlphaSolid(SoftwareRenderer *, LeftEdge *, RightEdge *, Texture25 *, unsigned short *,
-                                          int, unsigned short *, Entity *);
-void SoftwareRenderer_DrawSpansKeyed(SoftwareRenderer *, LeftEdge *, RightEdge *, Pistol *, Pixels *, Settings *,
+void SoftwareRenderer_DrawSpansAlphaSolid(RenderContext *, LeftEdge *, RightEdge *, Texture25 *, unsigned short *, int,
+                                          unsigned short *, Entity *);
+void SoftwareRenderer_DrawSpansKeyed(RenderContext *, LeftEdge *, RightEdge *, Pistol *, Pixels *, Settings *,
                                      DepthBuffer *, Entity *);
-void SoftwareRenderer_DrawSpansLitAlpha(SoftwareRenderer *, LeftEdge *, RightEdge *, Texture23 *, unsigned short *, int,
+void SoftwareRenderer_DrawSpansLitAlpha(RenderContext *, LeftEdge *, RightEdge *, Texture23 *, unsigned short *, int,
                                         unsigned short *, Entity *);
-void SoftwareRenderer_DrawSpansPalettedKeyed(Gradients *, LeftEdge *, RightEdge *, Pistol *, unsigned short *,
+void SoftwareRenderer_DrawSpansPalettedKeyed(TriangleGradients *, LeftEdge *, RightEdge *, Pistol *, unsigned short *,
                                              Renderer10 *, int, Bitmap3 *);
-void SoftwareRenderer_DrawSpansPerspective(SoftwareRenderer *, LeftEdge *, RightEdge *, Pistol *, short *, int, int,
+void SoftwareRenderer_DrawSpansPerspective(RenderContext *, LeftEdge *, RightEdge *, Pistol *, short *, int, int,
                                            Entity *);
-void SoftwareRenderer_DrawSpansTinted(SoftwareRenderer *, LeftEdge *, RightEdge *, Pistol *, short *, int, int,
-                                      Entity *);
+void SoftwareRenderer_DrawSpansTinted(RenderContext *, LeftEdge *, RightEdge *, Pistol *, short *, int, int, Entity *);
 void SoftwareRenderer_DrawSplitTriangle(Triangle *, Renderer2 *, int *, int, int, int);
-void SoftwareRenderer_DrawTintedAlphaSpans(Gradients *, LeftEdge *, RightEdge *, Texture19 *, unsigned short *, int,
-                                           unsigned short *, Bitmap5 *);
-void SoftwareRenderer_DrawTranslucentSpans(Gradients *, LeftEdge *, RightEdge *, Pistol *, Pixels *, int, DepthBuffer *,
-                                           Bitmap6 *);
+void SoftwareRenderer_DrawTintedAlphaSpans(TriangleGradients *, LeftEdge *, RightEdge *, Texture19 *, unsigned short *,
+                                           int, unsigned short *, Bitmap5 *);
 void SoftwareRenderer_DrawTriangle(Triangle *, Renderer2 *, int *, int, int, int);
-void SoftwareRenderer_FillRect(SoftwareRenderer *, int, int, int, int, int, int, int, int);
 void SoftwareRenderer_FillSpans(int, LeftEdge *, RightEdge *, unsigned short *, int, int, Entity *);
 int SoftwareRenderer_LightVertices(Renderer7 *);
 Renderer6 *SoftwareRenderer_LoadVertices(Renderer6 *, int, int, unsigned short *);
-void SoftwareRenderer_SetEightValues(SoftwareRenderer *, int, int, int, int, int, int, int, int);
 void SoftwareRenderer_TransformVertices(Renderer4 *);
-Textures **SoftwareRenderer_Destroy(SoftwareRenderer *, int);
-Matrix *SoftwareRenderer_Destroy2(Renderer12 *, int);
-RenderContext *Render_Disable(int);
-RenderContext *Render_DisableClientState(int);
+void SoftwareRenderer_Destroy(SoftwareRenderer *, int);
+RenderState *Render_Disable(int);
+RenderState *Render_DisableClientState(int);
 void Render_DrawElements(int, int, int, TriangleIndex *);
 int Render_IsTextureName(int);
 void Render_Rotate(unsigned int, int, int, int);
-RenderContext *Render_SetBlendFunction(int, int, int);
+RenderState *Render_SetBlendFunction(int, int, int);
 void Render_SetColourPointer(int, int, int, int *);
 void Render_SetDrawMode(int);
 void Render_SetTexCoordPointer(int, int, int, ByteTextureCoords *);
 void Render_SetVertexCount(int);
 void Render_SetVertexPointer(int, int, int, Vec3 *);
-Matrix *Render_Translate(int, int, int);
+void Render_Translate(int, int, int);
 void Graphics_CallDriver(int, int, int, int, int);
 void Graphics_CallDriverFive(int, int, int, int, int);
 void Graphics_CallDriverSix(int, int, int, int, int, int);
 void Graphics_CopyTextureImage(int, int, int, int, int, int, int, int);
 void Graphics_DrawWithNineArguments(int, int, int, int, int, int, int, int, int);
 void Graphics_DrawWithSixArguments(int, int, int, int, int, int);
-SoftwareRenderer *Graphics_GetInstance(Engine *);
 void Graphics_ReadPixels(int, int, int, int, int, int, int);
 void Graphics_SetColourKey(int, int, unsigned int, int);
 void Graphics_UpdateTextureImage(int, int, int, int, int, int, int, int, int);
-SoftwareRenderer *Graphics_DestroyInstance(Graphics *);
 BlitImage *BlitImage_Create(BlitImage *);
-void BlitImage_Draw(BlitImage *);
-int BlitImage_LockScreen(BlitImage *);
-void BlitImage_SetPosition(BlitImage *, int, int);
-void BlitImage_SetScale(BlitImage *, int, int);
-void BlitImage_SetSize(BlitImage *, int, int);
-void BlitImage_SetSourceRect(BlitImage *, int, int, int, int);
 void Display_CallBlit(int, int, int, int, int, int, int, int, int);
 void Display_ClearToBlack(Display *);
 int Display_DrawText(IDisplay *, int, int, int, int, int, int, int);
@@ -2115,21 +2133,16 @@ void Mesh_FindFrontFaces(Mesh *);
 void Mesh_FindFrontFacesLargeIndexed(Mesh *);
 void Mesh_MarkOffscreenTriangles(Mesh *);
 void Mesh_SortTrianglesByDepth(SortedMesh *);
-DrawEntry *DrawNode_Allocate(DrawEntry *);
-DrawEntry *DrawNode_Free(DrawEntry *, int);
-SoftwareRenderer *RenderContext_Create(SoftwareRenderer *, Engine *, SoftwareRenderer *);
-SoftwareRenderer *RenderContext_Destroy(SoftwareRenderer *, int);
-RendererBase *RendererBase_Create(RendererBase *, Engine *);
-int RendererBase_Destroy(RendererBase *, int);
+RendererBase *RendererBase_Create(RendererBase *, GameEngine *);
 int Triangles_PartitionByDepth(int, int, int *, int *);
 void Triangles_QuickSort(int, int, int *, int *);
 void BlendRect(int, unsigned short *, int, int, int, int, int, int);
 void CallDisplayMethod(int, int, int, int, int, int, int, int);
 Color *Color_Create(Color *, int, int, int, int);
 void EdgeStepper_Setup(EdgeStepper *, Attributes *, ClipPoint *, int, int);
-RenderContext *EnableClientState(int);
-RenderContext *RenderState_Create(RenderContext *);
-void RenderTexture_Initialise(Texture27 *);
+RenderState *EnableClientState(int);
+RenderState *RenderState_Create(RenderState *);
+void RenderTexture_Initialise(RenderTexture *);
 void SetScreenQuadCorners(int);
 void SetSharedDrawValue(int);
 void TriangleGradientSetup_Compute(TriangleGradientSetup *, SetupTriangle *);

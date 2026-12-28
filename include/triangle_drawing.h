@@ -205,21 +205,32 @@ struct Texture13 {
   int u_mask;
 };
 
-struct TriangleGradients {
+class TriangleGradients {
+public:
+  void DrawTranslucentSpans(LeftEdge *left_edge, RightEdge *right_edge, Pistol *texture, Pixels *pixels, int renderer,
+                            DepthBuffer *depth_buffer, Bitmap6 *bitmap);
+  void FillPerspectiveTextured(LeftEdge *left_edge, RightEdge *right_edge, Pistol *texture, Pixels2 *pixels,
+                               int unused_value, DepthBuffer *depth_buffer, Entity *target);
+  void Setup(Triangle2D *triangle);
+  void SetupAffine(ScreenTriangle *triangle, RenderState *unused_state, int inverse_area);
+  void SetupPerspective(ScreenTriangle *triangle, RenderState *unused_state, int unused_limit);
+  void SetupPerspectiveWithArea(ScreenTriangle *triangle, RenderState *unused_state, int inverse_area);
+  void SetupShaded(ScreenTriangle *triangle, RenderState *unused_state, int unused_cross);
+
   int area;
-  int u0;
-  int u1;
-  int u2;
-  int v0;
-  int v1;
-  int v2;
-  unsigned char red0;
+  int first_u;
+  int second_u;
+  int third_u;
+  int first_v;
+  int second_v;
+  int third_v;
+  unsigned char first_red;
   unsigned char red1;
   unsigned char red2;
-  unsigned char green0;
+  unsigned char first_green;
   unsigned char green1;
   unsigned char green2;
-  unsigned char blue0;
+  unsigned char first_blue_word;
   unsigned char blue1;
   unsigned char blue2;
   unsigned char unknown_25;
@@ -228,19 +239,19 @@ struct TriangleGradients {
   int z0;
   int z1;
   int z2;
-  int du_dx;
-  int du_dy;
-  int dv_dx;
-  int dv_dy;
-  int dred_dx;
+  int u_step;
+  Block68 *du_dy;
+  int v_step;
+  Block70 *dv_dy;
+  int red_step;
   int dred_dy;
-  int dgreen_dx;
+  int green_step;
   int dgreen_dy;
-  int dblue_dx;
+  int blue_step;
   int dblue_dy;
-  int unknown_5c;
-  int unknown_60;
-  int dz_dx;
+  int alpha_step;
+  S4464 *unknown_60;
+  int depth_step;
   int dz_dy;
   int reserved_6c[3];
   int u_over_z0;
@@ -249,19 +260,13 @@ struct TriangleGradients {
   int v_over_z0;
   int v_over_z1;
   int v_over_z2;
-  int perspective_dz_dx;
+  int inv_w_step;
   int perspective_dz_dy;
-  int du_over_z_dx;
+  int u_over_w_step;
   int du_over_z_dy;
-  int dv_over_z_dx;
+  int v_over_w_step;
   int dv_over_z_dy;
-  int reserved_a8[2];
-  int z_step;
-  int z_cross;
-  int y1;
-  int y0;
-  int x0_from_x2;
-  int x1_from_x2;
+  int reserved_a8[8];
 };
 
 struct DepthSpanGradients {
@@ -591,22 +596,6 @@ struct RightEdge {
   int right_x_step;
 };
 
-struct TriangleBuffer {
-  int reserved_0[4];
-  int vertices;
-  int reserved_14;
-  int max_vertices;
-  int reserved_1c;
-  int unknown_20;
-  int reserved_24;
-  int unknown_28;
-  int reserved_2c[12];
-  int clip_flags;
-  int reserved_60[17];
-  short vertex_count;
-  short index_count;
-};
-
 struct ClipEdge {
   int unknown_0;
   int y;
@@ -775,12 +764,6 @@ struct Block68 {
 
 struct Block70 {
   int reserved_0[16];
-};
-
-struct EdgePoint {
-  int unknown_0;
-  int top_y;
-  int unknown_8;
 };
 
 struct TriangleEdge {
@@ -1027,98 +1010,89 @@ extern char clip_output_next[];
 
 int Triangle_ContainsPoint(int, int, int, int, int, int, int, int);
 void Triangle_FillAlphaDepth(Steps *, LeftEdge *, RightEdge *, Texture26 *, unsigned short *, int, unsigned short *,
-                             SoftwareRenderer *);
-void Triangle_FillBlended(int, LeftEdge *, RightEdge *, unsigned short *, int, int, SoftwareRenderer *);
-void Triangle_FillGradient(Steps *, LeftEdge *, RightEdge *, short *, int, int, SoftwareRenderer *);
-void Triangle_FillKeyed(Steps *, LeftEdge *, RightEdge *, Pistol *, unsigned short *, State4 *, int,
-                        SoftwareRenderer *);
-void Triangle_FillKeyedDepth(Steps *, LeftEdge *, RightEdge *, Pistol *, Screen *, State3 *, DepthBuffer *,
-                             SoftwareRenderer *);
-void Triangle_FillLitAlpha(Steps *, LeftEdge *, RightEdge *, Texture21 *, unsigned short *, int, int,
-                           SoftwareRenderer *);
+                             RenderContext *);
+void Triangle_FillBlended(int, LeftEdge *, RightEdge *, unsigned short *, int, int, RenderContext *);
+void Triangle_FillGradient(Steps *, LeftEdge *, RightEdge *, short *, int, int, RenderContext *);
+void Triangle_FillKeyed(Steps *, LeftEdge *, RightEdge *, Pistol *, unsigned short *, State4 *, int, RenderContext *);
+void Triangle_FillKeyedDepth(Steps *, LeftEdge *, RightEdge *, Pistol *, NewGameConfirmScreen *, State3 *,
+                             DepthBuffer *, RenderContext *);
+void Triangle_FillLitAlpha(Steps *, LeftEdge *, RightEdge *, Texture21 *, unsigned short *, int, int, RenderContext *);
 void Triangle_FillLitAlphaDepth(Steps *, LeftEdge *, RightEdge *, Texture24 *, unsigned short *, int, unsigned short *,
-                                SoftwareRenderer *);
-void Triangle_FillTinted(Steps *, LeftEdge *, RightEdge *, Pistol *, short *, int, int, SoftwareRenderer *);
+                                RenderContext *);
+void Triangle_FillTinted(Steps *, LeftEdge *, RightEdge *, Pistol *, short *, int, int, RenderContext *);
 void Triangle_FillTintedAlpha(Steps *, LeftEdge *, RightEdge *, Texture6 *, unsigned short *, int, int,
-                              SoftwareRenderer *);
+                              RenderContext *);
 int Triangle_IsFrontFacing(int);
 void Triangle_Render(Triangle *);
 void Triangle_SetUpEdge(Edge *, Triangle3 *, ClipPoint *, int, int);
-void TriangleDrawer_FillColourFadeDepth(Gradients *, LeftEdge *, RightEdge *, unsigned short *, int, unsigned short *,
-                                        Entity *);
-void TriangleDrawer_FillHalfTransparentDepth(Gradients *, LeftEdge *, RightEdge *, Pistol *, Pixels *, ColourKey *,
-                                             DepthBuffer *, Entity *);
-void TriangleDrawer_FillPerspective(Gradients *, LeftEdge *, RightEdge *, Pistol *, short *, int, int, Entity *);
-void TriangleDrawer_FillPerspectiveAlpha(Gradients *, LeftEdge *, RightEdge *, Texture15 *, unsigned short *, int, int,
-                                         Entity *);
-void TriangleDrawer_FillPerspectiveShadedAlpha(Gradients *, LeftEdge *, RightEdge *, Texture22 *, unsigned short *, int,
-                                               int, Entity *);
-void TriangleDrawer_FillPerspectiveShadedDepth(Gradients *, LeftEdge *, RightEdge *, Pistol *, short *, int,
+void TriangleDrawer_FillColourFadeDepth(TriangleGradients *, LeftEdge *, RightEdge *, unsigned short *, int,
+                                        unsigned short *, Entity *);
+void TriangleDrawer_FillHalfTransparentDepth(TriangleGradients *, LeftEdge *, RightEdge *, Pistol *, Pixels *,
+                                             ColourKey *, DepthBuffer *, Entity *);
+void TriangleDrawer_FillPerspective(TriangleGradients *, LeftEdge *, RightEdge *, Pistol *, short *, int, int,
+                                    Entity *);
+void TriangleDrawer_FillPerspectiveAlpha(TriangleGradients *, LeftEdge *, RightEdge *, Texture15 *, unsigned short *,
+                                         int, int, Entity *);
+void TriangleDrawer_FillPerspectiveShadedAlpha(TriangleGradients *, LeftEdge *, RightEdge *, Texture22 *,
+                                               unsigned short *, int, int, Entity *);
+void TriangleDrawer_FillPerspectiveShadedDepth(TriangleGradients *, LeftEdge *, RightEdge *, Pistol *, short *, int,
                                                unsigned short *, Entity *);
-void TriangleDrawer_FillPerspectiveTextured(Gradients *, LeftEdge *, RightEdge *, Pistol *, Pixels2 *, int,
-                                            DepthBuffer *, Entity *);
-void TriangleDrawer_FillShadedAlphaDepth(Gradients *, LeftEdge *, RightEdge *, Texture12 *, unsigned short *, int,
-                                         unsigned short *, Entity *);
-void TriangleDrawer_FillShadedPremultipliedDepth(Gradients *, LeftEdge *, RightEdge *, Texture7 *, unsigned short *,
-                                                 int, unsigned short *, Entity *);
+void TriangleDrawer_FillShadedAlphaDepth(TriangleGradients *, LeftEdge *, RightEdge *, Texture12 *, unsigned short *,
+                                         int, unsigned short *, Entity *);
+void TriangleDrawer_FillShadedPremultipliedDepth(TriangleGradients *, LeftEdge *, RightEdge *, Texture7 *,
+                                                 unsigned short *, int, unsigned short *, Entity *);
 void DrawSpans_FlatAlphaDepth(Steps *, LeftSpanEdge *, Vec3 *, unsigned short *, int, unsigned short *, Entity *);
 void DrawSpans_PerspectiveTexturedShaded(Steps *, LeftSpanEdge *, Vec3 *, Pistol *, short *, int, int, Entity *);
 void DrawSpans_ShadedAlpha(Steps *, LeftSpanEdge *, Vec3 *, unsigned short *, int, int, Entity *);
 void DrawSpans_ShadedDepth(Steps *, LeftSpanEdge *, Vec3 *, short *, int, unsigned short *, Entity *);
-void DrawSpans_TexturedDepth(Steps *, LeftSpanEdge *, Vec3 *, Pistol *, Screen *, int, DepthBuffer *, Entity *);
+void DrawSpans_TexturedDepth(Steps *, LeftSpanEdge *, Vec3 *, Pistol *, NewGameConfirmScreen *, int, DepthBuffer *,
+                             Entity *);
 void DrawSpans_TexturedShadedAlpha(Steps *, LeftSpanEdge *, Vec3 *, Texture10 *, unsigned short *, int, int, Entity *);
 void DrawSpans_TexturedShadedAlphaDepth(Steps *, LeftSpanEdge *, Vec3 *, Texture11 *, unsigned short *, int,
                                         unsigned short *, Entity *);
-void Span_DrawAlpha(Gradients *, LeftEdge *, RightEdge *, Texture4 *, unsigned short *, int, int, Entity *);
+void Span_DrawAlpha(TriangleGradients *, LeftEdge *, RightEdge *, Texture4 *, unsigned short *, int, int, Entity *);
 void Span_DrawAlphaDepth(DepthSpanGradients *, SpanEdge *, RightEdge *, Texture14 *, unsigned short *, int,
                          unsigned short *, Entity *);
-void Span_DrawAlphaTinted(Gradients *, LeftEdge *, RightEdge *, Texture5 *, unsigned short *, int, int, Entity *);
+void Span_DrawAlphaTinted(TriangleGradients *, LeftEdge *, RightEdge *, Texture5 *, unsigned short *, int, int,
+                          Entity *);
 void Span_DrawFlatColour(int, LeftEdge *, RightEdge *, short *, int, int, Entity *);
-void Span_DrawPalettedDepthKeyed(Gradients *, LeftEdge *, RightEdge *, Pistol *, Pixels *, Renderer9 *, DepthBuffer *,
-                                 Entity *);
+void Span_DrawPalettedDepthKeyed(TriangleGradients *, LeftEdge *, RightEdge *, Pistol *, Pixels *, Renderer9 *,
+                                 DepthBuffer *, Entity *);
 void Span_DrawPerspectiveAlphaTinted(SpanGradients *, SpanEdge *, RightEdge *, Texture18 *, unsigned short *, int, int,
                                      Entity *);
-void Span_DrawPerspectiveDepthTinted(Gradients *, LeftEdge *, RightEdge *, Pistol *, short *, int, unsigned short *,
-                                     Entity *);
-void FillTriangle_PerspectiveBlended(Gradients *, LeftSpanEdge *, Vec3 *, Texture17 *, unsigned short *, int, int,
-                                     SoftwareRenderer *);
-int FillTriangle_ShadedBlend(Gradients *, LeftSpanEdge *, Vec3 *, unsigned short *, int, int, SoftwareRenderer *);
-void FillTriangle_ShadedBlendDepth(Gradients *, LeftSpanEdge *, Vec3 *, unsigned short *, int, unsigned short *,
-                                   SoftwareRenderer *);
-void FillTriangle_ShadedTexturedDepth(Gradients *, LeftSpanEdge *, Vec3 *, Pistol *, short *, int, unsigned short *,
-                                      SoftwareRenderer *);
-void FillTriangle_ShadedTexturedInverseDepth(Gradients *, LeftSpanEdge *, Vec3 *, Pistol *, Pixels *, int,
-                                             DepthBuffer *, SoftwareRenderer *);
-void FillTriangle_TexturedInverseDepth(Gradients *, LeftSpanEdge *, Vec3 *, Pistol *, Pixels *, int, DepthBuffer *,
-                                       SoftwareRenderer *);
-Gradients *TriangleGradients_Create(Gradients *, Triangle *, Renderer2 *);
-void TriangleGradients_Setup(TriangleGradients *, Triangle2D *);
-void TriangleGradients_SetupAffine(TriangleGradients *, ScreenTriangle *, RenderContext *, int);
-void TriangleGradients_SetupPerspective(TriangleGradients *, ScreenTriangle *, RenderContext *, int);
-void TriangleGradients_SetupPerspectiveWithArea(TriangleGradients *, ScreenTriangle *, RenderContext *, int);
-void TriangleGradients_SetupShaded(TriangleGradients *, ScreenTriangle *, RenderContext *, int);
-void Raster_DrawBlendedSpans(Gradients *, LeftEdge *, RightEdge *, Texture13 *, unsigned short *, int, unsigned short *,
-                             SoftwareRenderer *);
-void Raster_DrawFlatSpans(Gradients *, LeftEdge *, RightEdge *, short *, int, unsigned short *, SoftwareRenderer *);
-void Raster_DrawPerspectiveAlphaSpans(Gradients *, LeftEdge *, RightEdge *, Texture16 *, unsigned short *, int, int,
-                                      SoftwareRenderer *);
-void Raster_DrawPerspectiveKeyedSpans(Gradients *, LeftEdge *, RightEdge *, Pistol *, ColourBuffer *, Renderer11 *,
-                                      DepthBuffer *, Entity *);
-void Raster_DrawTintedSpans(Gradients *, LeftEdge *, RightEdge *, Texture8 *, unsigned short *, int, unsigned short *,
-                            SoftwareRenderer *);
-void TriangleEdge_Initialise(Edge *, Triangle2 *, EdgePoint *, int, int);
-void TriangleEdge_SetupShaded(Edge *, Gradients *, EdgePoint *, int, int);
-void TriangleEdge_SetupShadedTextured(Edge *, Gradients *, EdgePoint *, int, int);
-void TriangleEdge_SetupTextured(Edge *, Gradients *, EdgePoint *, int, int);
-void Renderer_SetEdgeFlag(RenderContext *, int, int);
-RenderContext *Renderer_SetSpanFlag(RenderContext *, int, int);
-void AffineEdge_Setup(Edge *, Gradients *, EdgePoint *, int, int);
+void Span_DrawPerspectiveDepthTinted(TriangleGradients *, LeftEdge *, RightEdge *, Pistol *, short *, int,
+                                     unsigned short *, Entity *);
+void FillTriangle_PerspectiveBlended(TriangleGradients *, LeftSpanEdge *, Vec3 *, Texture17 *, unsigned short *, int,
+                                     int, RenderContext *);
+int FillTriangle_ShadedBlend(TriangleGradients *, LeftSpanEdge *, Vec3 *, unsigned short *, int, int, RenderContext *);
+void FillTriangle_ShadedBlendDepth(TriangleGradients *, LeftSpanEdge *, Vec3 *, unsigned short *, int, unsigned short *,
+                                   RenderContext *);
+void FillTriangle_ShadedTexturedDepth(TriangleGradients *, LeftSpanEdge *, Vec3 *, Pistol *, short *, int,
+                                      unsigned short *, RenderContext *);
+void FillTriangle_ShadedTexturedInverseDepth(TriangleGradients *, LeftSpanEdge *, Vec3 *, Pistol *, Pixels *, int,
+                                             DepthBuffer *, RenderContext *);
+void FillTriangle_TexturedInverseDepth(TriangleGradients *, LeftSpanEdge *, Vec3 *, Pistol *, Pixels *, int,
+                                       DepthBuffer *, RenderContext *);
+TriangleGradients *TriangleGradients_Create(TriangleGradients *, Triangle *, Renderer2 *);
+void Raster_DrawBlendedSpans(TriangleGradients *, LeftEdge *, RightEdge *, Texture13 *, unsigned short *, int,
+                             unsigned short *, RenderContext *);
+void Raster_DrawFlatSpans(TriangleGradients *, LeftEdge *, RightEdge *, short *, int, unsigned short *,
+                          RenderContext *);
+void Raster_DrawPerspectiveAlphaSpans(TriangleGradients *, LeftEdge *, RightEdge *, Texture16 *, unsigned short *, int,
+                                      int, RenderContext *);
+void Raster_DrawPerspectiveKeyedSpans(TriangleGradients *, LeftEdge *, RightEdge *, Pistol *, ColourBuffer *,
+                                      Renderer11 *, DepthBuffer *, Entity *);
+void Raster_DrawTintedSpans(TriangleGradients *, LeftEdge *, RightEdge *, Texture8 *, unsigned short *, int,
+                            unsigned short *, RenderContext *);
+void TriangleEdge_Initialise(Edge *, Triangle2 *, Vec3 *, int, int);
+void TriangleEdge_SetupShaded(Edge *, TriangleGradients *, Vec3 *, int, int);
+void TriangleEdge_SetupShadedTextured(Edge *, TriangleGradients *, Vec3 *, int, int);
+void TriangleEdge_SetupTextured(Edge *, TriangleGradients *, Vec3 *, int, int);
+void AffineEdge_Setup(Edge *, TriangleGradients *, Vec3 *, int, int);
 void AppendClippedEdge(ClippedVertex *, ClippedCorner *, int, int *);
-int ClipEdgeNear(RenderContext *, ClipEdge *, ClippedCorner *, int);
 int ClipPolygonToEdge(int, int, int *, int, Triangle *, Bounds *);
 int ClipTriangle(Bounds *, Triangle *, Triangle *, int *);
 int ClipTriangleAffine(Polygon *, ClipVertex *, int, int);
-int ClipTriangleNear(RenderContext *, int, ClippedVertex *, CameraNode *);
 int ClipTrianglePerspective(Polygon *, ClipVertex *, int, int);
 int ClipTrianglePerspectiveShaded(Polygon2 *, ClipVertex *, int, int);
 int ClipTriangleToScreen(ShadedClipWork *, ClipVertex *, int);
@@ -1126,8 +1100,8 @@ void DrawTriangle(ScreenTriangle *, int, SoftwareRenderer *, CameraNode *, Camer
 void IntersectClipEdge(int, int, int, int, Triangle *, Bounds *, int, int, int, int, int, int, int, int, int, int, int,
                        int, int, int, int, int, int, int, int, int, Bounds *);
 int IsInsideClipEdge(int, int, int, int, Triangle *, Bounds *, int, int, int, int, int, int, unsigned int, Bounds *);
-void ShadedEdge_Setup(ShadedEdge *, Gradients *, EdgePoint *, int, int);
-void TexturedEdge_Setup(TexturedEdge *, Gradients *, EdgePoint *, int, int);
+void ShadedEdge_Setup(ShadedEdge *, TriangleGradients *, Vec3 *, int, int);
+void TexturedEdge_Setup(TexturedEdge *, TriangleGradients *, Vec3 *, int, int);
 TriangleBuffer *TriangleBuffer_Create(TriangleBuffer *);
 
 #endif

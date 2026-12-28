@@ -4,75 +4,98 @@
 #include "common.h"
 #include "lists.h"
 #include "matrices.h"
+#include "strings.h"
 
-struct OrientedNode {
-  int methods;
-  int reserved_4[42];
+class SceneNode {
+public:
+  SceneNode();
+  SceneNode(int x, int y, int z, int yaw, int pitch, int roll);
+  virtual ~SceneNode();
+  virtual int Update();
+  virtual int SetPerspective(int width, int height, int field_of_view, int near_z, int far_z);
+  virtual int Yaw(CameraNode *angle);
+  virtual int Pitch(CameraNode *angle);
+  virtual int Roll(CameraNode *angle);
+  virtual int SetView(int value);
+  virtual void SetYaw(CameraNode *angle);
+  virtual void SetPitch(int angle);
+  virtual void SetRoll(int angle);
+  virtual void SetAngles(SceneNode *yaw, int pitch, int roll);
+  virtual void MoveAlongDirection(char *distance);
+
+  void UpdateAxes2();
+  unsigned int *FixedCos();
+  char *FixedSin();
+
+  Matrix unknown_4;
+  SceneNode *yaw;
+  int pitch;
+  int roll;
+  int yaw_cos;
+  int yaw_sin;
+  unsigned int *pitch_cos;
+  int pitch_sin;
+  int roll_cos;
+  int roll_sin;
+  MatrixGroup *projection;
+  Matrix unknown_6c;
   Vec3 position;
   Vec3 forward;
   Vec3 up;
   Vec3 right;
-  int reserved_dc;
+};
+
+class OrientedNode : public SceneNode {
+public:
+  OrientedNode();
+  virtual int SetPerspective(int width, int height, int field_of_view, int near_z, int far_z);
+  virtual int Yaw(CameraNode *angle);
+  virtual int Pitch(CameraNode *angle);
+  virtual int Roll(CameraNode *angle);
+  virtual int SetView(int value);
+  virtual void MoveAlongDirection(char *distance);
+
+  void UpdateViewFrom(Vec3 *unused, Vec3 *eye, Vec3 *up);
+
+  FollowTarget *follow_target;
   int unknown_e0;
   Quaternion rotation;
 };
 
-struct Parent {
-  int reserved_0[28];
-  Children **children;
-  int child_count;
-  int child_capacity;
-  int child_growth;
-};
+class BoneNode {
+public:
+  BoneNode();
+  virtual ~BoneNode();
+  virtual void AddChild(Children *child);
+  virtual int Method2();
+  virtual int Method3();
+  virtual int GetKind();
+  virtual int Update(int unused0, int copy_transform);
 
-struct BoneNode {
-  int methods;
-  int reserved_4[16];
-  Vec3 position;
+  BigDaddy *owner;
+  BigDaddy *current_state;
+  BigDaddy *previous_state;
+  int states;
+  int reserved_14[8];
+  int world_x;
+  int world_y;
+  int world_z;
+  int reserved_40;
+  Position11 *position;
+  char *position_y;
+  PositionZ3 *position_z;
   Vec3 rotation;
-  Vec3 scale;
-  short bone_id;
-  char reserved_6a[2];
-  PointerArray children;
+  int scale_x;
+  int scale_y;
+  int scale_z;
+  int bone_id;
+  BoneList children;
   String name;
   int parent;
 };
 
-struct SceneNode {
-  int methods;
-  int reserved_4[16];
-  int yaw;
-  int pitch;
-  int roll;
-  int yaw_cos;
-  int reserved_54;
-  int pitch_cos;
-  int pitch_sin;
-  int roll_cos;
-  int roll_sin;
-  Matrix *projection;
-  int reserved_6c[16];
-  Vec3 position;
-  Vec3 forward;
-  Vec3 up;
-  Vec3 right;
-};
-
 struct Items2 {
   Block113 *unknown_0;
-};
-
-struct SceneNode2 {
-  int reserved_0[6];
-  Block114 *unknown_18;
-  int reserved_1c[8];
-  SortedChild **sorted_child;
-  SortedChild **sorted_child_2;
-  unsigned short unknown_44;
-  char reserved_46[30];
-  unsigned int unknown_64;
-  int reserved_68[4];
-  unsigned int unknown_78;
 };
 
 struct SortedChild {
@@ -132,17 +155,12 @@ struct Slot9 {
 
 struct Children {
   int reserved_0[33];
-  Parent *parent;
+  BoneNode *parent;
 };
 
 struct Block113 {
   int reserved_0[77];
   int unknown_134;
-};
-
-struct Block114 {
-  int reserved_0[8];
-  int unknown_20;
 };
 
 struct Block153 {
@@ -153,39 +171,16 @@ extern const char OrientedNode_methods[];
 extern const char BoneNode_methods[];
 extern const char SceneNode_methods[];
 
-SceneNode *SceneNode_Create(SceneNode *);
-SceneNode *SceneNode_CreateAtPoint(SceneNode *, int, int, int, int, int, int);
 SceneNode *SceneNode_CreateWithAngles(SceneNode *, Vec3 *, int, int, int);
-void SceneNode_AddChild(Parent *, Children *);
-void SceneNode_GetFacing(Vec3 *, Node3 *);
-void SceneNode_GetPosition(Vec3 *, CameraPath *);
-int SceneNode_PartitionByDepth(SceneNode2 *, SortedChild **, int, int);
 int SceneNode_PartitionByOrder(int, Items2 **, int, int);
-void SceneNode_Pitch(CameraNode *, CameraNode *);
 void SceneNode_PitchByAngle(Node *, int);
-void SceneNode_Render(SceneNode2 *);
-void SceneNode_ResetState(Node *);
-void SceneNode_Roll(CameraNode *, CameraNode *);
-void SceneNode_SetAngles(CameraNode *, CameraNode *, int, int);
-void SceneNode_SetPitch(CameraNode *, int);
-void SceneNode_SetRoll(CameraNode *, int);
 void SceneNode_SetRollAngle(Node *, CameraNode *);
-void SceneNode_SetTranslation(int, Vec3 *);
-void SceneNode_SetYaw(CameraNode *, CameraNode *);
-void SceneNode_SortByDepth(SceneNode2 *, SortedChild **, int, int);
 void SceneNode_SortByOrder(int, Items2 **, int, int);
-void SceneNode_SortChildren(SceneNode2 *, int);
 void SceneNode_TurnRoll(Node *, int);
-void SceneNode_Yaw(CameraNode *, CameraNode *);
-Matrix *SceneNode_Destroy(SceneNode *, int);
 BoneNode *BoneNode_Create(BoneNode *, int, String *);
-BoneNode *BoneNode_CreateDefault(BoneNode *);
 int BoneNode_GetParent(Node *);
-Matrix *BoneNode_Destroy(BoneNode *, int);
 OrientedNode *OrientedNode_Create(OrientedNode *, Vec3 *, Rotation2 *);
-OrientedNode *OrientedNode_CreateDefault(OrientedNode *);
 OrientedNode *OrientedNode_CreateWithAngles(OrientedNode *, Vec3 *, int, int, int);
-Matrix *OrientedNode_Destroy(OrientedNode *, int);
 void Node_AttachTo(Node *, int *);
 
 #endif

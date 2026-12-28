@@ -5,23 +5,6 @@
 #include "bone_animation.h"
 #include "collision.h"
 
-struct Marker {
-  int *model;
-  int x;
-  int y;
-  int z;
-  int reserved_10[10];
-  unsigned short unknown_38;
-  char unknown_3a[54];
-  int unknown_70;
-  int unknown_74;
-  int unknown_78;
-  int reserved_7c;
-  unsigned short unknown_80;
-  unsigned short unknown_82;
-  BoundingBox coder;
-};
-
 struct LabelRows {
   int reserved_0[4153];
   short label_count;
@@ -94,7 +77,7 @@ struct Slots2 {
 
 struct Target10 {
   int reserved_0[65];
-  Sphere sphere;
+  int sphere[4];
   int unknown_114;
   int reserved_118[2];
   int unknown_120;
@@ -138,16 +121,34 @@ struct PlayerTarget {
   int reserved_0[264];
 };
 
-struct RewardDialog {
+class RewardDialog {
+public:
+  ~RewardDialog();
+
+  int Draw(int unused_value);
+  int DrawFirstTonic();
+  int DrawNewItem();
+  int DrawSlotsFull();
+  int DrawTelekinesisHelp();
+  RewardDialog *GetSlotX(int index, int unused_value);
+  RewardDialog *GetSlotY(int index);
+  int UnequipTonic(unsigned int tonic);
+  int Update(int unused_value);
+  int UpdateFirstTonic();
+  int UpdateNewItem();
+  int UpdateSlotsFull();
+  int UpdateTelekinesisHelp();
+  int DrawSlotContents();
+
   int reserved_0[13];
   BrewHelpers *player;
-  Quad *left_panel;
-  Quad *right_panel;
-  Quad *slot_sprite;
-  Quad *locked_slot_sprite;
-  Quad *popup_background;
-  Quad *button_sprite;
-  Quad *background;
+  Sprite *left_panel;
+  Sprite *right_panel;
+  Sprite *slot_sprite;
+  Sprite *locked_slot_sprite;
+  Sprite *popup_background;
+  Sprite *button_sprite;
+  Sprite *background;
   Quad *item_icon;
   Quad *quad;
   char reserved_5c[2];
@@ -173,20 +174,42 @@ struct Block132 {
   int *unknown_20;
 };
 
-struct Hud {
-  int reserved_0[7];
-  DrawnHud *drawn_hud;
-  int reserved_20[8493];
-  Quad *radio_sprite;
-  Quad *portrait_sprite;
-  Quad *bar_sprite;
-  Quad *hint_box;
-  Quad *mouth_sprite;
-  Quad *second_mouth_sprite;
+class Hud {
+public:
+  Hud();
+  ~Hud();
+
+  int AnimateRadioBox();
+  int DrawMessages();
+  int DrawTypedText(int x, int y, int style, char *alignment);
+  void LoadRadioMessages();
+  int PopQueuedDiary();
+  void QueueDiary(int diary);
+  int ReadNextWord(char *text, char *word, TextWrapState *wrap, unsigned short *position);
+  int SetPageDuration();
+  void ShowDiary();
+  void ShowHint();
+  void ShowRadioMessage(int message);
+  void StartTyping(int first_line, int end_line);
+  int Update();
+  int UpdateDiary();
+  Vec3 *UpdateHint();
+  int UpdateRadio();
+  int WrapText(char *text);
+
+  int reserved_0[8501];
+  Sprite *radio_sprite;
+  Sprite *portrait_sprite;
+  Sprite *bar_sprite;
+  Sprite *hint_box;
+  Sprite *mouth_sprite;
+  Sprite *second_mouth_sprite;
   Quad *dialogue_panel;
   unsigned char line_count;
   unsigned char hint_line_count;
-  char reserved_84f2[36060];
+  char reserved_84f2[2];
+  int reserved_84f4[9014];
+  char reserved_111cc[2];
   unsigned char unknown_111ce;
   unsigned char shown_line;
   unsigned char pending_dialogue_count;
@@ -205,7 +228,8 @@ struct Hud {
   short speaker_name_width;
   int reserved_111ec[50];
   short portrait_growth;
-  char reserved_112b6[10];
+  char reserved_112b6[2];
+  int reserved_112b8[2];
   short queued_diary_count;
   char reserved_112c2[2];
   int has_waiting_diary;
@@ -254,52 +278,38 @@ struct HintLine {
   char hint_text[1];
 };
 
+class GoalMarker {
+public:
+  GoalMarker(char *name);
+
+  int LoadArrow();
+  int SetName(char *name);
+
+  Model *model;
+  int x;
+  int y;
+  int z;
+  int reserved_10[10];
+  unsigned short unknown_38;
+  char unknown_3a[54];
+  int unknown_70;
+  int unknown_74;
+  int unknown_78;
+  int reserved_7c;
+  unsigned short unknown_80;
+  unsigned short unknown_82;
+  BoundingBox coder;
+  int reserved_fc[75];
+};
+
 extern const char empty_typed_line[];
 extern const char empty_line[];
 extern const char one_dot[];
 extern const int text_splicer_hit_option_3;
 
-Hud *Hud_Create(Hud *);
-int Hud_AnimateRadioBox(Hud *);
-int Hud_DrawMessages(Hud *);
-int Hud_DrawTypedText(Hud *, int, int, int, char *);
-void Hud_LoadRadioMessages(Hud *);
-int Hud_PopQueuedDiary(Hud *);
-void Hud_QueueDiary(Hud *, int);
-int Hud_ReadNextWord(Hud *, char *, char *, TextWrapState *, unsigned short *);
 int Hud_Render(BrewHelpers *);
-void Hud_RenderCrosshair(Hud *, int, int);
-int Hud_SetPageDuration(Hud *);
-void Hud_ShowDiary(Hud *);
-void Hud_ShowHint(Hud *);
-void Hud_ShowRadioMessage(Hud *, int);
-void Hud_StartTyping(Hud *, int, int);
-int Hud_Update(Hud *);
-int Hud_UpdateDiary(Hud *);
-Vec3 *Hud_UpdateHint(Hud *);
-int Hud_UpdateRadio(Hud *);
-int Hud_WrapText(Hud *, char *);
-Quad *Hud_Destroy(Hud *, int);
 RewardDialog *RewardDialog_Create(RewardDialog *, int, int);
-int RewardDialog_Draw(RewardDialog *, int);
-int RewardDialog_DrawSlotContents(RewardDialog *);
-int RewardDialog_DrawFirstTonic(RewardDialog *);
-int RewardDialog_DrawNewItem(RewardDialog *);
-int RewardDialog_DrawSlotsFull(RewardDialog *);
-int RewardDialog_DrawTelekinesisHelp(RewardDialog *);
 int RewardDialog_EquipTonic(int, unsigned int);
-RewardDialog *RewardDialog_GetSlotX(RewardDialog *, int, int);
-RewardDialog *RewardDialog_GetSlotY(RewardDialog *, int);
-int RewardDialog_UnequipTonic(RewardDialog *, unsigned int);
-int RewardDialog_Update(RewardDialog *, int);
-int RewardDialog_UpdateFirstTonic(RewardDialog *);
-int RewardDialog_UpdateNewItem(RewardDialog *);
-int RewardDialog_UpdateSlotsFull(RewardDialog *);
-int RewardDialog_UpdateTelekinesisHelp(RewardDialog *);
-Quad *RewardDialog_Destroy(RewardDialog *, int);
-Marker *GoalMarker_Create(Marker *, char *);
-int GoalMarker_LoadArrow(Marker *);
-int GoalMarker_SetName(Marker *, char *);
 Target10 *Widget_Assign(Target10 *, Source4 *);
 void Widget_DrawCircle(Widget *);
 int LabelRows_PickRow(LabelRows *, int, int);

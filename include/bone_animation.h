@@ -2,30 +2,36 @@
 #define BONE_ANIMATION_H
 
 #include "common.h"
+#include "animation_player.h"
+#include "collision.h"
 #include "lists.h"
 #include "matrices.h"
+#include "scene_node.h"
+#include "strings.h"
 
-struct BoneClip {
-  int *methods;
+class BoneClipBase {
+public:
+  virtual ~BoneClipBase();
+
   int duration;
-  unsigned char frames_per_second;
-  char reserved_9[1];
-  unsigned short frame_count;
-  short unknown_c;
-  short unknown_e;
-  int unknown_10;
-  int name;
+  int reserved_8[3];
+  int name_text;
   int unknown_18;
-  int tracks;
-  Track **track;
-  int unknown_24;
-  int unknown_28;
-  int unknown_2c;
-  int markers;
-  int *unknown_34;
+  int reserved_1c;
+  S4966 *track;
+  unsigned int unknown_24;
+  int reserved_28[4];
   int unknown_38;
-  int unknown_3c;
-  int unknown_40;
+  int reserved_3c[10];
+  char reserved_64[2];
+  short unknown_66;
+  short rounds_slot;
+  char reserved_6a[2];
+};
+
+class BoneClip : public BoneClipBase {
+public:
+  virtual ~BoneClip();
 };
 
 struct NodeId {
@@ -37,29 +43,49 @@ struct NodeId {
   Block98 *unknown_10;
 };
 
-struct BoneAnimation {
-  int *methods;
+class BoneAnimation {
+public:
+  virtual ~BoneAnimation();
+  virtual int Load(int *path);
+  virtual int Method2();
+  virtual int Method3();
+  virtual int Method4();
+  virtual int Method5(unsigned int argument1, int argument2, int argument3, int argument4);
+  virtual void Update(int elapsed);
+  virtual void Show();
+  virtual int Method8();
+  virtual int Method9();
+
   int is_looping;
   int time;
-  int reserved_c;
+  int unknown_c;
   int clip_index;
   int is_paused;
-  int reserved_18;
+  int unknown_18;
   int is_finished;
-  Engine *engine;
+  GameEngine *engine;
   Matrix bone_matrix;
+  Camera *camera;
+  int unknown_68;
+  Block151 *unknown_6c;
+  int unknown_70;
+  int unknown_74;
+  int unknown_78;
 };
 
-struct BoneAnimator {
-  int methods;
-  Engine *engine;
-  int reserved_8;
-  AnyData *group;
-  unsigned char format;
-  char reserved_11[1];
-  short channel_flags;
-  NodeId node_id;
-  int reserved_28[11];
+class BoneAnimator : public Animator {
+public:
+  BoneAnimator(BaseEngine *engine);
+  BoneAnimator();
+  virtual char *LoadByName(NameBuffer *name);
+  virtual int LoadById(AnyData *resource_id);
+  virtual int Accept();
+  virtual int Apply(Mesh *mesh, AnimationState *state);
+  virtual ~BoneAnimator();
+
+  void AddEvent(int frame, int callback, String *name);
+  int Parse(NameBuffer *name, AnyData *resource_id, char *data);
+
   int unknown_54;
   int unknown_58;
   TrackEntries *vector_channel;
@@ -67,47 +93,29 @@ struct BoneAnimator {
   TrackEntries *packed_channel;
 };
 
-struct Bone {
-  int methods;
-  int reserved_4[12];
-  int world_x;
-  int world_y;
-  int world_z;
-  int reserved_40[10];
-  short bone_id;
-  char reserved_6a[6];
-  Bone **children;
-  unsigned int child_count;
-  int reserved_78[3];
-  int unknown_84;
-  int reserved_88[16];
-  NodeId vertex_range;
+class Bone : public BoneNode {
+public:
+  virtual ~Bone();
+  virtual int GetKind();
+
+  Matrix unknown_88;
+  int reserved_c8;
 };
 
-struct TrackArray {
-  int methods;
-  int items;
-  int count;
-  int capacity;
-  int grow_by;
-};
+class SkeletalModel : public BoneNode {
+public:
+  int CreateAnimatedMesh(Sprite *ready_flag);
+  int AttachBone(BoneTreeNode *root, Bone *bone, int parent_id);
+  int AttachBoneSearch(BoneTreeNode *node, Bone *bone, int parent_id, unsigned char *visited);
+  void Clear();
+  void LoadBones(char *data, BufferedImage *cursor);
+  int PlayAnimationById(int animation_id, int flags);
+  int PlayAnimationByName(String *name, int flags);
+  void SetEngine(GameEngine *engine);
 
-struct SkeletalModel {
-  int methods;
-  int reserved_4[31];
-  String name;
-  int reserved_84;
-  Engine *engine;
-  int reserved_8c[24];
-  int unknown_ec;
-  int unknown_f0;
-  int unknown_f4;
-  int box_low_z;
-  int box_high_x;
-  int box_high_y;
-  int clear_list;
-  int unknown_108;
-  int unknown_10c;
+  GameEngine *engine;
+  BoundingBox unknown_8c;
+  Vec3 clear_list;
   int sphere_radius;
   MeshBuffers *base_mesh;
   MeshBuffers *animated_mesh;
@@ -120,24 +128,24 @@ struct SkeletalModel {
   NodeId unused_id;
   int reserved_15c[7];
   int position_x;
-  int position_y;
-  int position_z;
+  int position_y_2;
+  int position_z_2;
   int rotation_x;
   int rotation_y;
   int rotation_z;
-  int scale_x;
-  int scale_y;
-  int scale_z;
+  int scale_x_2;
+  int scale_y_2;
+  int scale_z_2;
   int reserved_19c;
-  TrackArray tracks;
+  TrackList tracks;
   int full_body_track;
   int upper_body_track;
   int lower_body_track;
-  Animation *full_body_controller;
-  Animation *upper_body_controller;
-  Animation *lower_body_controller;
+  BoneAnimator *full_body_controller;
+  BoneAnimator *upper_body_controller;
+  BoneAnimator *lower_body_controller;
   VertexBindings *vertex_bindings;
-  PointerArray bones;
+  BoneList bones;
   int bone_count;
   unsigned char unknown_1e8;
   char reserved_1e9[3];
@@ -213,8 +221,8 @@ struct BoneTrack2 {
   short index;
   short unknown_2;
   BoneClip *clip;
-  RotationKeys2 rotation_keys;
-  RotationKeys2 translation_keys;
+  BoneKeyList rotation_keys;
+  BoneKeyList translation_keys;
   unsigned char unknown_30;
   char reserved_31[3];
   int name;
@@ -238,13 +246,16 @@ struct BoneMarkerList {
   int unknown_10;
 };
 
-struct BoneKey {
+class BoneKey {
+public:
+  BoneKey();
+
   int unknown_0;
   unsigned short frame;
   char reserved_6[2];
   int time;
   int x_field;
-  OutValue target;
+  int reserved_10[6];
 };
 
 struct PackedLoopFlags {
@@ -252,7 +263,7 @@ struct PackedLoopFlags {
 };
 
 struct Slot16 {
-  Clip *clip;
+  BoneClipBase *clip;
 };
 
 struct Slot3 {
@@ -264,37 +275,11 @@ struct FullTrack {
   int unknown_14;
   int reserved_18[5];
   int unknown_2c;
-  Matrix matrix;
+  int matrix[160856];
 };
 
 struct BoneSlot {
   Node *node;
-};
-
-struct BoneAnimationData {
-  int reserved_0[7];
-  int *unknown_1c;
-  int reserved_20[4];
-  int *unknown_30;
-  int reserved_34[4];
-  HandlerName **handler_name;
-  unsigned int unknown_48;
-  char reserved_4c[14];
-  unsigned short unknown_5a;
-  int reserved_5c;
-  int unknown_60;
-  unsigned short unknown_64;
-  char reserved_66[2];
-  S4324 *unknown_68;
-  int reserved_6c[10];
-  int unknown_94;
-  int reserved_98[4];
-  int unknown_a8;
-  int reserved_ac[4];
-  int unknown_bc;
-  int reserved_c0;
-  Event **event;
-  int event_count;
 };
 
 struct Sphere {
@@ -334,7 +319,11 @@ struct OtherName {
   char reserved_9[3];
 };
 
-struct BoneTrack {
+class BoneTrack {
+public:
+  int GetMatrix(Matrix *matrix, unsigned int frame, int unused);
+  int Step(Matrix *transform, int unused_value);
+
   char reserved_0[2];
   unsigned short unknown_2;
   int unknown_4;
@@ -346,13 +335,13 @@ struct BoneTrack {
   PositionKeys2 *position_keys;
   int reserved_18;
   int key_index;
-  int unknown_20;
-  int unknown_24;
+  PositionKeys3 **position_keys_2;
+  int position_count;
   int name_methods;
   int unknown_2c;
   int unknown_30;
   int unknown_34;
-  int unknown_38;
+  int rotation_index;
 };
 
 struct Source5 {
@@ -371,10 +360,15 @@ struct Source5 {
   char reserved_152[2];
 };
 
-struct PackedKeys {
-  int reserved_0;
-  int unknown_4;
-  PackedKeys *packed_keys;
+class PackedKeys {
+public:
+  PackedKeys();
+  ~PackedKeys();
+
+  char reserved_0[2];
+  short unknown_2;
+  int node_id_2;
+  Block96 *packed_keys;
 };
 
 struct ByteChannel {
@@ -401,15 +395,6 @@ struct PackedChannel {
   int track_total;
 };
 
-struct Tree {
-  int reserved_0[3];
-  TrackEntries *entries;
-  TrackEntries *entries_2;
-  TrackEntries *entries_3;
-  int unknown_18;
-  int result;
-};
-
 struct TrackSlot {
   Track *track;
 };
@@ -422,12 +407,17 @@ struct RotationSlot {
   int *unknown_0;
 };
 
-struct VectorKeys {
-  int reserved_0;
-  int unknown_4;
+class VectorKeys {
+public:
+  VectorKeys();
+  ~VectorKeys();
+
+  char reserved_0[2];
+  short unknown_2;
+  int node_id_2;
   int unknown_8;
   int unknown_c;
-  VectorKeys *vector_keys;
+  Block98 *vector_keys;
 };
 
 struct Item2 {
@@ -446,10 +436,15 @@ struct VectorChannel {
   int track_total;
 };
 
-struct ByteKeys {
-  int reserved_0;
-  int unknown_4;
-  ByteKeys *byte_keys;
+class ByteKeys {
+public:
+  ByteKeys();
+  ~ByteKeys();
+
+  char reserved_0[2];
+  short unknown_2;
+  int node_id_2;
+  Block96 *byte_keys;
 };
 
 struct FileSignature {
@@ -465,7 +460,7 @@ struct FileSignature {
 
 struct Block29 {
   int reserved_0;
-  Matrix matrix;
+  int matrix[160856];
 };
 
 struct BoneTreeNode {
@@ -522,18 +517,6 @@ struct Block172 {
   int unknown_c;
 };
 
-struct BoneTrack3 {
-  int reserved_0[3];
-  RotationKeys3 **rotation_keys;
-  int rotation_count;
-  int reserved_14[3];
-  PositionKeys3 **position_keys;
-  int position_count;
-  int reserved_28[4];
-  int rotation_index;
-  int position_index;
-};
-
 struct RotationKey {
   RotationKeys3 *rotation_keys;
 };
@@ -554,51 +537,17 @@ extern const char empty_text[];
 extern const char text_rker[];
 extern const char text_used_d[];
 
-SkeletalModel *SkeletalModel_Create(SkeletalModel *, Engine *);
-int SkeletalModel_CreateAnimatedMesh(SkeletalModel *, int *);
+SkeletalModel *SkeletalModel_Create(SkeletalModel *, BaseEngine *);
 SkeletalModel *SkeletalModel_CreateCopy(SkeletalModel *, Source5 *);
 SkeletalModel *SkeletalModel_CreateEmpty(SkeletalModel *);
-int SkeletalModel_AttachBone(SkeletalModel *, BoneTreeNode *, Bone *, int);
-int SkeletalModel_AttachBoneSearch(SkeletalModel *, BoneTreeNode *, Bone *, int, unsigned char *);
-void SkeletalModel_Clear(SkeletalModel *);
-void SkeletalModel_LoadBones(SkeletalModel *, char *, PngImage *);
-int SkeletalModel_PlayAnimationById(SkeletalModel *, int, int);
-int SkeletalModel_PlayAnimationByName(SkeletalModel *, String *, int);
-void SkeletalModel_SetEngine(SkeletalModel *, Engine *);
 int SkeletalModel_Update(int, int);
-Matrix *SkeletalModel_Destroy(SkeletalModel *, int);
-BoneAnimator *BoneAnimator_Create(BoneAnimator *, Engine *);
-BoneAnimator *BoneAnimator_CreateDefault(BoneAnimator *);
-int BoneAnimator_LoadById(BoneAnimator *, AnyData *);
-char *BoneAnimator_LoadByName(BoneAnimator *, NameBuffer *);
-int BoneAnimator_Parse(BoneAnimator *, NameBuffer *, AnyData *, char *);
-int BoneAnimator_Destroy(BoneAnimator *, int);
-int BoneAnimation_Apply(BoneAnimationData *, Mesh *, AnimationState *);
-int BoneAnimation_FireFrameEvents(BoneAnimationData *, AnimationState *, int);
-int BoneAnimation_Load(BoneAnimation *, int *);
-void BoneAnimation_Update(BoneAnimation *, int);
-int *BoneAnimation_Destroy(BoneAnimation *, int);
+void SkeletalModel_Destroy(SkeletalModel *, int);
 BoneTrack *BoneTrack_Create(BoneTrack *);
-int BoneTrack_GetMatrix(BoneTrack *, Matrix *, unsigned int, int);
-int BoneTrack_Step(BoneTrack3 *, Matrix *, int);
 Bone *Bone_Create(Bone *, int, String *);
-Matrix *Bone_Destroy(Bone *, int);
 BoneClip *BoneClip_Create(BoneClip *);
-int BoneClip_Destroy(BoneClip *, int);
-NodeId *ByteKeys_Create(NodeId *);
-ByteKeys *ByteKeys_Destroy(ByteKeys *, int);
-NodeId *PackedKeys_Create(NodeId *);
-PackedKeys *PackedKeys_Destroy(PackedKeys *, int);
-NodeId *VectorKeys_Create(NodeId *);
-VectorKeys *VectorKeys_Destroy(VectorKeys *, int);
-int BoneClipBase_Destroy(Clip *, int);
-BoneKey *BoneKey_Create(BoneKey *);
-Sphere *BoundingSphere_Copy(Sphere *, EmptyList *);
-int ByteChannel_Destroy(ByteChannel *, int);
-int PackedChannel_Destroy(PackedChannel *, int);
-int Skeleton_Destroy(Tree *, int);
-int SkeletonNode_Destroy(Node *, int);
-Item2 *SkeletonSet_Destroy(CollisionWorld *, int);
-int VectorChannel_Destroy(VectorChannel *, int);
+void ByteChannel_Destroy(ByteChannel *, int);
+void PackedChannel_Destroy(PackedChannel *, int);
+void SkeletonNode_Destroy(Node *, int);
+void VectorChannel_Destroy(VectorChannel *, int);
 
 #endif

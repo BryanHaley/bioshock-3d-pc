@@ -2,43 +2,26 @@
 #define LEVEL_LOADER_H
 
 #include "common.h"
-#include "collision.h"
 #include "lists.h"
 #include "text_file.h"
 
-struct LevelPoints {
-  int methods;
+class LevelPoints {
+public:
+  LevelPoints(int kind);
+  virtual ~LevelPoints();
+  virtual int Method1();
+
+  int Add(Vec3 *point);
+  int Load();
+
   int kind;
-  Vec3List vec3_list;
+  PointList vec3_list;
 };
 
 struct Point4 {
   int reserved_0[174];
   int unknown_2b8;
   int unknown_2bc;
-};
-
-struct Enemy7 {
-  int reserved_0[37];
-  char *unknown_94;
-  int reserved_98[30];
-  int unknown_110;
-  int reserved_114;
-  int unknown_118;
-  int unknown_11c;
-  int reserved_120;
-  int unknown_124;
-};
-
-struct EntityView5 {
-  int reserved_0;
-  unsigned char type;
-  char reserved_5[3];
-};
-
-struct EntityPosition {
-  int reserved_0[26];
-  Vec3 *position;
 };
 
 struct AnyData {
@@ -111,64 +94,6 @@ struct Actors {
   Model *model;
 };
 
-struct Machine2 {
-  int reserved_0[31];
-  int unknown_7c;
-  int reserved_80[47];
-  int zero;
-  int reserved_140[25];
-  char unknown_1a4[204];
-  int *unknown_270;
-  int reserved_274[69];
-  unsigned char unknown_388;
-  char reserved_389[3];
-};
-
-struct Splicer19 {
-  int reserved_0[26];
-  Vec3 *offset;
-  int reserved_6c[4];
-  int unknown_7c;
-  int reserved_80[4];
-  char *unknown_90;
-  int reserved_94[75];
-  Vec3 *offset_2;
-  int reserved_1c4[25];
-  AnimatedModel *animated_model;
-  char reserved_22c[22];
-  short first_attack_kind;
-  char reserved_244[6];
-  unsigned short unknown_24a;
-  char reserved_24c[6];
-  unsigned short unknown_252;
-  int reserved_254;
-  int unknown_258;
-  int unknown_25c;
-  int unknown_260;
-  int unknown_264;
-  int reserved_268;
-  short unknown_26c;
-  char reserved_26e[202];
-  char unknown_338[1];
-  char reserved_339[3];
-};
-
-struct Enemy13 {
-  int reserved_0[79];
-  int unknown_13c;
-  int reserved_140[74];
-  int unknown_268;
-  int reserved_26c[31];
-  short kind;
-  char reserved_2ea[46];
-  short kind_2;
-  char reserved_31a[118];
-  short kind_3;
-  char reserved_392[114];
-  unsigned char unknown_404;
-  char reserved_405[3];
-};
-
 struct RestingFlags {
   int unknown_0;
   int reserved_4[15];
@@ -187,66 +112,12 @@ struct EndPoint {
   int low_z;
 };
 
-struct Bot7 {
-  int reserved_0[36];
-  char *unknown_90;
-  int reserved_94[43];
-  int *unknown_140;
-  int reserved_144[18];
-  char unknown_18c[204];
-  short unknown_258;
-  short unknown_25a;
-  short unknown_25c;
-  char reserved_25e[314];
-  Vec3 offset;
-};
-
-struct Camera15 {
-  int reserved_0[36];
-  char *unknown_90;
-  int reserved_94[43];
-  int *unknown_140;
-  int reserved_144[69];
-  short unknown_258;
-  short unknown_25a;
-  short unknown_25c;
-  char reserved_25e[2];
-  BoundingBox coder;
-};
-
 struct Attack2 {
   int reserved_0[201];
   short unknown_324;
   short unknown_326;
   short unknown_328;
   short unknown_32a;
-};
-
-struct Splicer20 {
-  int reserved_0[31];
-  int unknown_7c;
-  int reserved_80[4];
-  char *unknown_90;
-  int reserved_94[75];
-  Vec3 *offset;
-  int reserved_1c4[25];
-  int *unknown_228;
-  char reserved_22c[22];
-  short first_attack_kind;
-  char reserved_244[6];
-  unsigned short unknown_24a;
-  char reserved_24c[6];
-  unsigned short unknown_252;
-  int reserved_254;
-  int unknown_258;
-  int unknown_25c;
-  int unknown_260;
-  int unknown_264;
-  int reserved_268;
-  short unknown_26c;
-  char reserved_26e[306];
-  char unknown_3a0[1];
-  char reserved_3a1[3];
 };
 
 struct Attack3 {
@@ -271,10 +142,46 @@ struct Block36 {
   short item_count;
 };
 
-struct LevelLoader {
+class LevelLoader {
+public:
+  LevelLoader();
+  ~LevelLoader();
+
+  void AddBathysphereDoor();
+  int CopyLevelName(char *output);
+  int GetSceneFileName(int scene);
+  void LoadCutscene(PlayingScreen *cutscene);
+  int LoadObjects(char *file_name);
+  void LoadSectorValues(char *file_name);
+  void ReadBigDaddy(BigDaddy *big_daddy);
+  void ReadDoor(Entity *door);
+  void ReadGeneMachine(GeneMachine *machine);
+  void ReadLeadheadSplicer(Entity *splicer);
+  void ReadLevelName();
+  void ReadLittleSister(LittleSister *sister);
+  void ReadLock(Entity *lock);
+  void ReadNitroSplicer(Entity *splicer);
+  void ReadOilSlick(OilSlick *slick);
+  void ReadPathEntry(Path *path);
+  void ReadPlayer();
+  void ReadPortals();
+  void ReadProp(Entity *prop);
+  int ReadSector();
+  void ReadSecurityBot(Entity *bot);
+  void ReadSecurityCamera(Entity *camera);
+  void ReadThuggishSplicer(Entity *splicer);
+  void ReadTrigger(TriggerZone *trigger);
+  void ReadTurret(Entity *turret);
+  void ReadVendingMachine(VendingMachine *machine);
+  void ReadWater(Water *water);
+  int SetLevelName(char *name);
+  void SkipRecord();
+
   Sector **sectors;
   unsigned char unknown_4;
-  char reserved_5[30];
+  char reserved_5[3];
+  int reserved_8[6];
+  char reserved_20[3];
   char steinman_scene_file[30];
   char jonny_scene_file[30];
   char theater_scene_file[30];
@@ -291,9 +198,10 @@ struct LevelLoader {
   short loaded_object_count;
   char level_name[100];
   TextFile file;
-  int reserved_2d4[38];
+  int reserved_2b4[46];
   short unknown_36c;
   char reserved_36e[2];
+  int reserved_370[7];
 };
 
 struct Steps2 {
@@ -304,13 +212,6 @@ struct Block162 {
   MethodOffsets *methods;
 };
 
-struct Enemy16 {
-  char reserved_0[442];
-  short unknown_1ba;
-  int reserved_1bc[2];
-  short unknown_1c4;
-};
-
 extern const char LevelPoints_methods[];
 extern const char item_delimiter[];
 extern const char table_54[];
@@ -318,41 +219,5 @@ extern const char path_separator[];
 extern const char table_55[];
 extern const char actor_marker[];
 extern const char end_marker[];
-
-LevelLoader *LevelLoader_Create(LevelLoader *);
-void LevelLoader_AddBathysphereDoor(LevelLoader *);
-int LevelLoader_CopyLevelName(LevelLoader *, char *);
-int LevelLoader_GetSceneFileName(LevelLoader *, int);
-void LevelLoader_LoadCutscene(LevelLoader *, Model *);
-int LevelLoader_LoadObjects(LevelLoader *, char *);
-void LevelLoader_LoadSectorValues(LevelLoader *, char *);
-void LevelLoader_ReadBigDaddy(LevelLoader *, BigDaddy *);
-void LevelLoader_ReadDoor(LevelLoader *, Door *);
-void LevelLoader_ReadGeneMachine(LevelLoader *, Machine2 *);
-void LevelLoader_ReadLeadheadSplicer(LevelLoader *, Splicer19 *);
-void LevelLoader_ReadLevelName(LevelLoader *);
-void LevelLoader_ReadLittleSister(LevelLoader *, LittleSister *);
-void LevelLoader_ReadLock(LevelLoader *, Lock *);
-void LevelLoader_ReadNitroSplicer(LevelLoader *, Splicer *);
-void LevelLoader_ReadOilSlick(LevelLoader *, OilSlick *);
-void LevelLoader_ReadPathEntry(LevelLoader *, Path *);
-void LevelLoader_ReadPlayer(LevelLoader *);
-void LevelLoader_ReadPortals(LevelLoader *);
-void LevelLoader_ReadProp(LevelLoader *, Entity *);
-int LevelLoader_ReadSector(LevelLoader *);
-void LevelLoader_ReadSecurityBot(LevelLoader *, Bot7 *);
-void LevelLoader_ReadSecurityCamera(LevelLoader *, Camera15 *);
-void LevelLoader_ReadThuggishSplicer(LevelLoader *, Splicer20 *);
-void LevelLoader_ReadTrigger(LevelLoader *, TriggerZone *);
-void LevelLoader_ReadTurret(LevelLoader *, Turret *);
-void LevelLoader_ReadVendingMachine(LevelLoader *, VendingMachine *);
-void LevelLoader_ReadWater(LevelLoader *, Water *);
-int LevelLoader_SetLevelName(LevelLoader *, char *);
-void LevelLoader_SkipRecord(LevelLoader *);
-AnyData *LevelLoader_Destroy(LevelLoader *, int);
-LevelPoints *LevelPoints_Create(LevelPoints *, int);
-int LevelPoints_Add(LevelPoints *, Vec3 *);
-int LevelPoints_Load(LevelPoints *);
-int LevelPoints_Destroy(LevelPoints *, int);
 
 #endif

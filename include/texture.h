@@ -2,98 +2,184 @@
 #define TEXTURE_H
 
 #include "common.h"
-#include "lists.h"
+#include "memory.h"
+#include "strings.h"
 
-struct Image {
-  int methods;
+class Image {
+public:
+  Image(GameEngine *engine);
+  virtual ~Image();
+  virtual int LoadByName(NameBuffer *name, int transparency);
+  virtual int LoadById(int resource_id, int transparency);
+  virtual int LoadTexture();
+  virtual int DrawFrame(int x, int y, int source_x, int source_y);
+  virtual int DrawRegion(int x, int y, int source_x, int source_y, int width, int height);
+
+  unsigned char *CreateGrayscale();
+  int ConvertToRgba(int alpha);
+  signed char *ExtractAlpha();
+  Pixels *MakeLuminanceAlpha();
+  short *MakeRgba4444();
+  short *MakeRgba5551();
+  int SetParameter(int parameter_id, int first_value, int second_value);
+  int UploadRgb565();
+  int UploadRgba5551();
+
   short width;
   short height;
   char reserved_8[2];
   short colors;
   short frame_width;
   char reserved_e[2];
-  int is_animated;
+  short width_2;
+  short height_2;
   Image *image;
-  Engine *engine;
+  GameEngine *engine;
   Stream *stream;
   int unknown_20;
-  int resource_id;
+  int source;
+  int reserved_28;
 };
 
-struct Texture {
-  int reserved_0;
-  Model *model;
-  char reserved_8[83];
-  unsigned char unknown_5b;
-};
+class Texture {
+public:
+  ~Texture();
 
-struct OwnedImage {
-  int methods;
-  int reserved_4[3];
-  short unknown_10;
-  short unknown_12;
-  int reserved_14[12];
-  Array array;
-  int unknown_94;
-  int unknown_98;
-  int unknown_9c;
-};
+  MipData *CreateSmallCopy();
+  RenderState *Upload();
+  void UploadImage(int is_clamped, int unused_value);
 
-struct BmpImage {
-  int methods;
-  Engine *engine;
-  int reserved_8[2];
+  int unknown_0;
+  char reserved_4[1];
+  signed char unknown_5;
   short width;
   short height;
-  char reserved_14[2];
-  short bytes_per_pixel;
+  char reserved_a[2];
+  int reserved_c;
+  signed char *unknown_10;
+  int reserved_14[2];
+};
+
+class ImageLoader {
+public:
+  ImageLoader(BaseEngine *engine);
+  virtual ~ImageLoader() {}
+  virtual int Load(int *path) = 0;
+  virtual int FreePixels() = 0;
+  virtual int FlipVertically();
+  virtual int GetPixels() = 0;
+
+  BaseEngine *engine;
+  ResourceManager *resources;
+  Log *log;
+  short width;
+  short height;
+  short bits_per_pixel;
+  short pixel_format;
   short pixel_type;
-  char reserved_1a[10];
+  char reserved_1a[2];
+  int size;
+};
+
+class BufferedImage : public ImageLoader {
+public:
+  BufferedImage(BaseEngine *engine);
+  virtual int Load(int *path);
+  virtual int FlipVertically();
+  virtual int GetPixels();
+  virtual int PrepareImage();
+  virtual int DecodeByte(int value);
+  virtual int Method7();
+
+  int CheckSignature(BufferedImage *position);
+  int ReadChunk(int *length, int *data, int *type, int *crc, BufferedImage *position);
+  void ResetColorLimits(int unused);
+
+  int unknown_20;
+  char *file_data;
+  int width_2;
+  short height_2;
+  char reserved_2e[2];
+  int bit_depth;
+  int color_type;
+  int reserved_38[2];
+  int interlace_method;
+  HeapArray array;
+  int transparent_red;
+  int transparent_green;
+  int transparent_blue;
+  int unknown_58;
+  Pixels *pixels;
+};
+
+class OwnedImage : public BufferedImage {
+public:
+  OwnedImage(BaseEngine *engine);
+  virtual ~OwnedImage();
+  virtual int FreePixels();
+  virtual int FlipVertically();
+  virtual int GetPixels();
+  virtual int PrepareImage();
+  virtual int DecodeByte(int value);
+  virtual int Method7();
+
+  void SwapRowBuffers(Unused *unused);
+
+  int unknown_60;
+  int filter_type;
+  int column;
+  int row;
+  int unknown_70;
+  int row_position;
+  int pixel_byte_count;
+  int red_value;
+  int green_value;
+  int blue_value;
+  int reserved_88;
+  int output_offset;
+  int pass;
+  int row_buffers;
+  PngImage *current_row;
+  unsigned char *previous_row;
+};
+
+class BmpImage : public ImageLoader {
+public:
+  BmpImage(BaseEngine *engine);
+  virtual ~BmpImage();
+  virtual int Load(int *path);
+  virtual int FreePixels();
+  virtual int FlipVertically();
+  virtual int GetPixels();
+
+  int CombinePaletteAndPixels();
+  int ReadHeader(char *data, int size);
+  int ReadInt16(char *data, int *offset);
+  int ReadInt32(char *data, int *offset);
+  int ReadPalette(char *data, int size);
+  int ReadPaletteColour(char *data, int *offset);
+  int ReadPixels(char *data, int size);
+
+  int reserved_20;
   int *pixels;
   int *unknown_28;
   int unknown_2c;
   int data_offset;
 };
 
-struct BufferedImage {
-  int methods;
-  int reserved_4[7];
-  int unknown_20;
-  int reserved_24[10];
-  int unknown_4c;
-  int unknown_50;
-  int unknown_54;
-  int unknown_58;
-};
-
 struct Textures {
   Block152 *unknown_0;
-  List list;
+  int list[46];
 };
 
-struct TextureManager {
+class TextureManager {
+public:
+  Texture *Load(String *name, int flags, int format);
+  void Destroy(int should_free);
+
   int engine;
   int total_bytes;
   Textures textures;
-};
-
-struct ImageLoader {
-  int methods;
-  Engine *engine;
-  ResourceManager *resources;
-  Log *log;
-  int reserved_10[13];
-  Array array;
-};
-
-struct ImageData {
-  Header *header;
-  int reserved_4[3];
-  unsigned short unknown_10;
-  unsigned short unknown_12;
-  short unknown_14;
-  unsigned short format;
-  int reserved_18;
 };
 
 struct Header {
@@ -127,31 +213,10 @@ struct Slot7 {
   Block25 *unknown_0;
 };
 
-struct ImageHolder {
-  int reserved_0;
-  unsigned short width;
-  unsigned short height;
-  int reserved_8[3];
-  Image *image;
-};
-
 struct TextureData {
   short unknown_0;
   char pad_2[510];
   unsigned char unknown_200;
-};
-
-struct Image2 {
-  int reserved_0[4];
-  short width;
-  short unknown_12;
-  unsigned short unknown_14;
-  short unknown_16;
-  short unknown_18;
-  char reserved_1a[2];
-  int unknown_1c;
-  int reserved_20;
-  Source2 *source;
 };
 
 struct Source2 {
@@ -187,15 +252,6 @@ struct Result2 {
   int reserved_0;
 };
 
-struct Texture28 {
-  char reserved_0[5];
-  signed char unknown_5;
-  short width;
-  short height;
-  char reserved_a[6];
-  signed char *unknown_10;
-};
-
 struct View2 {
   int unknown_0;
   int reserved_4;
@@ -208,25 +264,11 @@ struct Block25 {
   String unknown_8;
 };
 
-struct Image3 {
-  int reserved_0[4];
-  short width;
-  short height;
-  char reserved_14[2];
-  unsigned short unknown_16;
-};
-
 struct Source3 {
   unsigned char unknown_0;
   unsigned char alpha_source;
   unsigned char unknown_2;
   unsigned char source;
-};
-
-struct Image4 {
-  int reserved_0[4];
-  short width;
-  short height;
 };
 
 struct Source6 {
@@ -282,23 +324,6 @@ struct Slot5 {
   int *cached_texture;
 };
 
-struct Image6 {
-  int reserved_0[4];
-  short unknown_10;
-  short height;
-  int reserved_14[18];
-  signed char *pixels;
-};
-
-struct Image8 {
-  int reserved_0[4];
-  short unknown_10;
-  short unknown_12;
-  unsigned short unknown_14;
-  char reserved_16[14];
-  Source8 *source;
-};
-
 struct Source8 {
   char reserved_0[3];
   signed char alpha;
@@ -317,15 +342,6 @@ struct Block207 {
   char reserved_16[2];
 };
 
-struct Image9 {
-  int reserved_0[4];
-  short width;
-  short height;
-  unsigned short bits_per_pixel;
-  char reserved_16[14];
-  Pixels *pixels;
-};
-
 extern const char Image_methods[];
 extern const char OwnedImage_methods[];
 extern const char BmpImage_methods[];
@@ -337,53 +353,10 @@ extern const char table_49[];
 extern const char empty_image_name[];
 extern const int text_eap_used_d;
 
-Image *Image_Create(Image *, Engine *);
-unsigned char *Image_CreateGrayscale(Image9 *);
-int Image_ConvertToRgba(Image2 *, int);
-int Image_DrawFrame(ImageHolder *, int, int, int, int);
-int Image_DrawRegion(Image *, int, int, int, int, int, int);
-signed char *Image_ExtractAlpha(Image8 *);
-int Image_FlipRows(Image6 *);
-int Image_LoadById(Image *, int, int);
-int Image_LoadByName(Image *, NameBuffer *, int);
-Pixels *Image_MakeLuminanceAlpha(Image2 *);
-short *Image_MakeRgba4444(Image2 *);
-short *Image_MakeRgba5551(Image2 *);
-int Image_SetParameter(Image *, int, int, int);
-int Image_UploadRgb565(Image4 *);
-int Image_UploadRgba5551(Image3 *);
-int Image_Destroy(Image *, int);
-BmpImage *BmpImage_Create(BmpImage *, Engine *);
-int BmpImage_CombinePaletteAndPixels(BmpImage *);
-int BmpImage_FlipVertically(BmpImage *);
-void BmpImage_FreeBuffers(BmpImage *);
-int *BmpImage_GetPixels(BmpImage *);
-int BmpImage_Load(BmpImage *, int *);
-int BmpImage_ReadHeader(BmpImage *, char *, int);
-int BmpImage_ReadInt16(BmpImage *, char *, int *);
-int BmpImage_ReadInt32(BmpImage *, char *, int *);
-int BmpImage_ReadPalette(BmpImage *, char *, int);
-int BmpImage_ReadPaletteColour(BmpImage *, char *, int *);
-int BmpImage_ReadPixels(BmpImage *, char *, int);
-int BmpImage_Destroy(BmpImage *, int);
-int *Texture_Create(int *, Engine *, String *, int, int);
-MipData *Texture_CreateSmallCopy(Texture28 *);
-RenderContext *Texture_Bind(Texture *);
-RenderContext *Texture_Upload(int *);
-void Texture_UploadImage(int *, int, int);
-int Texture_Destroy(int *, int);
-int *TextureManager_Load(TextureManager *, String *, int, int);
+Texture *Texture_Create(Texture *, GameEngine *, String *, int, int);
 int TextureManager_RemoveByName(Textures *, String *);
-int TextureManager_Destroy(TextureManager *, int);
-Result2 *TextureManager_Destroy2(Textures *, int);
-BufferedImage *BufferedImage_Create(BufferedImage *, Engine *);
-void BufferedImage_ResetColorLimits(BufferedImage *, int);
-void BufferedImage_Destroy(ImageLoader *);
-OwnedImage *OwnedImage_Create(OwnedImage *, Engine *);
-int OwnedImage_Destroy(OwnedImage *, int);
-void ImageLoader_Create(ImageLoader *, Engine *);
+void TextureManager_Destroy2(Textures *, int);
 void PixelImage_SetAlpha(PixelImage *, KeyColour *, int);
 short *TextureData_ConvertTo16Bit(Texture29 *, int);
-Block207 *TextureList_Find(List *, int, int, int);
 
 #endif

@@ -2,42 +2,27 @@
 #define PLAYER_H
 
 #include "common.h"
+#include "entity.h"
 #include "loot.h"
 
-struct Player {
-  int methods;
-  Player *type;
-  Function name;
-  Function update;
-  int exit;
-  int reserved_14;
-  unsigned short unknown_18;
-  short unknown_1a;
-  Current *current;
-  int reserved_20[7];
-  int is_active;
-  int reserved_40;
-  unsigned short sector;
-  char reserved_46[14];
-  int is_moving;
-  int reserved_58[4];
-  Vec3 *position;
-  int right;
-  Vec3 *facing;
-  int reserved_74;
-  int is_dead;
-  int is_active_2;
-  int reserved_80;
-  int is_stunned;
-  int reserved_88[2];
-  int height;
-  int reserved_94[2];
-  int floor_height;
-  int radius;
-  int reserved_a4[36];
-  int unknown_134;
-  int reserved_138[2];
-  int inventory;
+class GeneSlots {
+public:
+  GeneSlots();
+  virtual ~GeneSlots();
+
+  Level *AddEve(int amount);
+  void ChangeHealth(int amount, int is_boosted);
+  void ClampEve();
+  void ClampHealth();
+  int TakeEveHypo();
+  int TakeMedKit();
+  int UseEveHypo();
+  int UseMedKit();
+  int AddDollars(int amount);
+  int AddEveHypo();
+  int AddFirstAidKit();
+  int IsOutOfEve();
+
   short dollars;
   short adam;
   short eve_hypo_count;
@@ -57,7 +42,8 @@ struct Player {
   short grenade_ammo;
   short wallet;
   short previous_adam;
-  char reserved_16a[6];
+  char reserved_2a[2];
+  int reserved_2c;
   int has_eve_link;
   int has_extra_nutrition;
   int has_medical_expert;
@@ -68,11 +54,59 @@ struct Player {
   int has_alarm_expert;
   int has_hackers_delight;
   int has_shock_tonic;
-  int reserved_198[8];
+  int reserved_58[8];
   TonicList **tonic_list;
   short item_type;
-  char reserved_1be[2];
-  Player *hands;
+  char reserved_7e[2];
+};
+
+class Player : public Entity {
+public:
+  Player(char *name);
+  virtual ~Player();
+  virtual int Update(BaseEngine *engine);
+  virtual int Render();
+  virtual int HandleMessage(EntityMessage *message, int extra);
+  virtual int UpdateFloorHeight();
+  virtual int Reset();
+
+  void CreateArsenal();
+  void CreateAttachments();
+  void CreateCamera();
+  int CreateHands();
+  int CreateStateMachine();
+  void AlignViewToFloor(int unused);
+  int ApplyVelocity();
+  CameraNode *AutoAim();
+  Gun **CanStandUp();
+  void CheckNewAmmoTips();
+  int CollideWithEntity(EventSender *other);
+  void CycleCameraView();
+  void CycleWeapons();
+  int FindAimTarget(int turn_direction);
+  int HandleInput();
+  int HandleWindowInput();
+  void LoadHandAnimations();
+  Player *PlaceHandModel(int mode);
+  void PlayHandAnimation(Enemy *animation, int only_if_changed);
+  int PlayWalkAnimation();
+  Player *SelectPlasmid(int event, unsigned int slot);
+  int SetUseTarget(int wants_use, Entity *target);
+  Player *StartVoiceLine(int line_id, int start_time);
+  void StopVoiceLine();
+  void UnwindWeaponCycle();
+  char *UpdateCameraAxes();
+  void UpdateHitAngle(EventSender *unused_entity, int unused_value);
+  CameraNode *UpdateLooking();
+  int UpdateMovement();
+  int UpdatePendingTip();
+  void UpdateViewShake();
+  void UpdateViewSlope();
+  void UpdateWalking();
+  void UpdateWeapons();
+
+  GeneSlots inventory;
+  PlayerStateMachine *hands;
   StateTable *state_table;
   AttackState *idle_state;
   AttackState *attack_state;
@@ -88,13 +122,13 @@ struct Player {
   int unknown_1f0;
   int unknown_1f4;
   Wrench *wrench;
-  WeaponSlot *pistol;
-  WeaponSlot *machine_gun;
-  WeaponSlot *shotgun;
+  Pistol *pistol;
+  MachineGun *machine_gun;
+  Shotgun *shotgun;
   GrenadeLauncher *grenade_launcher;
-  BrewHelpers *electrobolt;
-  BrewHelpers *incinerate;
-  BrewHelpers *telekinesis;
+  Electrobolt *electrobolt;
+  Incinerate *incinerate;
+  Telekinesis *telekinesis;
   int reserved_218;
   int weapon_index;
   int plasmid_index;
@@ -109,14 +143,16 @@ struct Player {
   char reserved_232[1];
   unsigned char control_mode;
   Entity *held_object;
-  int unknown_238;
+  Entity *use_target;
   EffectSprites *hud_images;
   int is_walking;
   short walk_stop_delay;
-  char reserved_246[14];
+  char reserved_246[2];
+  int reserved_248[3];
   EventSender *attacker;
   char *hit_angle;
-  char reserved_25c[5];
+  int reserved_25c;
+  char reserved_260[1];
   unsigned char weapon_cycle_step;
   char reserved_262[2];
   int tip_delay;
@@ -140,12 +176,15 @@ struct Player {
   AnimatedModel *hand_model;
   int is_grabbing;
   int reserved_2b0[2];
-  Camera *camera;
+  PlayerCamera *camera;
   int reserved_2bc;
   int unknown_2c0;
-  int reserved_2c4;
+  unsigned char unknown_2c4;
+  char reserved_2c5[1];
+  short unknown_2c6;
   EventSender *loot_target;
-  int reserved_2cc[4];
+  int new_lost_frames;
+  int reserved_2d0[3];
   int camera_view;
   int reserved_2e0[16];
   int unknown_320;
@@ -153,9 +192,7 @@ struct Player {
   int reserved_328[3];
   int is_turn_starting;
   int is_turning_view;
-  int reserved_33c[6];
-  CameraStateMachine *camera_state_machine;
-  int reserved_358[5];
+  int reserved_33c[12];
   Vec3 floor_normal;
   Vec3 previous_floor_normal;
   TurnFromX *turn_from_x;
@@ -176,7 +213,8 @@ struct Player {
   unsigned char right_turn_ticks;
   char reserved_3d6[2];
   CameraNode *aim_lock;
-  char reserved_3dc[19];
+  int reserved_3dc[4];
+  char reserved_3ec[3];
   unsigned char is_look_key_held;
   AimTarget *aim_target;
   int reserved_3f4;
@@ -196,10 +234,6 @@ struct Player {
   int unknown_42c;
   int unknown_430;
   Block44 *unknown_434;
-};
-
-struct Block1 {
-  int reserved_0[71];
 };
 
 struct EntityView3 {
@@ -243,31 +277,8 @@ struct Block9 {
   int unknown_1c;
 };
 
-struct Block12 {
-  int reserved_0[174];
-  Block1 *unknown_2b8;
-  int reserved_2bc[4];
-  int new_lost_frames;
-  int reserved_2d0[66];
-  int unknown_3d8;
-  int reserved_3dc[5];
-  EntityView3 *entity_view;
-};
-
 struct Slot11 {
   EntityView3 *entity_view;
-};
-
-struct NewState {
-  int unknown_0;
-  Player *player;
-  Function callback;
-  int reserved_c;
-  int exit_function;
-  int reserved_14[40];
-  int unknown_b4;
-  unsigned char index;
-  char reserved_b9[3];
 };
 
 struct AttackHandlers {
@@ -316,7 +327,7 @@ struct SlotEntry {
   int reserved_0[3];
   Media *media;
   int reserved_10[109];
-  NewState *new_state;
+  PlayerState *new_state;
   int reserved_1c8[12];
   Weapon *weapon;
   int reserved_1fc[5];
@@ -340,19 +351,6 @@ struct Inventory {
   char reserved_224[9];
   unsigned char index;
   char reserved_22e[2];
-  unsigned char unknown_230;
-  char reserved_231[3];
-};
-
-struct Arms {
-  int reserved_0[112];
-  Player *player;
-  int reserved_1c4[23];
-  int slot;
-  char reserved_224[9];
-  unsigned char slot_2;
-  unsigned char unknown_22e;
-  unsigned char unknown_22f;
   unsigned char unknown_230;
   char reserved_231[3];
 };
@@ -457,83 +455,6 @@ struct PlayerView3 {
   Vec3 *offset;
 };
 
-struct Target2 {
-  int reserved_0;
-  unsigned char unknown_4;
-  char reserved_5[3];
-};
-
-struct PlayerView9 {
-  int reserved_0[153];
-  int voice_length;
-  int voice_timer;
-  int is_voice_playing;
-  unsigned char voice_line;
-  char reserved_271[3];
-};
-
-struct PlayerView10 {
-  char reserved_0[14];
-  short eve;
-};
-
-struct PlayerView4 {
-  char reserved_0[10];
-  short med_kits;
-  short health;
-  char reserved_e[38];
-  int kind;
-  int unknown_38;
-  int has_armor_tonic;
-};
-
-struct PlayerView11 {
-  int reserved_0[140];
-  unsigned char unknown_230;
-  char reserved_231[119];
-  AnimatedModel *animated_model;
-};
-
-struct PlayerView12 {
-  int reserved_0[156];
-  LeadheadStateMachine *leadhead_state_machine;
-  int reserved_274[48];
-  int ticks;
-};
-
-struct PlayerView13 {
-  int reserved_0[135];
-  short unknown_21c;
-  char reserved_21e[2];
-  short unknown_220;
-  char reserved_222[11];
-  unsigned char unknown_22d;
-  char reserved_22e[2];
-  unsigned char unknown_230;
-  char reserved_231[119];
-  AnimatedModel *animated_model;
-  int reserved_2ac[6];
-  unsigned char unknown_2c4;
-  char reserved_2c5[1];
-  short unknown_2c6;
-};
-
-struct PlayerView14 {
-  int reserved_0[112];
-  Machine *machine;
-  int reserved_1c4[22];
-  int unknown_21c;
-  int unknown_220;
-  int reserved_224[3];
-  unsigned char unknown_230;
-  char reserved_231[119];
-  AnimatedModel *animated_model;
-  int reserved_2ac[6];
-  unsigned char unknown_2c4;
-  char reserved_2c5[1];
-  short unknown_2c6;
-};
-
 struct LastWeapon {
   int reserved_0[2];
 };
@@ -541,59 +462,6 @@ struct LastWeapon {
 struct Shot {
   char reserved_0[87];
   unsigned char unknown_57;
-};
-
-struct PlayerView15 {
-  int reserved_0[131];
-  Block137 *unknown_20c;
-  Block138 *unknown_210;
-  Block139 *unknown_214;
-  int reserved_218;
-  int weapon;
-  int next_plasmid;
-  char reserved_224[9];
-  unsigned char next_plasmid_2;
-  unsigned char unknown_22e;
-  unsigned char unknown_22f;
-  unsigned char mode;
-  char reserved_231[48];
-  signed char pickup_slot;
-  char reserved_262[54];
-  int unknown_298;
-  int reserved_29c;
-  int unknown_2a0;
-  short unknown_2a4;
-  char reserved_2a6[2];
-};
-
-struct PlayerView16 {
-  int reserved_0[135];
-  PlayerView16 *player_view;
-  PlayerView16 *player_view_2;
-  int reserved_224[33];
-  int *unknown_2a8;
-};
-
-struct PlayerView {
-  int reserved_0[21];
-  int unknown_54;
-  int reserved_58[90];
-  Player *player;
-  int reserved_1c4[22];
-  int next_weapon;
-  int next_plasmid;
-  char reserved_224[9];
-  signed char unknown_22d;
-  char reserved_22e[2];
-  unsigned char unknown_230;
-  char reserved_231[35];
-  Block27 *unknown_254;
-  int reserved_258[24];
-  Camera *camera;
-  int reserved_2bc[3];
-  Block28 *unknown_2c8;
-  int reserved_2cc[90];
-  Block142 *unknown_434;
 };
 
 struct BasePointer {
@@ -633,20 +501,6 @@ struct MethodOffsets {
   int reserved_3c[3];
 };
 
-struct PlayerView20 {
-  int reserved_0[141];
-  int held_target;
-  UseTarget *use_target;
-};
-
-struct UseTarget {
-  int reserved_0;
-  unsigned char unknown_4;
-  char reserved_5[111];
-  int unknown_74;
-  int unknown_78;
-};
-
 struct Block27 {
   int reserved_0;
   unsigned char unknown_4;
@@ -663,222 +517,6 @@ struct Block28 {
   LootContainer loot_container_2;
 };
 
-struct Block38 {
-  char reserved_0[86];
-  unsigned char unknown_56;
-};
-
-struct BalanceValues {
-  char reserved_0[5];
-  unsigned char unknown_5;
-  unsigned char unknown_6;
-  unsigned char unknown_7;
-  unsigned char unknown_8;
-  unsigned char unknown_9;
-  unsigned char unknown_a;
-  unsigned char unknown_b;
-  unsigned char unknown_c;
-  unsigned char unknown_d;
-  unsigned char unknown_e;
-  char reserved_f[1];
-  unsigned char unknown_10;
-  char reserved_11[3];
-  unsigned char thuggish_stunned_damage_multiplier;
-  unsigned char thuggish_melee_damage;
-  char reserved_16[4];
-  unsigned char unknown_1a;
-  unsigned char unknown_1b;
-  unsigned char unknown_1c;
-  unsigned char unknown_1d;
-  unsigned char unknown_1e;
-  unsigned char unknown_1f;
-  unsigned char unknown_20;
-  unsigned char unknown_21;
-  unsigned char unknown_22;
-  unsigned char unknown_23;
-  char reserved_24[1];
-  unsigned char unknown_25;
-  char reserved_26[3];
-  unsigned char stunned_damage_multiplier;
-  unsigned char splicer_pistol_damage;
-  unsigned char splicer_machine_gun_damage;
-  char reserved_2c[3];
-  unsigned char unknown_2f;
-  unsigned char unknown_30;
-  unsigned char unknown_31;
-  unsigned char unknown_32;
-  unsigned char unknown_33;
-  unsigned char unknown_34;
-  unsigned char unknown_35;
-  unsigned char unknown_36;
-  unsigned char unknown_37;
-  unsigned char unknown_38;
-  char reserved_39[1];
-  unsigned char unknown_3a;
-  char reserved_3b[3];
-  unsigned char unknown_3e;
-  unsigned char unknown_3f;
-  int reserved_40;
-  unsigned char unknown_44;
-  unsigned char unknown_45;
-  unsigned char unknown_46;
-  unsigned char unknown_47;
-  unsigned char unknown_48;
-  unsigned char unknown_49;
-  unsigned char unknown_4a;
-  unsigned char unknown_4b;
-  unsigned char unknown_4c;
-  unsigned char unknown_4d;
-  char reserved_4e[5];
-  unsigned char big_daddy_stunned_damage_multiplier;
-  char reserved_54[2];
-  unsigned char big_daddy_gun_damage;
-  unsigned char big_daddy_projectile_damage;
-  char reserved_58[1];
-  unsigned char unknown_59;
-  unsigned char unknown_5a;
-  unsigned char unknown_5b;
-  unsigned char unknown_5c;
-  unsigned char unknown_5d;
-  unsigned char unknown_5e;
-  unsigned char unknown_5f;
-  unsigned char unknown_60;
-  unsigned char unknown_61;
-  unsigned char unknown_62;
-  char reserved_63[1];
-  unsigned char unknown_64;
-  char reserved_65[4];
-  unsigned char unknown_69;
-  char reserved_6a[4];
-  unsigned char unknown_6e;
-  unsigned char unknown_6f;
-  unsigned char unknown_70;
-  unsigned char unknown_71;
-  unsigned char unknown_72;
-  unsigned char unknown_73;
-  unsigned char unknown_74;
-  unsigned char unknown_75;
-  unsigned char unknown_76;
-  unsigned char unknown_77;
-  char reserved_78[6];
-  unsigned char unknown_7e;
-  char reserved_7f[4];
-  unsigned char unknown_83;
-  unsigned char unknown_84;
-  unsigned char unknown_85;
-  unsigned char unknown_86;
-  unsigned char unknown_87;
-  unsigned char unknown_88;
-  unsigned char unknown_89;
-  unsigned char unknown_8a;
-  unsigned char unknown_8b;
-  unsigned char unknown_8c;
-  char reserved_8d[1];
-  unsigned char unknown_8e;
-  char reserved_8f[9];
-  unsigned char unknown_98;
-  unsigned char unknown_99;
-  unsigned char unknown_9a;
-  unsigned char unknown_9b;
-  unsigned char unknown_9c;
-  unsigned char unknown_9d;
-  unsigned char unknown_9e;
-  unsigned char unknown_9f;
-  unsigned char unknown_a0;
-  unsigned char unknown_a1;
-  char reserved_a2[1];
-  unsigned char unknown_a3;
-  char reserved_a4[3];
-  unsigned char steinman_stunned_damage_multiplier;
-  unsigned char steinman_gun_damage;
-  char reserved_a9[4];
-  unsigned char unknown_ad;
-  unsigned char unknown_ae;
-  unsigned char unknown_af;
-  unsigned char unknown_b0;
-  unsigned char unknown_b1;
-  unsigned char unknown_b2;
-  unsigned char unknown_b3;
-  unsigned char unknown_b4;
-  unsigned char unknown_b5;
-  unsigned char unknown_b6;
-  char reserved_b7[1];
-  unsigned char unknown_b8;
-  char reserved_b9[3];
-  unsigned char unknown_bc;
-  unsigned char unknown_bd;
-  char reserved_be[4];
-  unsigned char max_health;
-  unsigned char max_health_upgraded;
-  signed char max_first_aid_kits;
-  unsigned char max_eve;
-  unsigned char max_eve_upgraded;
-  signed char max_eve_hypos;
-  int reserved_c8;
-  signed char unknown_cc;
-  signed char unknown_cd;
-  unsigned char unknown_ce;
-  unsigned char unknown_cf;
-  unsigned char unknown_d0;
-  char reserved_d1[1];
-  unsigned char unknown_d2;
-  unsigned char unknown_d3;
-  unsigned char unknown_d4;
-  unsigned char shock_tonic_damage;
-  unsigned char unknown_d6;
-  char reserved_d7[1];
-  unsigned char unknown_d8;
-  unsigned char unknown_d9;
-  signed char unknown_da;
-  signed char unknown_db;
-  unsigned char unknown_dc;
-  char reserved_dd[1];
-  unsigned char harvest_adam;
-  unsigned char rescue_adam;
-  char reserved_e0[1];
-  unsigned char unknown_e1;
-  unsigned char unknown_e2;
-  unsigned char unknown_e3;
-  unsigned char unknown_e4;
-  unsigned char large_hypo_amount;
-  unsigned char small_hypo_amount;
-  unsigned char meal_health_amount;
-  unsigned char meal_eve_amount;
-  unsigned char drink_health_amount;
-  unsigned char medium_hypo_amount;
-  char reserved_eb[1];
-  unsigned char pistol_ammo_pickup;
-  unsigned char pistol_ammo_max;
-  unsigned char pistol_special_ammo_max;
-  unsigned char pistol_piercing_ammo_max;
-  signed char unknown_f0;
-  unsigned char machine_gun_ammo_pickup;
-  unsigned char machine_gun_ammo_max;
-  unsigned char max_machine_gun_ammo_3;
-  unsigned char max_machine_gun_ammo_2;
-  signed char unknown_f5;
-  unsigned char shotgun_ammo_pickup;
-  unsigned char shotgun_ammo_max;
-  unsigned char shotgun_second_ammo_max;
-  unsigned char shotgun_third_ammo_max;
-  signed char unknown_fa;
-  unsigned char grenade_ammo_pickup;
-  unsigned char grenade_ammo_max;
-  signed char grenade_clip_size;
-  unsigned char plasmid_eve_cost;
-  char reserved_ff[1];
-  signed char unknown_100;
-  char reserved_101[1];
-  signed char dialog_rumble;
-  unsigned char hazard_damage;
-};
-
-struct Plasmid {
-  int unknown_0;
-  char pad_4[82];
-  unsigned char is_owned;
-};
-
 struct Data2 {
   unsigned short unknown_0;
   char reserved_2[10];
@@ -888,21 +526,6 @@ struct Data2 {
 struct Block85 {
   int reserved_0[44];
   int floor;
-};
-
-struct Block137 {
-  char reserved_0[86];
-  unsigned char unknown_56;
-};
-
-struct Block138 {
-  char reserved_0[86];
-  unsigned char unknown_56;
-};
-
-struct Block139 {
-  char reserved_0[86];
-  unsigned char unknown_56;
 };
 
 struct Block142 {
@@ -920,11 +543,6 @@ struct Block143 {
 struct Block144 {
   int reserved_0[114];
   int *unknown_1c8;
-};
-
-struct PlayerView22 {
-  int reserved_0[2];
-  short eve_hypos;
 };
 
 struct AttackState {
@@ -955,86 +573,46 @@ struct FirstTrigger {
   int unknown_74;
 };
 
+class PlayerState {
+public:
+  int unknown_0;
+  Player *player;
+  Function callback;
+  int reserved_c;
+  int exit_function;
+  int reserved_14[40];
+  int unknown_b4;
+  unsigned char index;
+  char reserved_b9[3];
+};
+
 extern const char State_methods[];
 extern const char StateMachine_methods[];
 extern const char Player_methods[];
 extern const char table_18[];
 extern const char empty_text3[];
 
-Player *Player_Create(Player *, char *);
-void Player_CreateArsenal(Player *);
-void Player_CreateAttachments(Player *);
-void Player_CreateCamera(Player *);
-int Player_CreateHands(Player *);
-int Player_CreateStateMachine(Player *);
-LevelView *Player_AddEve(PlayerView5 *, int);
-void Player_AlignViewToFloor(Player *, int);
-int Player_ApplyVelocity(Player *);
-CameraNode *Player_AutoAim(Player *);
-WeaponSlot **Player_CanStandUp(Player *);
-int Player_ChangeHealth(PlayerView4 *, int, int);
-int Player_CheckDeathCamera(Player *);
-void Player_CheckNewAmmoTips(Player *);
-void Player_ClampEve(PlayerView10 *);
-void Player_ClampHealth(PlayerView4 *);
-int Player_CollideWithEntity(Player *, EventSender *);
-void Player_CycleCameraView(Player *);
-void Player_CycleWeapons(Player *);
+int Player_CheckDeathCamera(SecurityCamera *);
 int Player_EnterAttackState(Player *);
-Enemy *Player_EnterGrenadeMode(PlayerView11 *);
+Enemy *Player_EnterGrenadeMode(Player *);
 int Player_EnterIdleState(Player *);
-int Player_FindAimTarget(Player *, int);
-int Player_FinishSwitchWeapon(PlayerView14 *);
-int Player_HandleInput(Player *);
-int Player_HandleMessage(Player *, Message6 *, int);
-int Player_HandleWindowInput(PlayerView *);
-int Player_IsFacingTarget(PlayerView3 *, Target2 *);
+int Player_FinishSwitchWeapon(Player *);
+int Player_IsFacingTarget(PlayerView3 *, Entity *);
 int Player_LeaveReloadState(Player *);
-void Player_LoadHandAnimations(Player *);
-int Player_OnWeaponHidden(PlayerView15 *);
-PlayerView16 *Player_PlaceHandModel(PlayerView16 *, int);
-int Player_PlayDefaultAnimation(Player *);
-void Player_PlayHandAnimation(Player *, Enemy *, int);
-int Player_PlayWalkAnimation(Player *);
-int Player_Render(Player *);
-int Player_Reset(Player *);
-Arms *Player_SelectPlasmid(Arms *, int, unsigned int);
-int Player_SetUseTarget(PlayerView20 *, int, UseTarget *);
+int Player_OnWeaponHidden(Player *);
+int Player_PlayDefaultAnimation(SecurityCamera *);
 int Player_StartAttackAnimation(Player *);
 int Player_StartGrab(Player *);
-int Player_StartLowering(Entity *, Entity *);
-int Player_StartRaising(Entity *);
-PlayerView9 *Player_StartVoiceLine(PlayerView9 *, int, int);
-void Player_StopVoiceLine(PlayerView8 *);
-Enemy *Player_SwitchToWeapon(PlayerView13 *);
-int Player_TakeEveHypo(PlayerView22 *);
-int Player_TakeMedKit(PlayerView5 *);
-int Player_TickAttackCooldown(PlayerView12 *);
-void Player_UnwindWeaponCycle(Player *);
-int Player_Update(Player *);
+int Player_StartLowering(Player *, Entity *);
+int Player_StartRaising(Player *);
+Enemy *Player_SwitchToWeapon(Player *);
+int Player_TickAttackCooldown(LeadheadSplicer *);
 int Player_UpdateAttack(Player *);
-char *Player_UpdateCameraAxes(Player *);
 int Player_UpdateDeath(Player *);
-void Player_UpdateFloorHeight(Player *);
 Player *Player_UpdateGrab(Player *);
-void Player_UpdateHitAngle(Player *, EventSender *, int);
 int Player_UpdateIdleState(Player *);
-CameraNode *Player_UpdateLooking(Player *);
-int Player_UpdateMovement(Player *);
-int Player_UpdatePendingTip(Player *);
-void Player_UpdateViewShake(Player *);
-void Player_UpdateViewSlope(Player *);
-void Player_UpdateWalking(Player *);
-void Player_UpdateWeapons(Player *);
-int Player_UseEveHypo(int *);
-int Player_UseMedKit(int *);
 int Player_WaitForAnimationEnd(Player *);
-Quad *Player_Destroy(Player *, int);
 int Inventory_AddAdam(Inventory *, int);
-int Inventory_AddDollars(Inventory *, int);
-int Inventory_AddEveHypo(Inventory *);
-int Inventory_AddFirstAidKit(Inventory *);
-int Inventory_IsOutOfEve(Inventory *);
 int Inventory_SpendDollars(Inventory *, int);
 void PlayerStats_ApplyUpgrades(Stats *);
 int PlayerStats_Get(int, unsigned int);

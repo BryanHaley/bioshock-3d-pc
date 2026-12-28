@@ -2,19 +2,23 @@
 #define SCREEN_MANAGER_H
 
 #include "common.h"
+#include "entity.h"
 
-struct PlayingScreen {
-  int methods;
-  int reserved_4[14];
-  int unknown_3c;
-  int reserved_40[10];
-  int basis;
-  int basis_2;
-  int basis_3;
-  int unknown_74;
-  int reserved_78[2];
-  int is_waiting_for_camera;
-  int reserved_84[50];
+class PlayingScreen : public Entity {
+public:
+  PlayingScreen(char *script_name, int is_waiting);
+  virtual ~PlayingScreen();
+  virtual int Update(BaseEngine *engine);
+  virtual int Render();
+  virtual int HandleMessage(EntityMessage *message, int extra);
+  virtual int UpdateFloorHeight();
+  virtual int Reset();
+
+  int PlayCutsceneSounds();
+  void SpawnCutsceneBlood();
+  void UpdateCutscene();
+
+  Vec3 unknown_140;
   short cutscene_frame;
   short next_cue;
   int is_cutscene_playing;
@@ -25,20 +29,18 @@ struct PlayingScreen {
   char reserved_15e[2];
   unsigned short cutscene_id;
   char reserved_162[2];
-  Steinman **actors;
-  int reserved_168[4];
-  TrackEntries *cues;
-  char unknown_17c[104];
+  Actors **actors;
+  char owns_text[16];
+  Steps2 *steps;
+  char file_name[1];
+  char reserved_17d[3];
+  int reserved_180;
+  Vec3 unknown_184;
+  int reserved_190[21];
   short hold_timer;
   char reserved_1e6[2];
   int is_holding;
-};
-
-struct RadioSprite {
-  int reserved_0[46];
-  int unknown_b8;
-  unsigned char unknown_bc;
-  char reserved_bd[3];
+  int reserved_1ec[9];
 };
 
 struct LittleSisterBox {
@@ -46,19 +48,34 @@ struct LittleSisterBox {
   AnimatedModel *animated_model;
 };
 
-struct ScreenManager {
+class ScreenManager {
+public:
+  ScreenManager();
+
+  void CreateBackdrop();
+  void CreatePauseSprites();
+  Screen *CreateScreen(unsigned int screen_id);
+  int ChangeScreen(unsigned int screen_id);
+  void DrawSystemText(char *text, int x, int y, int is_centred, unsigned int colour_index);
+  Screen *GetLoadingScreen();
+  int Render();
+  int Update(int elapsed);
+  void UpdateFade();
+  int DestroyScreen(Screen *screen);
+  void DestroyParts(int should_free);
+
   unsigned char current_screen;
   unsigned char previous_screen;
   unsigned char next_screen;
   char reserved_3[1];
   int is_changing;
-  LoadingScreen *screen;
-  RadioSprite *radio_sprite;
-  Quad *pause_background;
-  Quad *pause_overlay;
+  Screen *screen;
+  Sprite *radio_sprite;
+  Sprite *pause_background;
+  Sprite *pause_overlay;
   int reserved_18;
   ResumePrompt *resume_prompt;
-  LoadingScreen *loading_screen;
+  Screen *loading_screen;
   Quad *backdrop;
   int fade_speed;
   short backdrop_opacity;
@@ -68,11 +85,6 @@ struct ScreenManager {
   int is_fading;
   int is_first_options;
   int transition_hold;
-};
-
-struct View {
-  int reserved_0[55];
-  int *unknown_dc;
 };
 
 struct Babyjane {
@@ -146,19 +158,6 @@ struct Menu {
   int unknown_8;
 };
 
-struct Screens {
-  int reserved_0[2];
-  int *unknown_8;
-  int *last_part;
-  int *unknown_10;
-  int *unknown_14;
-  int reserved_18[2];
-  int *unknown_20;
-  int *unknown_24;
-  int reserved_28[2];
-  int unknown_30;
-};
-
 struct Block75 {
   int reserved_0[7];
   int unknown_1c;
@@ -195,27 +194,5 @@ struct Colour3 {
 
 extern const char PlayingScreen_methods[];
 extern const char text_lesister[];
-
-ScreenManager *ScreenManager_Create(ScreenManager *);
-void ScreenManager_CreateBackdrop(ScreenManager *);
-void ScreenManager_CreatePauseSprites(ScreenManager *);
-LoadingScreen *ScreenManager_CreateScreen(ScreenManager *, unsigned int);
-int ScreenManager_ChangeScreen(ScreenManager *, unsigned int);
-void ScreenManager_DrawSystemText(ScreenManager *, char *, int, int, int, unsigned int);
-LoadingScreen *ScreenManager_GetLoadingScreen(ScreenManager *);
-int ScreenManager_Render(ScreenManager *);
-int ScreenManager_Update(ScreenManager *, int);
-int ScreenManager_UpdateFade(ScreenManager *);
-int ScreenManager_DestroyScreen(ScreenManager *, LoadingScreen *);
-PlayingScreen *PlayingScreen_Create(PlayingScreen *, char *, int);
-int PlayingScreen_PlayCutsceneSounds(PlayingScreen *);
-int PlayingScreen_Render(PlayingScreen *);
-void PlayingScreen_SpawnCutsceneBlood(PlayingScreen *);
-int PlayingScreen_Update(PlayingScreen *, int);
-void PlayingScreen_UpdateCutscene(PlayingScreen *);
-Quad *PlayingScreen_Destroy(PlayingScreen *, int);
-int *Menu_DestroyParts(Screens *, int);
-int *Menu_DestroyTwoParts(Text *, int);
-int View_SetValueAndRefresh(View *, int);
 
 #endif

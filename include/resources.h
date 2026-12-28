@@ -2,11 +2,27 @@
 #define RESOURCES_H
 
 #include "common.h"
-#include "collision.h"
-#include "lists.h"
+#include "strings.h"
 
-struct FileManager {
-  int methods;
+class FileManager {
+public:
+  virtual ~FileManager();
+  virtual int Open(int *path, int mode);
+  virtual File *Close(File *file);
+  virtual void Remove(int *path);
+  virtual int Write(int argument1, int argument2, int argument3);
+  virtual int WriteByte();
+  virtual int Read(int argument1, int argument2, int argument3);
+  virtual int ReadByte(int argument1, int argument2, int argument3);
+  virtual int Seek(int argument1, int argument2, int argument3);
+  virtual int Rewind(int argument1);
+  virtual void ReadWord(FileManager *files, int file);
+  virtual int ReadLine(int argument1);
+  virtual int GetSize(int argument1);
+  virtual int GetFreeSpace();
+
+  void DestroyInstance();
+
   FileManager *file_manager;
 };
 
@@ -16,30 +32,43 @@ struct Files {
 
 struct Resources {
   int reserved_0;
-  List list;
+  int list[46];
 };
 
 struct Slot8 {
   Block123 *unknown_0;
 };
 
-struct ResourceEntry {
-  int triangle_count;
-  AnyData *size;
-  int name_length;
-  AnyData *offset;
-  RotationKeys5 *rotation_keys;
-  AnyData *packed_size;
-  IsCompressed *is_compressed;
-  char *name;
-  char *data;
-  int is_loaded;
+class ResourceEntry {
+public:
+  int reserved_0[7];
+  int name;
+  int data;
+  int reserved_24;
 };
 
-struct ResourceManager {
-  int *files;
+class ResourceManager {
+public:
+  ResourceManager(GameEngine *engine);
+
+  void Release();
+  void Destroy(int free_self);
+  int AddArchive(String *name);
+  void CloseArchive(BoundingBox *name);
+  int FindIdByName(NameBuffer *name);
+  AnyData *GetLengthById(AnyData *id);
+  AnyData *GetLengthByName(String *name);
+  int IsArchiveOpen(BoundingBox *name);
+  char *Load(NameBuffer *name, SizeOut *size_out);
+  char *LoadById(AnyData *id, SizeOut *size_out);
+  int OpenIndex(String *name);
+  int ReadArchive(String *name, ResourceArchive *archive);
+  void Unload(char *name);
+  void UnloadById(AnyData *id);
+
+  FileManager *files;
   Log *log;
-  Engine *engine;
+  GameEngine *engine;
   String folder;
   int has_index;
   int archive_capacity;
@@ -50,19 +79,12 @@ struct ResourceManager {
   int has_missing_file;
   char missing_file_name[1];
   char reserved_35[3];
-};
-
-struct Archive {
-  int unknown_0;
-  int unknown_4;
-  int unknown_8;
-  int reserved_c;
-  int unknown_10;
+  int reserved_38[24];
 };
 
 struct Record {
   int unknown_0;
-  BoundingBox coder;
+  int coder[160802];
 };
 
 struct Result {
@@ -80,10 +102,6 @@ struct Cache {
   int reserved_0;
 };
 
-struct Fallback {
-  int reserved_0;
-};
-
 struct Block123 {
   MethodOffsets2 *method_table;
   int reserved_4[2];
@@ -94,53 +112,51 @@ struct FileSystem {
   MethodOffsets *methods;
 };
 
-struct ResourceArchive {
+class ResourceArchive {
+public:
   int file;
-  TrackEntries *entries;
+  int entries;
   int entry_count;
   int reserved_c;
-  String name;
+  int name;
 };
 
 struct Slot6 {
   Result *result;
 };
 
+class TwoOneBlock {
+public:
+  TwoOneBlock();
+
+  int x;
+  int y;
+  int z;
+};
+
+class UnitFlags {
+public:
+  UnitFlags();
+
+  int unknown_0;
+  int reserved_4[3];
+};
+
 extern const char text_divide_by_zero[];
 extern const char resource_folder[];
 
-ResourceManager *ResourceManager_Create(ResourceManager *, Engine *);
-int ResourceManager_AddArchive(ResourceManager *, String *);
-void ResourceManager_CloseArchive(ResourceManager *, BoundingBox *);
-int ResourceManager_FindIdByName(ResourceManager *, NameBuffer *);
-AnyData *ResourceManager_GetLengthById(ResourceManager *, AnyData *);
-AnyData *ResourceManager_GetLengthByName(ResourceManager *, String *);
-int ResourceManager_IsArchiveOpen(ResourceManager *, BoundingBox *);
-char *ResourceManager_Load(ResourceManager *, NameBuffer *, SizeOut *);
-char *ResourceManager_LoadById(ResourceManager *, AnyData *, SizeOut *);
-int ResourceManager_OpenIndex(ResourceManager *, String *);
-int ResourceManager_ReadArchive(ResourceManager *, String *, ResourceArchive *);
-void ResourceManager_Unload(ResourceManager *, char *);
-void ResourceManager_UnloadById(ResourceManager *, AnyData *);
-File *FileManager_CloseFile(FileManager *, File *);
 void FileManager_IgnorePath(int, int *);
-int FileManager_OpenFile(FileManager *, int *, int);
-void FileManager_RemoveFile(FileManager *, int *);
-int FileManager_Destroy(FileManager *, int);
-Result *ResourceList_Find(List *, String *, int, int);
 int ResourceList_RemoveById(Resources *, int);
 int FileSystem_ReadWholeFile(Files *, int);
-Fallback *ModelCache_Get(Cache *, int, int);
-void ReadBytes(int, FileSignature *, int, PngImage *);
-void ReadCursor_ReadString(int, char *, int, PngImage *);
-void ReadInt16(int, NodeId *, PngImage *);
-void ReadInt32(int, OutValue *, PngImage *);
+Model *ModelCache_Get(Cache *, int, int);
+void ReadBytes(int, FileSignature *, int, BufferedImage *);
+void ReadCursor_ReadString(int, char *, int, BufferedImage *);
+void ReadInt16(int, NodeId *, BufferedImage *);
+void ReadInt32(int, OutValue *, BufferedImage *);
 void ReadUint16(int, OutValue *, Position4 *);
-void ReadUint32(int, Label *, Position3 *);
-void ResourceArchive_Create(Archive *);
-void ResourceEntry_Create(Entry *);
-void SevenValues_Create(Record *);
-void TwoOneBlock_Create(Vec3 *);
-void UnitFlags_Create(Record *);
+void ReadUint32(int, Vec3 *, Position3 *);
+void ResourceArchive_Create(ResourceArchive *);
+void ResourceEntry_Create(ResourceEntry *);
+void SevenValues_Create(SevenValues *);
 
 #endif

@@ -3,37 +3,27 @@
 
 #include "common.h"
 
-struct App {
+class App {
+public:
+  void Close();
+  int InitData();
+
   int reserved_0[3];
   Shell *shell;
   int reserved_10;
   IDisplay *display;
   int reserved_18[2];
   Game *game;
-  Engine *engine;
-  int reserved_28[2];
-  Block33 *unknown_30;
+  GameEngine *engine;
+  int reserved_28;
+  int frame_time;
+  Block90 *unknown_30;
   int unknown_34;
   int is_closing;
 };
 
 struct AppletOut {
-  AppData *app_data;
-};
-
-struct AppData {
-  int reserved_0[3];
-  Block106 *unknown_c;
-  int reserved_10;
-  Block105 *unknown_14;
-  int reserved_18[2];
-  Game *game;
-  Block104 *engine;
-  int reserved_28;
-  int unknown_2c;
-  Block90 *unknown_30;
-  int unknown_34;
-  int unknown_38;
+  App *app_data;
 };
 
 struct Overlay {
@@ -58,11 +48,6 @@ struct Block90 {
 
 struct Input {
   int *press_methods;
-};
-
-struct Block104 {
-  int reserved_0[7];
-  int *unknown_1c;
 };
 
 struct Block105 {
@@ -104,41 +89,38 @@ struct Block196 {
   Function callback;
 };
 
-struct App2 {
-  int reserved_0[3];
-  IShell *shell;
-  int reserved_10;
-  IDisplay *display;
-  int reserved_18[2];
-  Game *game;
-  Engine *engine;
-  int reserved_28;
-  int frame_time;
+class HandleHolder {
+public:
+  HandleHolder(int handle);
+
+  int reserved_0[8];
 };
 
-struct PressMethods {
-  int reserved_0[5];
-  int press_offset;
-  int reserved_18;
-  int release_offset;
+class InputManager {
+public:
+  virtual ~InputManager() {}
+  virtual int IsKeyDown(int argument1);
+  virtual int ClearKey(unsigned short argument1);
+  virtual int ClearAllKeys();
+  virtual int KeyPressed();
+  virtual int KeyReleased(int argument1, int argument2, int argument3);
+  virtual int Method6();
+  virtual int Method7(int argument1, int argument2, int argument3);
+  virtual int GetLastKey();
+  virtual int Method9();
+  virtual int IsAnyKeyDown(int argument1);
+
+  int reserved_4[197];
 };
 
 extern const char BaseEngine_methods[];
 
-void App_Close(App *);
-void App_FreeData(AppData *);
-int App_HandleEvent(AppData *, int, int, int);
-int App_InitData(AppData *);
-int App_StartGame(App2 *);
-int App_Tick(AppData *);
+void App_FreeData(App *);
+int App_HandleEvent(App *, int, int, int);
+int App_StartGame(App *);
+int App_Tick(App *);
 int AEEClsCreateInstance(int, int, int, AppletOut *);
-int AlwaysSucceed(void);
-int DefaultEventHandler_Accept(void);
-void DoNothing(void);
-void DoNothing2(void);
-void HandleHolder_Create(int *, int);
 int Interface_Release(ImageSource *);
-void Object_RefreshCachedValue(Entity *);
 int Overlay_Restart(Overlay *);
 int Stream_Peek(ImageSource *, int, int, int);
 

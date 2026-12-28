@@ -2,7 +2,7 @@
 
 The source of BioShock 3D, IG Fun's phone game for BREW, rebuilt from the game itself. The names are ours: the original has none, so each one is our best guess from what the code does.
 
-Every function of the game is here as C. There are two ways to build it:
+Every function of the game is here as C++, the language it was written in. There are two ways to build it:
 
 | | How it's linked | Result |
 |---|---|---|
@@ -64,7 +64,7 @@ This needs `brew-replay` and a recording made with it, as `original/brew-replay.
 
 | | |
 |---|---|
-| `src/`, `include/` | The game. One file per subject, each with a header of the same name |
+| `src/`, `include/` | The game. One file per subject, usually with a header of the same name. Each weapon and most screens have a file of their own, because the compiler only puts a small constructor inline when a file uses it once |
 | `include/brew.h` | The phone's functions, and the macros used all over the code |
 | `include/common.h` | Names of all structs, and what doesn't belong to one subject |
 | `names.csv` | Every name, with the one the decompiler gave it and its address |
@@ -72,12 +72,15 @@ This needs `brew-replay` and a recording made with it, as `original/brew-replay.
 | `tools/` | The build scripts |
 | `docs/` | How well it matches and why not better; what ADS's flags do |
 
-Good places to start reading: `app.c`, `game.c`, `level.c` and `player.c`.
+Good places to start reading: `app.cpp`, `game.cpp`, `level.cpp` and `player.cpp`. For the classes, start with `entity.h`, `screen_manager.h` and `weapons.h`.
 
 ## Reading the code
 
 - **Fixed-point numbers.** Fractions are kept in whole numbers: 0x10000 stands for 1, and 0x8000 for a half.
-- **`VCALL(object, ENTITY_UPDATE)(object)`** calls a method. The game was written in C++, and this is what's left of its classes.
+- **Classes.** They come from the game's own method tables, so which class has which methods is certain. The parent classes are worked out from what the tables share and which constructors call each other.
+- **`VCALL(object, ENTITY_UPDATE)(object, time)`** is `object->Update(time)` written the long way. It's used where the short way makes other code than the original has.
+- **`TurretBase`** and other `...Base` classes: the original sets up some fields before the class's own ones, which only a parent class does. We don't know what those were really called.
+- **`GET_POSITION(entity, &spot)`** is `spot = entity->GetPosition()` without a copy in between.
 - **`GetApp()->game`** is how nearly everything finds the rest of the game.
 - **`unknown_74`** is a field at byte 0x74 that we haven't worked out. `reserved_` is space that no code here touches.
 - **`Turret2`, `EntityView5`** and the like are the same thing seen from a function that only uses part of it. They could be joined up with the full struct, by hand and with `check` running.
@@ -85,8 +88,9 @@ Good places to start reading: `app.c`, `game.c`, `level.c` and `player.c`.
 
 ## What isn't finished
 
-- 1,114 of the 2,597 functions (42.9%) compile to exactly the original's code, and 2,249 (86.6%) match by half or more. See [docs/matching.md](docs/matching.md).
-- About 330 very small routines have no C source yet. They're marked `original` in `names.csv`, and both builds take them from your `bio3d.mod`, along with the game's tables and constants.
+- 1,132 of the 2,597 functions (43.6%) compile to exactly the original's code, and 2,253 (86.8%) match by half or more. See [docs/matching.md](docs/matching.md).
+- About 330 very small routines have no source yet. They're marked `original` in `names.csv`, and both builds take them from your `bio3d.mod`, along with the game's tables and constants.
+- Some functions are still plain ones that take a struct, where the class they belong to isn't clear.
 - The recorded game runs 913 of the functions. The others have been compared one by one with made-up inputs, but not in play.
 
 For personal use. The game belongs to its owners.

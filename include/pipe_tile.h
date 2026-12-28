@@ -23,7 +23,7 @@ struct PipeTile {
   Quad *sprite_2;
   Quad *flow_sprite;
   Quad *cover_sprite;
-  TileSprite *tile_sprite;
+  Sprite *tile_sprite;
   short unknown_6fc;
   char reserved_6fe[2];
   int has_flow;
@@ -44,6 +44,34 @@ struct TilePosition {
   char *unknown_8;
 };
 
+class HackingTile {
+public:
+  Texture *Render();
+  int GetShape();
+  int GetVariant();
+  void SetShape(int shape);
+  void SetFilled(int filled);
+
+  char reserved_0[1];
+  unsigned char filled;
+  char reserved_2[2];
+  int reserved_4[3];
+  int unknown_10;
+  Sprite *held_tile_sprite;
+  Sprite *held_flow_sprite;
+  int quad_3;
+  Quad *quad_4;
+  int reserved_24;
+  int is_shown;
+  int reserved_2c[3];
+  short unknown_38;
+  char reserved_3a[2];
+  int unknown_3c;
+  int reserved_40[2];
+  int unknown_48;
+  int is_blink_on;
+};
+
 int PipeTile_FillBendA(PipeTile *, int, int, int);
 int PipeTile_FillBendB(PipeTile *, int, int, int);
 int PipeTile_FillBendC(PipeTile *, int, int, int);
@@ -52,12 +80,7 @@ int PipeTile_FillStraightAcross(PipeTile *, int);
 int PipeTile_FillStraightDown(PipeTile *, int, int, int);
 int PipeTile_GetFlowDelay(PipeTile *, int, int, int);
 void PipeTile_GetPosition(Position *, int);
-int PipeTile_GetShape(unsigned char *);
-int PipeTile_GetVariant(Tile *);
-void PipeTile_SetShape(unsigned char *, int);
 void GridCell_SetPosition(Cell *, int, int);
-int HackingGame_HasReachedExit(HackingGame2 *);
-void HackingPiece_SetFilled(Piece *, int);
-void HackingTile_Initialise(Tile *);
+void HackingTile_Initialise(HackingTile *);
 
 #endif

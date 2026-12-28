@@ -58,7 +58,7 @@ def main(paths, record):
             found.add(address)
             now = describe(f, symbols, row["constants"].split())
             if now != (row["code"], row["references"], row["constants"]):
-                changed.append((os.path.basename(path).split(".")[0], f.name, row["match"]))
+                changed.append((os.path.basename(path).split(".")[0], symbols.functions[address], row["match"]))
                 if record:
                     row["code"], row["references"], row["constants"] = now
     missing = [symbols.functions[a] for a in rows if a not in found]

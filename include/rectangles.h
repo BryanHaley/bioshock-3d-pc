@@ -3,18 +3,11 @@
 
 #include "common.h"
 
-struct Rect {
+struct RectData {
   short unknown_0;
   short unknown_2;
   short unknown_4;
   short unknown_6;
-};
-
-struct Rect2 {
-  int unknown_0;
-  int unknown_4;
-  int unknown_8;
-  int unknown_c;
 };
 
 struct Box {
@@ -25,9 +18,19 @@ struct Box {
   int reserved_10[2];
 };
 
+class Rect {
+public:
+  Rect(ImageSource *source);
+
+  void Copy(Colour *source);
+
+  int min_z;
+  int unknown_4;
+  int unknown_8;
+  int unknown_c;
+};
+
 void Box_FromCorners(Box *, int, int, int, int);
 void Box_Intersect(Box *, int, int, int, int, int, int, int, int);
-void Rect_CreateCopy(Rect2 *, ImageSource *);
-void Rect_Copy(Destination *, Colour *);
 
 #endif

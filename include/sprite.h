@@ -2,43 +2,42 @@
 #define SPRITE_H
 
 #include "common.h"
-#include "collision.h"
 #include "texture.h"
 
-struct Sprite {
-  int methods;
-  int reserved_4[31];
-  int x;
-  CameraNode *camera_node;
-  char *z;
-  Vec3 position;
-  int reserved_98[3];
-  int unknown_a4;
-  Engine *engine;
-  int reserved_ac[4];
-  unsigned char unknown_bc;
-  char reserved_bd[3];
-  int unknown_c0;
-  int unknown_c4;
-  int unknown_c8;
-  int unknown_cc;
-  int unknown_d0;
-  int unknown_d4;
-  int unknown_d8;
-  int unknown_dc;
-  int *texture;
-  int unknown_e4;
-  int is_cached;
-  int reserved_ec;
-};
+class Quad {
+public:
+  Quad(GameEngine *engine);
+  Quad();
+  virtual ~Quad() {
+    Quad *result;
 
-struct Quad {
-  int methods;
+    Array_Destruct((int)this + 100, (int)&vertex_2.z, -16, (int)ColourSlot_Destroy);
+    result = (Quad *)Array_Destruct((int)&vertex_3, (int)this - 8, -12, (int)PointSlot_Destroy);
+  }
+
+  virtual int Initialise(BaseEngine *argument1);
+  virtual void Render();
+
+  void MoveTo(Vec3 *point);
+  void SetAlpha(int alpha);
+  void SetColour(int red, int green, int blue, int alpha);
+  void SetCorners(Vec3 *corner_a, Vec3 *corner_b, Vec3 *corner_c, Vec3 *corner_d);
+  void SetRect(int x, int y, unsigned int width, unsigned int height);
+  void SetScale(int x, int y, int z);
+  void SetTranslation(int x, int y, int z);
+  void Transform(MatrixData *matrix);
+  void UpdateTextureCoords();
+  Texture *SpriteRender(int rotate);
+  void RenderAnimated();
+  void RenderScrolling();
+  void SetSize(int x, int y, int width, int height);
+  void SetTextureRect(int left, int top, int right, int bottom);
+
   Vec3 vertices;
   Vec3 vertex_1;
   Vec3 vertex_2;
   Vec3 vertex_3;
-  int unknown_34;
+  int du;
   int red;
   int green;
   int blue;
@@ -52,45 +51,53 @@ struct Quad {
   CameraNode *rotation_x;
   CameraNode *rotation_y;
   CameraNode *rotation_z;
-  int reserved_8c[3];
+  Vec3 position_2;
   Vec3 scale;
   int unknown_a4;
-  Engine *engine;
-  LevelView *renderer;
+  GameEngine *engine;
+  SoftwareRenderer *renderer;
   int unknown_b0;
   int is_translate_first;
   int is_blended;
   unsigned char blend_mode;
   char reserved_bd[3];
-  int texture_coords;
+};
+
+class TexturedQuad : public Quad {
+public:
+  TexturedQuad(GameEngine *engine);
+  TexturedQuad();
+  virtual ~TexturedQuad();
+  virtual void Render();
+  virtual void LoadTexture(String *name, int use_cache);
+  virtual void SetEightValues(int value_a, int value_b, int value_c, int value_d, int value_e, int value_f, int value_g,
+                              int value_h);
+
+  int ColourToByte(unsigned int value);
+  void SetPosition(int x, CameraNode *y, char *z);
+
+  int reserved_c0;
   int v_top;
   int u_right;
   int v_bottom;
   int u_far_right;
-  int unknown_d4;
+  int screen_width;
   int u_far_right_2;
-  int unknown_dc;
-  Quad *texture;
-  int reserved_e4;
+  int value_h;
+  Texture *texture;
+  int unknown_e4;
   int is_cached;
-  ByteStream *width;
-  int height;
-  CameraNode *camera_node;
-  int scroll_v;
-  int reserved_fc[2];
-  int next_frame;
 };
 
-struct TexturedQuad {
-  int methods;
-  int reserved_4[40];
-  int unknown_a4;
-  int reserved_a8[3];
-  int unknown_b4;
-  int unknown_b8;
-  unsigned char unknown_bc;
-  char reserved_bd[3];
-  BoundingBox coder;
+class Sprite : public TexturedQuad {
+public:
+  Sprite(GameEngine *engine) : TexturedQuad(engine) { unknown_a4 = 1; }
+
+  virtual ~Sprite();
+  virtual void LoadTexture(String *name, int use_cache);
+
+  int width;
+  int height;
 };
 
 struct ByteTextureCoords {
@@ -106,13 +113,6 @@ struct ByteTextureCoords {
 
 struct Frame {
   int *unknown_0;
-};
-
-struct StepU {
-  int reserved_0[13];
-  int du;
-  int reserved_38;
-  int dv;
 };
 
 struct EdgeRight {
@@ -172,7 +172,7 @@ struct AnimatedSprite {
   int unknown_78;
   int unknown_7c;
   int reserved_80[10];
-  Engine *engine;
+  BaseEngine *engine;
   int reserved_ac[5];
   int unknown_c0;
   int unknown_c4;
@@ -193,38 +193,10 @@ extern const char empty_text_2[];
 extern const char empty_text_3[];
 extern const char table_52[];
 
-Quad *Quad_Create(Quad *, Engine *);
-Quad *Quad_CreateWithoutEngine(Quad *);
-int Quad_ColourToByte(Quad *, unsigned int);
-void Quad_DrawSolid(Quad *);
-void Quad_LoadTexture(Quad *, String *, int);
-void Quad_MoveTo(Quad *, Vec3 *);
-void Quad_Render(Quad *);
-void Quad_SetAlpha(Quad *, int);
-void Quad_SetColour(Quad *, int, int, int, int);
-void Quad_SetCorners(Quad *, Vec3 *, Vec3 *, Vec3 *, Vec3 *);
-void Quad_SetRect(Quad *, int, int, unsigned int, unsigned int);
-void Quad_SetScale(Quad *, int, int, int);
-void Quad_SetTranslation(Quad *, int, int, int);
-void Quad_Transform(Quad *, MatrixData *);
-void Quad_UpdateTextureCoords(Quad *);
-Quad *Quad_Destroy(Quad *, int);
-Sprite *Sprite_Create(Sprite *, Engine *);
-void Sprite_BlendSpanRows(StepU *, Edge *, EdgeRight *, Texture3 *, unsigned short *, int, int, Surface *);
-void Sprite_GetPosition(Position *, AdamSprite *);
-void Sprite_LoadTexture(Sprite *, String *, int);
-Quad *Sprite_Render(Quad *, int);
-void Sprite_RenderAnimated(Quad *);
-void Sprite_RenderScrolling(Quad *);
+void Sprite_BlendSpanRows(Sprite *, Edge *, EdgeRight *, Texture3 *, unsigned short *, int, int, Surface *);
+void Sprite_GetPosition(Position *, Sprite *);
 Vec3 *Sprite_SetPosition(Quad *, int, int);
-void Sprite_SetSize(Quad *, int, int, int, int);
-void Sprite_SetTextureRect(Quad *, int, int, int, int);
-Quad *Sprite_Destroy(Sprite *, int);
-TexturedQuad *TexturedQuad_Create(TexturedQuad *, Engine *);
-TexturedQuad *TexturedQuad_CreateEmpty(TexturedQuad *);
-Quad *TexturedQuad_Destroy(TexturedQuad *, int);
 void AnimatedSprite_Load(AnimatedSprite *, AnyData *);
-void AnimatedSprite_SetPosition(Sprite *, int, CameraNode *, char *);
 void SpriteSheet_SelectRect(SpriteSheet *, Quad *, int, int, int, int);
 
 #endif

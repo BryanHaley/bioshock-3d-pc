@@ -3,13 +3,24 @@
 
 #include "common.h"
 
-struct DownloadManager {
-  int methods;
+class DownloadManager {
+public:
+  DownloadManager();
+  virtual ~DownloadManager();
+
+  int Cancel();
+  int CountMissingBytes();
+  void Draw();
+  int RequireLevelFiles(int allow_download);
+  int Update(int allow_download, Level *level);
+  void VerifyFiles();
+
   unsigned char retry_count;
   char reserved_5[3];
   HttpDownloader *downloader;
   unsigned char had_bad_file;
-  char reserved_d[23];
+  char reserved_d[3];
+  int reserved_10[5];
   int unknown_24;
   int unknown_28;
   int unknown_2c;
@@ -37,14 +48,5 @@ struct DownloadManager {
 extern const char DownloadManager_methods[];
 extern const char empty_request_text[];
 extern const char empty_percent_text[];
-
-DownloadManager *DownloadManager_Create(DownloadManager *);
-int DownloadManager_Cancel(DownloadManager *);
-int DownloadManager_CountMissingBytes(DownloadManager *);
-void DownloadManager_Draw(DownloadManager *);
-int DownloadManager_RequireLevelFiles(DownloadManager *, int);
-int DownloadManager_Update(DownloadManager *, int, LevelView *);
-void DownloadManager_VerifyFiles(DownloadManager *);
-HttpDownloader *DownloadManager_Destroy(DownloadManager *, int);
 
 #endif

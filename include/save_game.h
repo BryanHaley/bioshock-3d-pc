@@ -7,11 +7,24 @@
 struct Spot {
   int reserved_0[3];
   Vec3 offset;
-  BoundingBox coder;
+  int coder[160802];
 };
 
-struct SaveGame {
-  int *files;
+class SaveGame {
+public:
+  SaveGame();
+  ~SaveGame();
+
+  void CreateFile();
+  void DecodePassword();
+  int LoadSettings();
+  void MakePassword(PlayerData *player_data);
+  void PrepareFile();
+  void Write(int save_kind);
+  void WritePlayer(int save_kind);
+  void Load();
+
+  FileManager *files;
   int file;
   int reserved_8;
   short unknown_c;
@@ -100,7 +113,8 @@ struct SaveGame {
   int unknown_578;
   int unknown_57c;
   int unknown_580;
-  char reserved_584[6];
+  int reserved_584;
+  char reserved_588[2];
   short unknown_58a;
   short unknown_58c;
   char reserved_58e[2];
@@ -156,7 +170,8 @@ struct SaveGame {
   int unknown_878;
   char vending_machine_record[100];
   signed char unknown_8e0;
-  char reserved_8e1[11];
+  char reserved_8e1[3];
+  int reserved_8e4[2];
   signed char unknown_8ec;
   char unknown_8ed[50];
   char unknown_91f[53];
@@ -216,20 +231,26 @@ struct SaveGame {
   char reserved_9d6[2];
   char unknown_9d8[500];
   short first_goal_count;
-  char reserved_bce[60];
+  char reserved_bce[2];
+  int reserved_bd0[14];
+  char reserved_c08[2];
   short second_goal_count;
   int reserved_c0c[5];
   signed char unknown_c20;
   char reserved_c21[1];
   short unknown_c22;
   short first_owned;
-  char reserved_c26[46];
+  char reserved_c26[2];
+  int reserved_c28[11];
   short second_owned;
-  char reserved_c56[46];
+  char reserved_c56[2];
+  int reserved_c58[11];
   short third_owned;
-  char reserved_c86[46];
+  char reserved_c86[2];
+  int reserved_c88[11];
   unsigned short unknown_cb4;
-  char reserved_cb6[46];
+  char reserved_cb6[2];
+  int reserved_cb8[11];
   signed char unknown_ce4;
   signed char unknown_ce5;
   signed char unknown_ce6;
@@ -239,20 +260,15 @@ struct SaveGame {
   char reserved_cea[2];
   int unknown_cec;
   char unknown_cf0[52];
-  LevelView *level_view;
+  Level *level_view;
   int unknown_d28;
-  char reserved_d2c[5];
+  int reserved_d2c;
+  char reserved_d30[1];
   signed char unknown_d31;
   char reserved_d32[2];
   Vec3 offset_9;
   Vec3 offset_10;
-  int reserved_d4c[24];
-  int unknown_dac;
-  int unknown_db0;
-  int unknown_db4;
-  int unknown_db8;
-  int unknown_dbc;
-  int unknown_dc0;
+  BoundingBox coder;
   int unknown_dc4;
   int reserved_dc8[60];
   short unknown_eb8;
@@ -271,9 +287,11 @@ struct SaveGame {
   int unknown_ee4;
   short route_index;
   signed char route_id;
-  char reserved_eeb[101];
+  char reserved_eeb[1];
+  int reserved_eec[25];
   short volume;
   char reserved_f52[2];
+  int reserved_f54[8];
 };
 
 struct Owner3 {
@@ -420,11 +438,6 @@ struct Splicer2 {
   int unknown_408;
 };
 
-struct Block50 {
-  int reserved_0[2];
-  int *unknown_8;
-};
-
 struct TonicList {
   char reserved_0[2];
   short level_value;
@@ -435,12 +448,6 @@ struct TonicList {
 
 struct EntitySlot {
   Entity *entity;
-};
-
-struct FormatFunction {
-  unsigned char unknown_0;
-  char pad_1[3];
-  Entity *unknown_4;
 };
 
 struct PlayerData {
@@ -507,7 +514,7 @@ struct Save {
   unsigned char unknown_ce5;
   unsigned char unknown_ce6;
   char reserved_ce7[101];
-  BoundingBox coder;
+  int coder[160802];
 };
 
 struct Packed {
@@ -525,22 +532,10 @@ extern const char second_password_symbol[];
 extern const char line_break_text[];
 extern const char blank_password[];
 
-Save *SaveGame_Create(Save *);
-void SaveGame_CreateFile(SaveGame *);
-void SaveGame_DecodePassword(Save *);
-int SaveGame_HasFreeSpace(Game6 *, unsigned int);
-int SaveGame_LoadSettings(SaveGame *);
-void SaveGame_MakePassword(SaveGame *, PlayerData *);
-void SaveGame_PrepareFile(SaveGame *);
-void SaveGame_Write(SaveGame *, int);
-void SaveGame_WritePlayer(SaveGame *, int);
-Quad *SaveGame_Destroy(int, int);
 int Options_Load(Owner3 *);
 int Options_Save(Owner5 *);
 void EncodePasswordChar(unsigned int, char *);
-void LoadSavedPlayer(LevelView2 *);
 int Password_DecodeChar(unsigned int);
-void SaveData_Load(Save *);
-void SaveSlot_Create(Slot2 *);
+void SaveSlot_Create(SaveSlot *);
 
 #endif

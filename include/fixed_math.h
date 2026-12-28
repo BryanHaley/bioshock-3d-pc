@@ -13,9 +13,6 @@ int Fixed_Square(int);
 int AbsInt(int);
 CameraNode *ArcCos(int);
 int CountLeadingZeros(int);
-unsigned int *FixedCos(CameraNode *);
-char *FixedSin(CameraNode *);
-int FixedTan(CameraNode *);
 int SquareRoot(int, UnusedValue *, UnusedValue *, UnusedValue *);
 
 #endif

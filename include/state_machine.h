@@ -3,37 +3,34 @@
 
 #include "common.h"
 
-struct State {
-  int reserved_0[3973];
-  Block10 *unknown_3e14;
-  int unknown_3e18;
-  int reserved_3e1c[48];
-  int unknown_3edc;
-  int reserved_3ee0[4];
-  int unknown_3ef0;
-  int unknown_3ef4;
-  int unknown_3ef8;
-  int unknown_3efc;
-  int near_distance;
-  int unknown_3f04;
-  int reserved_3f08[1904];
-};
-
 struct StateTable {
   int reserved_0[2];
   int unknown_8;
 };
 
-struct TurretStateMachine {
+class TurretStateMachine {
+public:
+  Turret *SetState(int state_id);
+  int Update(BaseEngine *engine);
+
   int unknown_0;
   Turret *turret;
   TurretState *current_state;
   TurretState *previous_state;
-  int states;
+  Vec3 *states;
+  int reserved_14[12];
+  Vec3 unknown_44;
+  int reserved_50[30];
+  Vec3 unknown_c8;
+  Vec3 unknown_d4;
+  Vec3 unknown_e0;
 };
 
-struct TurretState {
-  int methods;
+class TurretState {
+public:
+  void AddTransition(int condition, TurretState *next_state);
+
+  int unknown_0;
   Turret *turret;
   Function enter;
   Function update;
@@ -63,7 +60,11 @@ struct SteinmanState {
   char reserved_b9[3];
 };
 
-struct SecurityBotStateMachine {
+class SecurityBotStateMachine {
+public:
+  SecurityBot *SetState(int state_id);
+  int Update(BaseEngine *engine);
+
   int unknown_0;
   SecurityBot *bot;
   SecurityBotState *current_state;
@@ -71,13 +72,11 @@ struct SecurityBotStateMachine {
   int states;
 };
 
-struct SecurityBotState {
-  int methods;
+class SecurityBotState {
+public:
+  int unknown_0;
   SecurityBot *bot;
-  Function enter;
-  Function update;
-  int exit;
-  int reserved_14[40];
+  int reserved_8[43];
   int transition_count;
   unsigned char state_id;
   char reserved_b9[3];
@@ -100,16 +99,6 @@ struct CameraState {
   int transition_count;
   unsigned char state_id;
   char reserved_b9[3];
-};
-
-struct StateMachine {
-  int unknown_0;
-  LittleSister *owner;
-  LittleSister *current_state;
-  LittleSister *previous_state;
-  LittleSister **states;
-  int reserved_14[40];
-  int unknown_b4;
 };
 
 struct NitroStateMachine {
@@ -150,35 +139,36 @@ struct LeadheadState {
   char reserved_b9[3];
 };
 
+class PlayerStateMachine {
+public:
+  void Append(int key, PlayerStateMachine *value);
+  LittleSister *ChangeState(int state_id);
+  Player *ChangeStateById(int state_id);
+  Player *RequestState(int state_id, int force);
+  LittleSister *SetState(int state_id, int force);
+  Player *SwitchToState(Player *state);
+  int Update(BaseEngine *engine);
+  void AddTransition(int condition, PlayerStateMachine *target);
+
+  int unknown_0;
+  Player *owner;
+  LittleSister *current_state;
+  LittleSister *previous_state;
+  LittleSister **states;
+  int reserved_14[40];
+  int unknown_b4;
+};
+
 void StateMachine_AddTransition(NextState *, int, NextState *);
-LittleSister *StateMachine_ChangeState(StateMachine *, int);
-Player *StateMachine_ChangeStateById(Player *, int);
 LeadheadSplicer *StateMachine_HandleEvent(LeadheadStateMachine *, int);
-Player *StateMachine_RequestState(Player *, int, int);
 int StateMachine_RunTransitions(LeadheadStateMachine *, int);
-LittleSister *StateMachine_SetState(StateMachine *, int, int);
-Player *StateMachine_SwitchToState(Player *, Player *);
-int StateMachine_Update(StateMachine *, Engine *);
-BigDaddy *BigDaddyStateMachine_ChangeState(AnimatedModel *, int, int);
-BigDaddy *BigDaddyStateMachine_ForceState(AnimatedModel *, int);
-int BigDaddyStateMachine_Update(AnimatedModel *, Engine *);
-BigDaddy *SplicerStateMachine_ChangeState(AnimatedModel *, int, int);
-BigDaddy *SplicerStateMachine_ForceState(AnimatedModel *, int);
-int SplicerStateMachine_Update(AnimatedModel *, Engine *);
 SecurityCamera *CameraStateMachine_ForceState(CameraStateMachine *, int);
-int CameraStateMachine_Update(CameraStateMachine *, Engine *);
+int CameraStateMachine_Update(CameraStateMachine *, BaseEngine *);
 NitroSplicer *NitroStateMachine_ForceState(NitroStateMachine *, int);
-int NitroStateMachine_Update(NitroStateMachine *, Engine *);
-SecurityBot *SecurityBotStateMachine_SetState(SecurityBotStateMachine *, int);
-int SecurityBotStateMachine_Update(SecurityBotStateMachine *, Engine *);
+int NitroStateMachine_Update(NitroStateMachine *, BaseEngine *);
 Steinman *SteinmanStateMachine_ForceState(SteinmanStateMachine *, int);
 int SteinmanStateMachine_Update(SteinmanStateMachine *, int);
-Turret *TurretStateMachine_SetState(TurretStateMachine *, int);
-int TurretStateMachine_Update(TurretStateMachine *, Engine *);
 void PlayerState_AddTransition(AttackState *, int, AttackState *);
-void SecurityBotState_AddTransition(SecurityBotState *, int, SecurityBotState *);
 void SplicerState_AddTransition(StateOne *, int, Vent *);
-void State_AddTransition(StateMachine *, int, StateMachine *);
-void TurretState_AddTransition(TurretState *, int, TurretState *);
 
 #endif

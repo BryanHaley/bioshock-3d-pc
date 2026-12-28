@@ -3,8 +3,19 @@
 
 #include "common.h"
 
-struct BoundingBox {
-  int low;
+class BoundingBox {
+public:
+  BoundingBox *Assign(BoundingBox *source);
+  void BuildCorners();
+  void Set(AnyData *min_x, AnyData *min_y, AnyData *min_z, AnyData *max_x, AnyData *max_y, AnyData *max_z);
+  void Destroy(int should_free);
+  int GetCumulativeFrequency(unsigned int total_frequency);
+  void Update(unsigned int total_frequency, int cumulative_frequency, int frequency);
+  void Encode(unsigned int total_frequency, int cumulative_frequency, int frequency);
+  void Start(int byte_count);
+  BoundingBox *StringAssign(int *source);
+
+  Model *low;
   int range;
   int range_step;
   Vec3 link;
@@ -14,20 +25,12 @@ struct BoundingBox {
   Vec3 offset_4;
   Vec3 offset_5;
   Vec3 offset_6;
-  AnyData *min_x;
+  int min_x;
   AnyData *min_y;
   AnyData *min_z;
   AnyData *max_x;
   AnyData *max_y;
-  AnyData *max_z;
-  int reserved_78[30];
-  int is_active;
-  int reserved_f4[549];
-  Quad *fade_quad;
-  char reserved_98c[5];
-  unsigned char box_pair_count;
-  char reserved_992[640754];
-  int unknown_9d084;
+  Model *max_z;
 };
 
 struct SumLow {
@@ -64,21 +67,43 @@ struct Hit {
   SumLow *sum_low;
 };
 
-struct Collision {
-  Octree *octree;
-  int reserved_4[12];
-  Quad *quad;
-};
+class Octree {
+public:
+  Octree(AnyData *node_count, AnyData *vertex_count, AnyData *triangle_count);
 
-struct Octree {
+  void Destroy(int free_memory);
+  void AddEntityToSector(int sector_index, Entity *entity);
+  int EntitiesOverlap(Entity *mover, Destination *destination, Entity *other);
+  int FindSector(Vec3 *point, int start_sector);
+  int GetAbsolute(int value);
+  char *GetDistance(Vec3 *from, Vec3 *to);
+  int GetSign(int value);
+  int HasLineOfSight(Vec3 *from, Target3 *target);
+  int IsPointInSector(Vec3 *point, int sector_index);
+  int IsPointInTriangle(Triangle *triangle, Point6 *point);
+  int SegmentHitsCylinder(Vec3 *start, Vec3 *end, Vec3 *center, int mover_radius, int target_radius, int mode);
+  RayHit *TraceGround(Vec3 *start, Vec3 *end, Mover *mover);
+  RayHit *TraceMovement(Vec3 *from, Vec3 *to, AnimatedEntity *mover, int mode);
+  RayHit *TraceMovementRay(Vec3 *start, Vec3 *end, Entity *mover, int mode);
+  RayHit *TraceProps(Vec3 *start, Vec3 *end, int mode, char *radius);
+  RayHit *TraceShot(Vec3 *start, Vec3 *end, Entity *shooter, int mode);
+  RayHit *TraceSlideRay(Vec3 *start, Vec3 *end, Entity *mover, int mode);
+  void SetBranchNode(int node_index, Corner *corner, Vec3 *opposite_corner);
+  void SetLeafNode(int node_index, int triangle_count, Corner *corner, Vec3 *opposite_corner);
+  void SetLeafTriangle(int node_index, int slot, int triangle_index);
+  void SetNodeChildren(int node_index, AnyData *first_child);
+  void SetTriangle(int triangle_index, int first_vertex, int second_vertex, int third_vertex);
+  char *SetTriangleNormal(int triangle_index, Vec3 *normal);
+  void SetVertex(int vertex_index, AnyData *x, AnyData *y, int z);
+
   AnyData *node_count;
   AnyData *vertex_count;
   AnyData *triangle_count;
   TrackEntries *vertices;
   TrackEntries *triangles;
-  TrackEntries *nodes;
-  FirstHit *first_hit;
-  FirstHit *second_hit;
+  Sectors2 *sectors;
+  RayHit *trace_hit;
+  RayHit *slide_hit;
 };
 
 struct OctreeTriangle {
@@ -92,11 +117,7 @@ struct Area2 {
   char reserved_0[442];
   short count;
   int reserved_1bc;
-  EdgePoint *points;
-};
-
-struct Markers {
-  int *unknown_0;
+  Vec3 *points;
 };
 
 struct GroupEntry {
@@ -114,16 +135,7 @@ struct Area {
   Entity **entities;
   unsigned int entity_count;
   int reserved_48[138];
-  Bounds2 bounds;
-};
-
-struct Mover4 {
-  int reserved_0[26];
-  Vec3 *offset;
-  int reserved_6c[9];
-  int mover_height;
-  int reserved_94[3];
-  int mover_radius;
+  int bounds[61];
 };
 
 struct Trace {
@@ -138,12 +150,6 @@ struct Destination {
   int unknown_4;
   int unknown_8;
   int unknown_c;
-};
-
-struct FirstHit {
-  unsigned char unknown_0;
-  char reserved_1[3];
-  int unknown_4;
 };
 
 struct Point {
@@ -165,25 +171,6 @@ struct Ray {
   int length;
 };
 
-struct Mover5 {
-  int reserved_0[27];
-  Block54 *unknown_6c;
-  Vec3 *forward;
-  int reserved_74[7];
-  int unknown_90;
-};
-
-struct Mover2 {
-  int reserved_0;
-  unsigned char unknown_4;
-  char reserved_5[99];
-  Vec3 *offset;
-  int reserved_6c[13];
-  char *mover_radius;
-  int reserved_a4[133];
-  Camera *camera;
-};
-
 struct Ray2 {
   int ray_dir_x;
   int ray_dir_y;
@@ -191,30 +178,28 @@ struct Ray2 {
   int length;
 };
 
-struct SlideHit {
-  unsigned char kind;
-  char reserved_1[3];
-  Entity *entity;
-  Vec3 point;
-  Vec3 normal;
-};
+class CollisionWorld {
+public:
+  CollisionWorld();
 
-struct Map {
-  int reserved_0[5];
-  Block178 *unknown_14;
-};
+  void Destroy(int free_memory);
+  int CanSeeEntity(Vec3 *from, Target3 *entity);
+  void DrawDebugLine(Vec3 *first, Vec3 *second, int flags);
+  void DrawDebugShape(Vec3 *from, Vec3 *to);
+  int DrawMarkers();
+  Level *GetDistance(Vec3 *from, Vec3 *to);
+  void LoadBinary(int *reader, int stream);
+  void LoadText(TextFile *file);
+  int RemoveFromSector(Entity *entity);
+  RayHit *TraceGround(Vec3 *from, Vec3 *to, EntityView2 *mover);
+  RayHit *TraceMovement(Vec3 *from, Vec3 *to, Entity *mover, char *flags);
+  RayHit *TraceShot(Vec3 *from, Vec3 *to, Shooter *shooter, char *flags);
+  RayHit *TraceSight(Vec3 *from, Vec3 *to, AnimatedEntity *viewer, int flags);
+  void UpdateEntitySector(Entity *entity);
 
-struct Mover3 {
-  int reserved_0;
-  unsigned char unknown_4;
-  char reserved_5[155];
-  char *unknown_a0;
-};
-
-struct CollisionWorld {
-  Tree *tree;
+  Octree *tree;
   int reserved_4[12];
-  int *unknown_34;
+  Quad *quad;
 };
 
 struct Ray3 {
@@ -245,26 +230,6 @@ struct Block53 {
   int unknown_0;
   int reserved_4;
   int unknown_8;
-};
-
-struct Block54 {
-  int unknown_0;
-  int reserved_4;
-  int unknown_8;
-};
-
-struct CollisionMap {
-  int reserved_0[3];
-  Vec3 *vertices;
-  CollisionTriangle *triangles;
-  Sectors2 *sectors;
-  TraceHit *trace_hit;
-  SlideHit *slide_hit;
-};
-
-struct Planes {
-  S3797 unknown_0[8];
-  int unknown_100;
 };
 
 struct Block178 {
@@ -302,65 +267,34 @@ struct CollisionTriangle {
   int reserved_10[2];
 };
 
-void CollisionMap_AddEntityToSector(CollisionMap *, int, Entity *);
-int CollisionMap_EntitiesOverlap(CollisionMap *, Mover4 *, Destination *, Entity *);
-int CollisionMap_FindSector(Map *, Point *, int);
-int CollisionMap_GetAbsolute(CollisionMap *, int);
-char *CollisionMap_GetDistance(CollisionMap *, Vec3 *, Vec3 *);
-int CollisionMap_GetSign(CollisionMap *, int);
-void CollisionMap_GetTriangleCornerA(Vec3 *, CollisionMap *, int);
-void CollisionMap_GetTriangleCornerB(Vec3 *, CollisionMap *, int);
-void CollisionMap_GetTriangleCornerC(Vec3 *, CollisionMap *, int);
-void CollisionMap_GetTriangleNormal(Vec3 *, CollisionMap *, int);
-int CollisionMap_HasLineOfSight(CollisionMap *, Vec3 *, Target3 *);
-void CollisionMap_IntersectSegmentTriangle(Vec3 *, CollisionMap *, Triangle *, Vec3 *, Vec3 *, Vec3 *);
-int CollisionMap_IsPointInSector(Map *, Point *, int);
-int CollisionMap_IsPointInTriangle(CollisionMap *, Triangle *, Point6 *);
-int CollisionMap_SegmentHitsCylinder(CollisionMap *, Vec3 *, Vec3 *, Vec3 *, int, int, int);
-TraceHit *CollisionMap_TraceGround(CollisionMap *, Vec3 *, Vec3 *, Mover *);
-TraceHit *CollisionMap_TraceMovement(CollisionMap *, Vec3 *, Vec3 *, Mover5 *, int);
-TraceHit *CollisionMap_TraceMovementRay(CollisionMap *, Vec3 *, Vec3 *, Mover2 *, int);
-TraceHit *CollisionMap_TraceProps(CollisionMap *, Vec3 *, Vec3 *, int, char *);
-TraceHit *CollisionMap_TraceShot(CollisionMap *, Vec3 *, Vec3 *, Entity *, int);
-SlideHit *CollisionMap_TraceSlideRay(CollisionMap *, Vec3 *, Vec3 *, Mover3 *, int);
-Collision *CollisionWorld_Create(Collision *);
-int CollisionWorld_CanSeeEntity(CollisionWorld *, Vec3 *, Target3 *);
-void CollisionWorld_DrawDebugLine(CollisionWorld *, EdgePoint *, EdgePoint *, int);
-void CollisionWorld_DrawDebugShape(CollisionWorld *, Vec3 *, Vec3 *);
-int CollisionWorld_DrawMarkers(Markers *);
-LevelView *CollisionWorld_GetDistance(CollisionWorld *, Vec3 *, Vec3 *);
-void CollisionWorld_LoadBinary(Mesh *, int *, int);
-void CollisionWorld_LoadText(Collision *, TextFile *);
-int CollisionWorld_RemoveFromSector(CollisionWorld *, EntityView7 *);
+class RayHit {
+public:
+  RayHit();
+
+  unsigned char kind;
+  char reserved_1[3];
+  Entity *entity;
+  Vec3 point;
+  Vec3 normal;
+};
+
+class Segment {
+public:
+  Segment(Vec3 *start, Vec3 *end);
+
+  int reserved_0[3];
+  Vec3 unknown_c;
+};
+
 int CollisionWorld_TouchesCylinder(int, Vec3 *, Vec3 *, Vec3 *, int, int, int, int);
-char *CollisionWorld_TraceGround(CollisionWorld *, Vec3 *, Vec3 *, EntityView2 *);
-TraceHit *CollisionWorld_TraceMovement(CollisionWorld *, Vec3 *, Vec3 *, Entity *, char *);
-TraceHit *CollisionWorld_TraceShot(CollisionWorld *, Vec3 *, Vec3 *, Shooter *, char *);
-TraceHit *CollisionWorld_TraceSight(CollisionWorld *, Vec3 *, Vec3 *, Entity *, int);
-void CollisionWorld_UpdateEntitySector(CollisionWorld *, Entity *);
-Octree *Octree_Create(Octree *, AnyData *, AnyData *, AnyData *);
-void Octree_SetBranchNode(Octree *, int, Corner *, Vec3 *);
-void Octree_SetLeafNode(Octree *, int, int, Corner *, Vec3 *);
-void Octree_SetLeafTriangle(Octree *, int, int, int);
-void Octree_SetNodeChildren(Octree *, int, AnyData *);
-void Octree_SetTriangle(Octree *, int, int, int, int);
-char *Octree_SetTriangleNormal(Octree *, int, Vec3 *);
-void Octree_SetVertex(Octree *, int, AnyData *, AnyData *, int);
 BoundingBox *BoundingBox_Create(BoundingBox *, AnyData *, AnyData *, AnyData *, AnyData *, AnyData *, AnyData *);
-BoundingBox *BoundingBox_Assign(BoundingBox *, BoundingBox *);
-void BoundingBox_BuildCorners(BoundingBox *);
-void BoundingBox_Set(BoundingBox *, AnyData *, AnyData *, AnyData *, AnyData *, AnyData *, AnyData *);
-Quad *BoundingBox_Destroy(BoundingBox *, int);
 void Area_AddCollisionEdges(Area2 *);
 int Area_UpdateVisibleEntities(Area *);
-BoundingBox *BoxPair_Create(BoundingBox *);
-Quad *BoxPair_Destroy(BoundingBox *, int);
-int Bounds_ContainsPoint(Bounds2 *, Vec3 *);
+BoxPair *BoxPair_Create(BoxPair *);
+void BoxPair_Destroy(BoundingBox *, int);
 int Boxes_Overlap(int, int, int, int, int, int, int, int);
 int Circles_Overlap(int, Vec3 *, Vec3 *, int, int);
 void Collision_UpdateEntityBox(int);
 void HitTrace_FireAt(Trace *, int, int);
-FirstHit *RayHit_Create(FirstHit *);
-BoundingBox *Segment_Create(BoundingBox *, Vec3 *, Vec3 *);
 
 #endif

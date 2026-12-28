@@ -2,27 +2,35 @@
 #define ENGINE_H
 
 #include "common.h"
+#include "menu_screens.h"
 
-struct BaseEngine {
-  int methods;
-  int reserved_4;
-  Graphics *graphics;
+class BaseEngine {
+public:
+  BaseEngine();
+  virtual ~BaseEngine() {}
+  virtual RenderContext *Shutdown();
+  virtual int Method2();
+  virtual int Method3();
+
+  int unknown_4;
+  FileManager *files;
   Log *log;
-  Timer2 *timer;
-  SlotTable *resources;
+  Timer *timer;
+  ResourceManager *resources;
   SoftwareRenderer *renderer;
-  Input *input;
-  int reserved_20;
-  Textures *textures;
+  InputManager *input;
+  Camera *camera;
+  TextureManager *textures;
   int reserved_28;
-  Sound *sound;
+  SoundManager *sound;
   int unknown_30;
-  int reserved_34;
-  int *unknown_38;
-  int *unknown_3c;
-  AnimationManager *animation_manager;
-  int reserved_44[5];
-  Block92 *unknown_58;
+  int unknown_34;
+  int *images;
+  StringManager *strings;
+  AnimationManager *animations;
+  int unknown_44;
+  int unknown_48;
+  int unknown_4c;
 };
 
 struct Engine {
@@ -32,12 +40,12 @@ struct Engine {
   Log *log;
   int *timer;
   ResourceManager *resources;
-  SoftwareRenderer *renderer;
+  RenderContext *renderer;
   int *input;
   Camera *camera;
   TextureManager *textures;
   int reserved_28;
-  Sounds *sounds;
+  SoundManager *sounds;
   int reserved_30;
   int unknown_34;
   ImageLoader *images;
@@ -50,37 +58,25 @@ struct Engine {
   IDisplay *display;
 };
 
-struct Object2 {
-  int methods;
-  int reserved_4;
-  int unknown_8;
-};
-
 struct IShell {
   Block87 *unknown_0;
 };
 
-struct Log {
-  int *unknown_0;
-  Engine *engine;
+class Log {
+public:
+  Log(GameEngine *engine);
+  ~Log();
+
+  void Print(char *message, int flags);
+  void PrintNumber(int value);
+  void PrintString(int *message, int flags);
+  void PrintValue(int value);
+
+  FileManager *unknown_0;
+  GameEngine *engine;
   int unknown_8;
   int unknown_c;
   int unknown_10;
-};
-
-struct Sounds {
-  MethodOffsets2 *method_table;
-  Engine *engine;
-  int unknown_8;
-  int reserved_c[4];
-  ResourceManager *resource_manager;
-};
-
-struct Owner2 {
-  int reserved_0[161];
-  int unknown_284;
-  int reserved_288[4];
-  int can_use;
 };
 
 struct Slots3 {
@@ -96,20 +92,11 @@ struct Manager {
   int unknown_14;
 };
 
-struct Block76 {
-  Block183 *unknown_0;
-};
-
 struct Block87 {
   int reserved_0[2];
   Function callback;
   int reserved_c[8];
   Function callback_2;
-};
-
-struct Timer2 {
-  int *unknown_0;
-  Block76 *unknown_4;
 };
 
 struct Block92 {
@@ -142,6 +129,32 @@ struct Entry7 {
   int unknown_a8;
 };
 
+class GameEngine : public BaseEngine {
+public:
+  GameEngine() {}
+  virtual ~GameEngine();
+  virtual RenderContext *Shutdown();
+  virtual int Method3();
+
+  int Initialise(IShell *shell, IDisplay *display);
+  RenderContext *GetInstance();
+
+  IShell *shell;
+  IDisplay *display;
+  Block92 *unknown_58;
+};
+
+class QuitConfirmScreen : public Screen {
+public:
+  QuitConfirmScreen();
+  virtual ~QuitConfirmScreen() {}
+  virtual int Update(int argument1);
+  virtual int Render();
+
+  int unknown_4;
+  int unknown_8;
+};
+
 extern const char StringManager_methods[];
 extern const char FileManager_methods[];
 extern const char InputManager_methods[];
@@ -151,28 +164,10 @@ extern const char Engine_methods[];
 extern const char Object2_methods[];
 extern const char Timer_methods[];
 
-Log *Log_Create(Log *, Engine *);
-void Log_Print(Log *, char *, int);
-void Log_PrintNumber(Log *, int);
-void Log_PrintString(Log *, int *, int);
-void Log_PrintValue(Log *, int);
-Log *Log_Destroy(Log *, int);
-void Engine_Create(Engine *);
-int Engine_Initialise(Engine *, IShell *, IDisplay *);
-SoftwareRenderer *Engine_Shutdown(BaseEngine *);
-void Stub_DoNothing(void);
-int Stub_ReturnZero(void);
-Object2 *ActiveObject_Create(Object2 *);
-int BaseEngine_Destroy(BaseEngine *, int);
 void BrewHelpers_ForwardCall(int, int, int, int, int, int, int, int);
-int CheckZeroKeyPress(Owner2 *);
 int CompareLeadingZeros(int, int, int);
-void DrawEntityNames(List *);
-void EmptyStub(void);
 void Profiler_EndTiming(Profiler *, int);
 int RandomFixedInRange(int, int);
-int ReturnZeroStub(void);
-int Timer_GetTicks(Timer2 *);
 void TimerSlots_Start(Slots3 *, int);
 
 #endif

@@ -2,65 +2,37 @@
 #define SECURITY_BOT_H
 
 #include "common.h"
+#include "entity.h"
 
-struct SecurityBot {
-  int methods;
-  int reserved_4[14];
-  int is_active;
-  int is_awake;
-  int reserved_44;
-  Vec3 offset;
-  int is_moving;
-  int reserved_58[4];
-  int position;
-  int reserved_6c[2];
-  int is_solid;
-  int is_dead;
-  int is_active_2;
-  int reserved_80;
-  int is_stunned;
-  int reserved_88;
-  int is_dying;
-  int reserved_90[3];
-  int floor_height;
-  int radius;
-  int reserved_a4[39];
-  AnimatedModel *model;
-  PlayerView17 *player_view;
-  unsigned char unknown_148;
-  unsigned char hack_status;
-  unsigned char unknown_14a;
-  char reserved_14b[1];
-  int is_use_pressed;
-  short health;
-  char reserved_152[2];
-  int unknown_154;
-  short pending_damage;
-  char reserved_15a[46];
-  short unknown_188;
-  char reserved_18a[2];
-  char trigger_name[100];
-  char action_text[40];
-  char label_text[40];
-  int has_action_text;
-  int has_label_text;
-  int is_in_reach;
-  signed char unknown_24c;
-  char reserved_24d[3];
-  int unknown_250;
-  int unknown_254;
-  int reserved_258[32];
-  int *target;
-  int reserved_2dc[2];
-  short unknown_2e4;
-  char reserved_2e6[2];
-  int unknown_2e8;
-  int reserved_2ec[7];
-  int unknown_308;
+class SecurityBot : public Machine {
+public:
+  SecurityBot(char *name);
+  virtual ~SecurityBot();
+  virtual int Update(BaseEngine *engine);
+  virtual int Render();
+  virtual int HandleMessage(EntityMessage *message, int extra);
+  virtual int UpdateFloorHeight();
+  virtual int Reset();
+  virtual void LoadAnimations();
+  virtual int UpdatePromptText();
+  virtual int UpdateLightColour();
+  virtual Machine *CreateStateMachine();
+  virtual int CheckDestroyed();
+  virtual int CreateBaseModel();
+
+  int ActivateOnce();
+  int CheckUseKey();
+  int FaceEntity(Model *target, int follow_flag, Entity *context);
+  void Hover();
+  void LoadModel();
+  SecurityBot *SetState(int state_id);
+  int StepToward(SecurityBot *mover, Vec3 *target, Vec3 *direction);
+  int UpdateAlarmCountdown();
+
   Vec3 offset_2;
   unsigned char spawn_kind;
   char reserved_319[3];
-  int *shadow;
+  Model *wreck_model;
   unsigned char unknown_320;
   char reserved_321[3];
   Vec3 shadow_offset;
@@ -76,11 +48,11 @@ struct SecurityBot {
   SecurityBotState *security_bot_state_6;
   int reserved_358;
   SecurityBotState *security_bot_state_7;
-  SecurityBotState *security_bot_state_8;
+  Model *security_bot_state_8;
   LastState *last_state;
   int zero;
   PlayerView17 *player;
-  int unknown_370;
+  int at_height;
   int is_active_already;
   Vec3 follow_offset;
   int is_shot_down;
@@ -93,7 +65,7 @@ struct SecurityBot {
   Camera4 *camera;
   char stored_name[100];
   int is_waiting;
-  int reserved_410;
+  int hover_ticks;
   int alarm_countdown;
   int unknown_418;
 };
@@ -146,17 +118,6 @@ struct Bot4 {
   Entity *unknown_36c;
 };
 
-struct Bot5 {
-  char reserved_0[329];
-  signed char value;
-};
-
-struct Bot2 {
-  MethodOffsets *methods;
-  int reserved_4[79];
-  AnimatedModel *animated_model;
-};
-
 struct Camera13 {
   char reserved_0[329];
   unsigned char status;
@@ -169,17 +130,6 @@ struct Flags {
   int unknown_0;
   int reserved_4[150];
   int unknown_25c;
-};
-
-struct Bot3 {
-  int reserved_0[80];
-  AnimatedModel *animated_model;
-  int reserved_144[4];
-  int unknown_154;
-  int reserved_158[134];
-  int unknown_370;
-  int reserved_374[4];
-  int unknown_384;
 };
 
 struct BotObject {
@@ -242,68 +192,12 @@ struct Block61 {
   int unknown_39c;
 };
 
-struct Bot8 {
-  int reserved_0[233];
-  Block61 *unknown_3a4;
-};
-
-struct Block83 {
-  int reserved_0[3];
-  Block185 *unknown_c;
-};
-
 struct PositionY2 {
   int reserved_0[16];
 };
 
 struct PositionZ2 {
   int reserved_0[16];
-};
-
-struct Block185 {
-  int reserved_0[46];
-  signed char unknown_b8;
-};
-
-struct DeviceObject {
-  int reserved_0;
-  signed char own_type;
-  char reserved_5[103];
-  Block82 *unknown_6c;
-  int reserved_70[52];
-  AnimatedModel *animated_model;
-  int reserved_144;
-  signed char hover_direction;
-  unsigned char unknown_149;
-  unsigned char unknown_14a;
-  char reserved_14b[21];
-  short shot_index;
-  short burst_length;
-  Vec3 offset;
-  Vec3 offset_2;
-  ShotPosition *shot_position;
-  int unknown_180;
-  MuzzleZ *muzzle_z;
-  unsigned short burst_delay;
-  short hover_steps;
-  int reserved_18c[83];
-  Entity *target;
-  int unknown_2dc;
-  int unknown_2e0;
-  int reserved_2e4[2];
-  short spread_step;
-  char reserved_2ee[26];
-  int unknown_308;
-  Vec3 offset_3;
-  int reserved_318[9];
-  Block83 *unknown_33c;
-  int reserved_340[11];
-  int *player;
-  int at_height;
-  int reserved_374[4];
-  int unknown_384;
-  int reserved_388[34];
-  int hover_ticks;
 };
 
 struct Status {
@@ -317,46 +211,25 @@ extern const char SecurityBotState_methods[];
 extern const char SecurityBotStateMachine_methods[];
 extern const char table_59[];
 
-SecurityBot *SecurityBot_Create(SecurityBot *, char *);
-SecurityBot *SecurityBot_CreateStateMachine(SecurityBot *);
 int SecurityBot_Activate(SecurityBot *, int, int, Entity *);
-int SecurityBot_ActivateOnce(SecurityBot *);
-int SecurityBot_Attack(DeviceObject *);
-int SecurityBot_CheckUseKey(SecurityBot *);
+int SecurityBot_Attack(SecurityBot *);
 void SecurityBot_ChooseTarget(BotObject *);
 int SecurityBot_Drain(SecurityBot *);
 int SecurityBot_EnterChaseState(SecurityBot *, int, int, Entity *);
 int SecurityBot_EnterDisabled(SecurityBot *);
 int SecurityBot_EnterReturning(SecurityBot *);
-int SecurityBot_EnterShocked(Bot3 *);
+int SecurityBot_EnterShocked(SecurityBot *);
 int SecurityBot_EnterSpawnState(SecurityBot *, int, int, Entity *);
-int SecurityBot_FaceEntity(SecurityBot *, Entity *, int, Entity *);
 int SecurityBot_FinishLevel(SecurityBot *);
 int SecurityBot_FlyToward(Bot *, Vec3 *);
 int SecurityBot_FollowTarget(SecurityBot *, Vec3 *, int, Entity *);
-char *SecurityBot_HandleMessage(SecurityBot *, EntityMessage *);
-void SecurityBot_Hover(DeviceObject *);
-int SecurityBot_InitByName(SecurityBot *);
-int SecurityBot_IsCameraAlarmed(Bot8 *);
-void SecurityBot_LoadAnimations(SecurityBot *);
-void SecurityBot_LoadModel(SecurityBot *);
+int SecurityBot_IsCameraAlarmed(SecurityBot *);
 void SecurityBot_LoseTarget(Bot4 *, int, int);
-int SecurityBot_Render(SecurityBot *);
-int SecurityBot_Reset(SecurityBot *);
-void SecurityBot_SetHackStatus(Bot5 *, AnyData *);
-int SecurityBot_SetName(SecurityBot *, char *);
-SecurityBot *SecurityBot_SetState(SecurityBot *, int);
-int SecurityBot_StepToward(SecurityBot *, SecurityBot *, Vec3 *, Vec3 *);
 void SecurityBot_TurnAndApproach(Vec3 *, SecurityBot *, Vec3 *, char *);
-int SecurityBot_Update(SecurityBot *, Engine *);
-int SecurityBot_UpdateAlarmCountdown(SecurityBot *);
-int SecurityBot_UpdateDyingState(SecurityDevice *);
-void SecurityBot_UpdateFloorHeight(SecurityBot *);
+int SecurityBot_UpdateDyingState(SecurityBot *);
 int SecurityBot_UpdateHitState(SecurityBot *);
-int SecurityBot_UpdateHoldPosition(Bot2 *);
-int SecurityBot_UpdateLeaveState(SecurityDevice *);
-int SecurityBot_UpdatePromptText(SecurityBot *);
+int SecurityBot_UpdateHoldPosition(SecurityBot *);
+int SecurityBot_UpdateLeaveState(SecurityBot *);
 int SecurityBot_UpdateSpawnState(SecurityBot *, int, int, Entity *);
-Quad *SecurityBot_Destroy(SecurityBot *, int);
 
 #endif

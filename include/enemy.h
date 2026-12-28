@@ -2,8 +2,8 @@
 #define ENEMY_H
 
 #include "common.h"
+#include "collision.h"
 #include "lists.h"
-#include "turret.h"
 
 struct Enemy {
   MethodOffsets *methods;
@@ -44,9 +44,9 @@ struct Enemy {
   int reserved_158[24];
   short current_waypoint;
   short waypoint_count;
-  Vec3List waypoints;
+  PointList waypoints;
   int path_index;
-  Vec3List path;
+  PointList path;
   int move_speed;
   Vec3 move_direction;
   Vec3 velocity;
@@ -67,7 +67,7 @@ struct Enemy {
   int moving;
   int reserved_244[2];
   Protector *protector;
-  StateMachine *state_machine;
+  PlayerStateMachine *state_machine;
   int reserved_254;
   int loot_count;
   int reserved_25c[5];
@@ -152,18 +152,6 @@ struct PathPoints {
   Block21 *unknown_4;
 };
 
-struct Enemy3 {
-  int reserved_0[138];
-  AnimatedModel *animated_model;
-};
-
-struct Enemy6 {
-  int reserved_0[26];
-  Vec3 *offset;
-  int reserved_6c;
-  Vec3 *facing_source;
-};
-
 struct Target7 {
   int reserved_0[26];
   Vec3 *offset;
@@ -176,35 +164,6 @@ struct Viewer2 {
   Vec3 *forward;
 };
 
-struct Enemy4 {
-  int reserved_0[18];
-  int unknown_48;
-  int unknown_4c;
-  int unknown_50;
-  int reserved_54[5];
-  Vec3 *offset;
-  Vec3 *velocity;
-  int reserved_70[12];
-  int enemy_radius;
-  int reserved_a4[85];
-  Vec3 offset_2;
-};
-
-struct Watcher {
-  int reserved_0[81];
-  Entity *unknown_144;
-};
-
-struct Enemy9 {
-  int reserved_0[74];
-  int unknown_128;
-  int reserved_12c[81];
-  NitroStateMachine *nitro_state_machine;
-  int reserved_274[78];
-  int time_left;
-  int unknown_3b0;
-};
-
 struct Eye {
   int work;
   int unknown_4;
@@ -215,28 +174,8 @@ struct Eye {
 
 struct Best {
   Vec3 *offset;
-  LevelView *level_view;
-  LevelView *level_view_2;
-};
-
-struct Enemy10 {
-  int reserved_0[29];
-  int unknown_74;
-  int reserved_78[79];
-  short unknown_1b4;
-  char reserved_1b6[2];
-  short point_index;
-  char reserved_1ba[2];
-  Vec3 direction;
-  int reserved_1c8;
-  Vec3 *target_point;
-  int reserved_1d0[18];
-  AnimatedModel *animated_model;
-};
-
-struct Enemy11 {
-  int reserved_0[138];
-  AnimatedModel *animated_model;
+  Level *level_view;
+  Level *level_view_2;
 };
 
 struct Target3 {
@@ -248,23 +187,6 @@ struct Target3 {
   Block53 *unknown_70;
   int reserved_74[7];
   int target_height;
-};
-
-struct Enemy12 {
-  int reserved_0[26];
-  Vec3 *offset;
-  int reserved_6c[129];
-  Block160 *unknown_270;
-  int reserved_274[18];
-  Block159 *unknown_2bc;
-  int reserved_2c0[20];
-  LevelView *level_view;
-};
-
-struct Other {
-  int unknown_0;
-  int reserved_4;
-  int unknown_8;
 };
 
 struct View3 {
@@ -294,7 +216,7 @@ struct Enemy2 {
   char reserved_14a[18];
   int unknown_15c;
   int reserved_160[64];
-  Territory territory;
+  BoundingBox territory;
   Entity *target;
   int reserved_2dc;
   int unknown_2e0;
@@ -302,24 +224,6 @@ struct Enemy2 {
   int sees_target;
   int reserved_2ec[39];
   Entity *player;
-};
-
-struct SightEnemy {
-  int reserved_0[15];
-  int unknown_3c;
-  int reserved_40[10];
-  Vec3 *offset;
-  int reserved_6c[9];
-  int unknown_90;
-  int reserved_94[101];
-  AnimatedModel *animated_model;
-  char reserved_22c[162];
-  short unknown_2ce;
-  int reserved_2d0[2];
-  Target3 *target;
-  int unknown_2dc;
-  int reserved_2e0[11];
-  int can_see_target;
 };
 
 struct Enemy15 {
@@ -333,11 +237,6 @@ struct Enemy15 {
   Vec3 *offset;
   int reserved_1d0[18];
   int unknown_218;
-};
-
-struct Block159 {
-  int reserved_0[26];
-  int unknown_68;
 };
 
 struct Block160 {
@@ -366,76 +265,51 @@ struct PlayerView2 {
 extern const long long sight_range;
 extern const long long far_distance;
 
-void Enemy_AddPatrolPoint(Enemy16 *, Vec3 *);
 int Enemy_AdvancePatrolPoint(Enemy15 *);
-Enemy *Enemy_AnnounceOnce(Enemy *, PlayerView2 *);
-int Enemy_ArriveAtWaypoint(Enemy *);
-int Enemy_BuildPathTo(Enemy *, Vec3 *);
-int Enemy_CanNotice(Enemy6 *, Target7 *, int *, int, int, int);
-int Enemy_CanReachPathPoint(Entity *);
-int Enemy_CanSeePlayer(Watcher *);
-int Enemy_CanSeePlayer2(Enemy *);
-int Enemy_CanSeeTarget(Enemy *);
+int Enemy_ArriveAtWaypoint(LeadheadSplicer *);
+int Enemy_CanSeePlayer2(LeadheadSplicer *);
 int Enemy_CanSeeTarget2(Enemy2 *);
-int Enemy_CanShootPlayer(Enemy *);
-int Enemy_CatchFire(Enemy *);
-int Enemy_ChargeForward(Enemy *);
-int Enemy_ChaseForAWhile(Entity *);
-int Enemy_CheckTargetAhead(Enemy4 *, Entity *, int);
+int Enemy_CatchFire(Turret *);
+int Enemy_ChargeForward(NitroSplicer *);
+int Enemy_ChaseForAWhile(LittleSister *);
 int Enemy_ComputeAimDirection(Enemy *);
-Enemy *Enemy_Electrocute(Enemy11 *);
-int Enemy_FaceAlongModel(Enemy *);
-int Enemy_FaceOpenDirection(Entity *);
-int Enemy_FacePathPoint(Enemy10 *);
-int Enemy_FindFleePoint(Entity *);
-int Enemy_FindHiddenPathPoint(Entity *);
-void Enemy_FindVent(Enemy *);
-int Enemy_FireDeathTrigger(Entity *);
-int Enemy_FireGun(Enemy *);
-int Enemy_FollowPath(Enemy *);
+Enemy *Enemy_Electrocute(LeadheadSplicer *);
+int Enemy_FaceAlongModel(SecurityCamera *);
+int Enemy_FaceOpenDirection(NitroSplicer *);
+int Enemy_FacePathPoint(Steinman *);
+int Enemy_FireDeathTrigger(Player *);
 int Enemy_FollowPathToTarget(int);
-int Enemy_HasLineOfSight(SightEnemy *);
 int Enemy_HasLostTarget(Enemy2 *);
 int Enemy_HasReachedLastFrame(Enemy *);
-int Enemy_HeadToExit(Entity *);
-int Enemy_HoldSpecialAnimation(Enemy *);
+int Enemy_HeadToExit(LittleSister *);
+int Enemy_HoldSpecialAnimation(NitroSplicer *);
 int Enemy_IsAnimationFinished(Enemy *);
 int Enemy_IsFacingTarget(Enemy2 *);
 int Enemy_IsOnLastFrame(Enemy14 *);
-int Enemy_IsOutOfFiringRange(Enemy12 *);
 int Enemy_IsTargetInSight(int);
-int Enemy_NotifyIfDead(Enemy *);
-int Enemy_PathToVent(Enemy *);
-int Enemy_Patrol(Enemy *, int);
-void Enemy_PlaceForCutscene(Enemy3 *);
-Enemy *Enemy_PlayAnimation(Enemy *, int, int);
-Enemy *Enemy_PlayDeath(Enemy *);
+int Enemy_NotifyIfDead(Turret *);
+int Enemy_PathToVent(LittleSister *);
+Enemy *Enemy_PlayDeath(NitroSplicer *);
 int Enemy_PlayMovingSound(Enemy *);
-int Enemy_ResumeAfterHit(Enemy *);
+int Enemy_ResumeAfterHit(SecurityCamera *);
 void Enemy_ResumeAnimation(Enemy *);
 int Enemy_ResumeAnimation2(Enemy *);
 int Enemy_ResumeAnimation3(Enemy *);
 void Enemy_ResumeAnimationAndClear(Enemy *);
-int Enemy_ResumeIfFlagged(Enemy *);
-int Enemy_ResumeStateAfterAnimation(Enemy *);
-int Enemy_RunUntilAnimationEnds(Enemy *);
-int Enemy_SetFastAnimation(Enemy *);
-void Enemy_SetVentApproach(Enemy *);
-int Enemy_StartIdle(Enemy *);
-int Enemy_StartIdleIfFree(Enemy *);
-int Enemy_StartSpecialAnimation(Enemy *);
-int Enemy_StartWaiting(Enemy *);
+int Enemy_ResumeIfFlagged(BigDaddy *);
+int Enemy_ResumeStateAfterAnimation(Player *);
+int Enemy_RunUntilAnimationEnds(SecurityBot *);
+int Enemy_SetFastAnimation(NitroSplicer *);
+int Enemy_StartIdle(SecurityBot *);
+int Enemy_StartIdleIfFree(SecurityCamera *);
+int Enemy_StartSpecialAnimation(BigDaddy *);
+int Enemy_StartWaiting(ThuggishSplicer *);
 void Enemy_StartWalking(Enemy *, char *);
-int Enemy_TryStartAttack(Entity *);
-int Enemy_UpdateFacingPose(Enemy *);
-int Enemy_UpdateHurtTimer(Enemy9 *);
-int Enemy_UpdatePatrol(Entity *);
-void Enemy_UpdatePatrolLength(Enemy7 *);
-int Enemy_UpdateRun(Entity *);
-int Enemy_UpdateStun(Entity *);
-void Enemy_UpdateTargetAngle(Enemy *);
-int Enemy_UpdateTargetDistance(Enemy *);
-void Enemy_UpdateTargetVisibility(SightEnemy *, int);
+int Enemy_UpdateFacingPose(ThuggishSplicer *);
+int Enemy_UpdateHurtTimer(NitroSplicer *);
+int Enemy_UpdatePatrol(NitroSplicer *);
+int Enemy_UpdateRun(NitroSplicer *);
+int Enemy_UpdateStun(BigDaddy *);
 int IsTargetInViewCone(Viewer2 *, Entity *, int, int, int);
 
 #endif

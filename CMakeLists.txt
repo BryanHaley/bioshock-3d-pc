@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(BioShock3D C)
+project(BioShock3D CXX)
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 
 set(ORIGINAL_MODULE "${CMAKE_SOURCE_DIR}/original/bio3d.mod" CACHE FILEPATH "The original game's module")
@@ -7,11 +7,12 @@ set(REPLAY_TOOL "${CMAKE_SOURCE_DIR}/original/brew-replay.exe" CACHE FILEPATH "T
 set(RECORDING "${CMAKE_SOURCE_DIR}/original/recording" CACHE PATH "The recorded game to play back")
 
 # The flags the original was built with. Changing any of them changes the code.
-# -Ono_callusedregs stops armcc from using what it knows about other functions in the same file:
+# -Ono_callusedregs stops armcpp from using what it knows about other functions in the same file:
 # the original's files were split differently from ours.
-set(CMAKE_C_FLAGS "-O2 -Ospace -cpu ARM7TDMI -apcs /ropi/interwork -zo -zas4 -Ono_autoinline -Ono_callusedregs")
+# -Wxv: no warnings about unused variables or functions that end without giving a result.
+set(CMAKE_CXX_FLAGS "-O2 -Ospace -cpu ARM7TDMI -apcs /ropi/interwork -zo -zas4 -Ono_autoinline -Ono_callusedregs -Wxv")
 
-file(GLOB sources CONFIGURE_DEPENDS src/*.c)
+file(GLOB sources CONFIGURE_DEPENDS src/*.cpp)
 file(GLOB headers CONFIGURE_DEPENDS include/*.h)
 add_library(objects OBJECT ${sources})
 target_include_directories(objects PRIVATE include)
@@ -36,7 +37,7 @@ foreach(base 0 0x10000000)
         -via "${plain}/objects.txt" -first "leftovers.o(part_000000)" -entry game_start -ro-base ${base} -o "${plain}/at_${base}.axf")
 endforeach()
 add_custom_command(OUTPUT "${plain}/bio3d.mod"
-    COMMAND Python3::Interpreter "${CMAKE_SOURCE_DIR}/tools/leftovers.py" "${ORIGINAL_MODULE}" "${plain}/leftovers.o"
+    COMMAND Python3::Interpreter "${CMAKE_SOURCE_DIR}/tools/leftovers.py" "${ORIGINAL_MODULE}" "${plain}/leftovers.o" "@${CMAKE_BINARY_DIR}/objects.txt"
     ${link_commands}
     COMMAND Python3::Interpreter "${CMAKE_SOURCE_DIR}/tools/pack.py" "${ORIGINAL_MODULE}" "${plain}/at_0.axf" "${plain}/at_0x10000000.axf" "${plain}/bio3d.mod"
     DEPENDS objects $<TARGET_OBJECTS:objects> ${tools} names.csv "${ORIGINAL_MODULE}"

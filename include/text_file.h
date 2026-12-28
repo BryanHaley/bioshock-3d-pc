@@ -22,8 +22,26 @@ struct Block101 {
   Function callback;
 };
 
-struct TextFile {
-  int unknown_0;
+class TextFile {
+public:
+  void Reset();
+  int ReadString(char *output, unsigned int max_length);
+  char *LoadResource(AnyData *resource_id);
+  void NextLine();
+  char *Open(char *name);
+  int OpenFromDisk(char *name);
+  char *OpenFromResources(char *name, ResourceManager *resources);
+  int OpenMemory(char *data, int length);
+  AnyData *ParseInt(unsigned char *text, int length, int unused);
+  int ReadChar();
+  AnyData *ReadInt();
+  int ReadLine(char *output, int max_length);
+  int ReadToken(unsigned char *output, unsigned int max_length, int delimiter);
+  void ReleaseData(char *name);
+  void Rewind();
+  void Destroy(int should_free);
+
+  int reserved_0;
   AnyData *length;
   char *data;
   int read_position;
@@ -38,29 +56,11 @@ struct TextFile {
   short token_length;
   int reserved_104[2];
   int is_data_owned;
-  ColumnTiles *column_tiles;
-  ColumnTiles *column_tiles_2;
-  int reserved_118[6];
 };
 
 extern const int ten_low_word;
 extern const int ten_high_word;
 
 void TextFile_Create(TextFile *);
-char *TextFile_LoadResource(TextFile *, AnyData *);
-void TextFile_NextLine(TextFile *);
-char *TextFile_Open(TextFile *, char *);
-int TextFile_OpenFromDisk(TextFile *, char *);
-char *TextFile_OpenFromResources(TextFile *, char *, ResourceManager *);
-int TextFile_OpenMemory(TextFile *, char *, int);
-AnyData *TextFile_ParseInt(TextFile *, unsigned char *, int, int);
-int TextFile_ReadChar(TextFile *);
-AnyData *TextFile_ReadInt(TextFile *);
-int TextFile_ReadLine(TextFile *, char *, int);
-int TextFile_ReadToken(TextFile *, unsigned char *, unsigned int, int);
-void TextFile_ReadWord(String *, int *, int);
-int TextFile_ReleaseData(TextFile *, char *);
-void TextFile_Rewind(TextFile *);
-AnyData *TextFile_Destroy(TextFile *, int);
 
 #endif

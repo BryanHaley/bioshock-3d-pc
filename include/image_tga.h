@@ -2,21 +2,23 @@
 #define IMAGE_TGA_H
 
 #include "common.h"
+#include "texture.h"
 
-struct TgaImage {
-  int methods;
-  int reserved_4;
-  ResourceManager *resources;
-  Log *log;
-  short width;
-  short height;
-  short bits_per_pixel;
-  short pixel_format;
-  short pixel_type;
-  char reserved_1a[2];
-  int size;
+class TgaImage : public ImageLoader {
+public:
+  TgaImage(BaseEngine *engine);
+  virtual ~TgaImage();
+  virtual int Load(int *path);
+  virtual int FreePixels();
+  virtual int FlipVertically();
+  virtual int GetPixels();
+
+  short *ConvertTo565();
+  void SwapRedAndBlue(int data_type);
+
   int unknown_20;
   signed char *pixels;
+  int reserved_28[3];
 };
 
 struct TgaHeader {
@@ -31,29 +33,11 @@ struct TgaHeader {
   NameBuffer *file_name;
 };
 
-struct Image5 {
-  int reserved_0[4];
-  short unknown_10;
-  short unknown_12;
-  short unknown_14;
-  char reserved_16[14];
-  RgbPixel *rgb_pixel;
-};
-
 struct RgbPixel {
   signed char red;
   char reserved_1[1];
   signed char blue;
   char reserved_3[1];
-};
-
-struct Image7 {
-  int reserved_0[4];
-  short unknown_10;
-  short unknown_12;
-  unsigned short unknown_14;
-  char reserved_16[14];
-  Source7 *source;
 };
 
 struct Source7 {
@@ -63,14 +47,5 @@ struct Source7 {
 };
 
 extern const char TgaImage_methods[];
-
-TgaImage *TgaImage_Create(TgaImage *, Engine *);
-short *TgaImage_ConvertTo565(Image7 *);
-int TgaImage_FlipVertically(TgaImage *);
-void TgaImage_FreePixels(TgaImage *);
-signed char *TgaImage_GetPixels(TgaImage *);
-signed char *TgaImage_Load(TgaImage *, int *);
-void TgaImage_SwapRedAndBlue(Image5 *, int);
-int TgaImage_Destroy(TgaImage *, int);
 
 #endif

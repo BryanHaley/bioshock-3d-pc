@@ -2,22 +2,36 @@
 #define CUTSCENE_H
 
 #include "common.h"
+#include "entity.h"
+#include "text_file.h"
 
-struct Cutscene {
-  int methods;
-  Images **images;
+class Cutscene {
+public:
+  Cutscene();
+  virtual ~Cutscene();
+
+  void Load(char *file_name);
+  Cutscene *PlaySounds(AnyData *unused_value);
+  void Update(unsigned int scene_total);
+  void UpdateAction(CutsceneActor *actor, CutsceneAction *action);
+  void Destroy(int should_free);
+  void DrawSubtitles(SubtitleBlock *lines, int frame);
+  void Render(AnyData *font);
+  void Free();
+
+  Sprite **images;
   int images_size;
   int images_capacity;
   int images_grow_by;
-  int reserved_14;
+  int unknown_14;
   int image_count;
-  unsigned char scene_index;
+  unsigned char scene_id;
   char reserved_1d[3];
   Scenes2 *scenes;
   int is_finished;
   Cutscene *scene_frame;
   int is_scene_done;
-  int reserved_30[68];
+  TextFile unknown_30;
   unsigned char scene_count;
   char reserved_141[3];
   int shake_counter;
@@ -29,17 +43,21 @@ struct Cutscene {
   int reserved_15c[18];
   int is_scrolling_down;
   int is_scrolling_up;
-  int reserved_1ac[6];
+  int reserved_1ac[4];
+  int shimmer;
+  int reserved_1c0;
   int fade_alpha;
   int reserved_1c8[100];
   int unknown_358;
   int reserved_35c[92];
   Quad *top_bar;
-  Quad *bottom_bar;
-  Quad *overlay;
-  Quad *background;
-  Background *background_2;
-  int reserved_4e0[3];
+  Quad *bar_quad;
+  Quad *box_quad;
+  Sprite *border_sprite;
+  Sprite *background_2;
+  int blink_counter;
+  int box_y;
+  int *unknown_4e8;
   int is_overlay_visible;
   int is_resizing;
   int unknown_4f4;
@@ -47,20 +65,22 @@ struct Cutscene {
   CameraNode *draw_x;
   char *draw_y;
   int reserved_504;
-  unsigned char cutscene_number;
+  unsigned char phase;
   char reserved_509[3];
+  int unknown_50c;
+  int blink_count;
 };
 
-struct Tenenbaum {
-  int methods;
-  int reserved_4[14];
-  int is_active;
-  int reserved_40[10];
-  int position;
-  int right;
-  int facing;
-  int is_solid;
-  int reserved_78[50];
+class Tenenbaum : public Entity {
+public:
+  Tenenbaum(char *name);
+  virtual ~Tenenbaum();
+  virtual int Update(BaseEngine *engine);
+  virtual int Render();
+  virtual int HandleMessage(EntityMessage *message, int extra);
+  virtual int UpdateFloorHeight();
+  virtual int Reset();
+
   int is_visible;
   int is_playing;
   AnimatedModel *scene_model;
@@ -74,13 +94,8 @@ struct Entry4 {
   int unknown_33c;
 };
 
-struct Background {
-  int reserved_0[46];
-  int unknown_b8;
-};
-
 struct ImageSlot {
-  Images *images;
+  Sprite *images;
 };
 
 struct Actor {
@@ -89,29 +104,15 @@ struct Actor {
   int reserved_8;
   unsigned char action_count;
   char reserved_d[3];
-  Images *sprite;
+  Sprite *sprite;
   int reserved_14[5];
   Actions *actions;
-};
-
-struct Images {
-  int reserved_0[30];
-  int unknown_78;
-  int reserved_7c[15];
-  int unknown_b8;
 };
 
 struct TextBox {
   int unknown_0;
   int reserved_4[9];
   int unknown_28;
-};
-
-struct Video {
-  int reserved_0;
-  Block115 *unknown_4;
-  int reserved_8[5];
-  Block116 *unknown_1c;
 };
 
 struct CutsceneActor {
@@ -171,7 +172,7 @@ struct PositionY {
   Block145 *unknown_c;
 };
 
-struct Scale {
+struct ScaleData {
   int unknown_0;
   int reserved_4[2];
   Block147 *unknown_c;
@@ -179,11 +180,6 @@ struct Scale {
 
 struct Block115 {
   Block194 *unknown_0;
-};
-
-struct Block116 {
-  int reserved_0;
-  unsigned char unknown_4;
 };
 
 struct Block145 {
@@ -221,31 +217,6 @@ struct Scenes2 {
 struct Block194 {
   int reserved_0[8];
   Function callback;
-};
-
-struct CutsceneData {
-  int reserved_0;
-  Images **images;
-  int unknown_8;
-  int reserved_c[2];
-  int unknown_14;
-  int unknown_18;
-  unsigned char unknown_1c;
-  char reserved_1d[3];
-  Block181 *unknown_20;
-  int unknown_24;
-  int unknown_28;
-  int unknown_2c;
-  int reserved_30[68];
-  unsigned char unknown_140;
-  char reserved_141[907];
-  int *unknown_4cc;
-  int *unknown_4d0;
-  int *unknown_4d4;
-  int *unknown_4d8;
-  int *unknown_4dc;
-  int reserved_4e0[2];
-  int *unknown_4e8;
 };
 
 struct Layer {
@@ -290,42 +261,6 @@ struct TrackData {
   short mode;
 };
 
-struct Cinematic {
-  int reserved_0[7];
-  unsigned char scene_id;
-  char reserved_1d[3];
-  Scenes *scenes;
-  int reserved_24;
-  int frame;
-  int reserved_2c[72];
-  char *unknown_14c;
-  int reserved_150[21];
-  int scroll_up;
-  int scroll_down;
-  int reserved_1ac[4];
-  int shimmer;
-  int reserved_1c0[195];
-  Quad *fade_quad;
-  Quad *bar_quad;
-  Quad *box_quad;
-  Quad *border_sprite;
-  int reserved_4dc;
-  int blink_counter;
-  int box_y;
-  int reserved_4e8;
-  int unknown_4ec;
-  int unknown_4f0;
-  int unknown_4f4;
-  int unknown_4f8;
-  CameraNode *camera_node;
-  char *unknown_500;
-  int reserved_504;
-  unsigned char phase;
-  char reserved_509[3];
-  int unknown_50c;
-  int blink_count;
-};
-
 struct SubtitleBlock {
   int reserved_0[34];
   unsigned char unknown_88;
@@ -344,31 +279,19 @@ struct Line2 {
   int is_shown_2;
 };
 
+struct Scale {
+  int unknown_0;
+  int reserved_4[2];
+  Block147 *unknown_c;
+};
+
 extern const char Cutscene_methods[];
 extern const char Tenenbaum_methods[];
 
-Cutscene *Cutscene_Create(Cutscene *);
-void Cutscene_Load(Cutscene *, char *);
-Cutscene *Cutscene_PlaySounds(Cutscene *, AnyData *);
-void Cutscene_Update(Cutscene *, unsigned int);
-void Cutscene_UpdateAction(Cutscene *, CutsceneActor *, CutsceneAction *);
-Images **Cutscene_Destroy(Cutscene *, int);
-Images **Cutscene_DestroyImageList(Cutscene *, int);
-Tenenbaum *Tenenbaum_Create(Tenenbaum *, char *);
-int Tenenbaum_HandleMessage(Tenenbaum *, EntityMessage *);
-int Tenenbaum_Render(Tenenbaum *);
-int Tenenbaum_Reset(void);
-int Tenenbaum_Update(Tenenbaum *);
-void Tenenbaum_UpdateFloorHeight(void);
-Quad *Tenenbaum_Destroy(Tenenbaum *, int);
-void Cinematic_DrawSubtitles(Cinematic *, SubtitleBlock *, int);
-void Cinematic_Render(Cinematic *, AnyData *);
 Vec3 *CutscenePath_AddPoint(Path *, Point2 *, int);
 void CutscenePath_SetTrackTarget(Path *, char *, int, int);
-Quad *CutsceneCue_Destroy(int, int);
-void CutsceneData_Free(CutsceneData *);
-BoundingBox *CutsceneStep_Create(BoundingBox *);
-int CutsceneText_Destroy(int, int);
-int Video_Pause(Video *);
+void CutsceneCue_Destroy(int, int);
+CutsceneStep *CutsceneStep_Create(CutsceneStep *);
+void CutsceneText_Destroy(int, int);
 
 #endif

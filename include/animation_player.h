@@ -2,75 +2,118 @@
 #define ANIMATION_PLAYER_H
 
 #include "common.h"
-#include "collision.h"
 #include "lists.h"
 #include "matrices.h"
+#include "model.h"
+#include "strings.h"
 
-struct Animator {
-  int methods;
-  int reserved_4;
+class Animator {
+public:
+  Animator();
+  virtual char *LoadByName(NameBuffer *name);
+  virtual int LoadById(AnyData *resource_id);
+  virtual int Accept();
+  virtual int Apply(Mesh *mesh, AnimationState *state);
+  virtual int AddEntity(int entity);
+  virtual ~Animator();
+
+  BaseEngine *engine;
   String name;
-  int unknown_c;
-  int reserved_10;
-  unsigned short unknown_14;
+  AnyData *group;
+  unsigned char format;
+  char reserved_11[1];
+  short channel_flags;
+  short node_id;
   char reserved_16[2];
-  int unknown_18;
-  int unknown_1c;
-  int unknown_20;
-  int unknown_24;
-  int unknown_28;
-  int unknown_2c;
-  int unknown_30;
-  int unknown_34;
-  int unknown_38;
-  int unknown_3c;
+  int entries;
+  int *event_callbacks;
+  int event_callback_count;
+  int event_callback_capacity;
+  int event_callback_growth;
+  BoneList unknown_2c;
   int unknown_40;
   String **items;
-  int item_count;
-  int unknown_4c;
-  int unknown_50;
+  int event_name_count;
+  int event_name_capacity;
+  int event_name_growth;
 };
 
-struct AnimationManager {
+class AnimationManager {
+public:
+  AnimationManager();
+  ~AnimationManager();
+
+  char *CreateFromData(String *name, Header2 *header);
+  void Delete(int free_memory);
+  void DeleteAll();
+  BoneAnimator *FindById(AnyData *id, int variant);
+  BoneAnimator *FindByName(String *name);
+  BoneAnimator *FindByName2(String *name, int variant);
+  int FindKindById(AnyData *id, int variant);
+  int FindKindByName(String *name, int variant);
+  int Load(String *name);
+
   int engine;
-  PointerList animations;
+  int reserved_4;
+  int unknown_8;
+  Log *log;
+  int unknown_10;
+  int unknown_14;
 };
 
-struct AnimatedModel {
-  Block31 *methods;
-  BigDaddy *owner;
-  BigDaddy *current_state;
-  BigDaddy *previous_state;
-  int states;
-  int reserved_14[12];
-  Position11 *position;
-  char *position_y;
-  PositionZ3 *position_z;
-  Vec3 offset;
-  char *scale_x;
-  char *scale_y;
-  char *scale_z;
-  int reserved_68[8];
-  unsigned int part_count;
-  Mesh *mesh;
-  SkeletalModel *parts;
-  Engine *engine;
-  int reserved_98;
-  Log *log;
-  int unknown_a0;
-  int reserved_a4;
-  AnyData *file_name;
-  CameraNode *yaw;
-  CameraNode *pitch;
-  CameraNode *roll;
-  int reserved_b8;
-  unsigned char unknown_bc;
-  char reserved_bd[7];
-  int animation_speed;
+class AnimatedModel : public Model {
+public:
+  AnimatedModel(GameEngine *engine);
+  virtual ~AnimatedModel();
+  virtual int GetKind();
+  virtual int Update(int unused0, int copy_transform);
+
+  int AddAnimationName(String *name);
+  int AttachToBone(Bone *bone, Attachment *attachment, int bone_id);
+  void FaceDirection(Vec3 *direction);
+  int GetAnimationSlot();
+  Bone *GetBone(int bone_id);
+  int IsAnimationFinished(int animation_type, int part_index);
+  int LoadAnimationByName(String *name);
+  int LoadFromResources(AnyData *name);
+  int LoadResource(AnyData *name);
+  void MoveBackward(int distance);
+  void MoveForward(int distance);
+  void MoveLeft(int distance);
+  void MoveRight(int distance);
+  Enemy *PlayAnimationSlot(int slot, int loop);
+  int ResumeAnimation(int animation_type, int part_index);
+  void Roll(int angle);
+  int SetAnimation(AnyData *animation);
+  int SetAnimationName(char *name, int slot);
+  int SetAnimationSpeed(int speed);
+  void SetCurrentFrame(int frame);
+  void SetForward(Vec3 *direction);
+  int SetKeyEventValue(int event_kind, int value, int animation);
+  void SetRight(Vec3 *direction);
+  void SetTexture(char *texture_name);
+  void SetUp(Vec3 *direction);
+  void SetYaw(CameraNode *angle);
+  void SetYaw2(CameraNode *yaw);
+  int WrapFrameToRange(int first_frame, int last_frame);
+  int Parse(char *data);
+  BigDaddy *ChangeState(int state_id, int force);
+  BigDaddy *ForceState(int state_id);
+  int BigDaddyStateMachineUpdate(BaseEngine *engine);
+  BigDaddy *SplicerStateMachineChangeState(int state_id, int force);
+  BigDaddy *SplicerStateMachineForceState(int state_id);
+  int SplicerStateMachineUpdate(BaseEngine *engine);
+
   Vec3 forward;
   Vec3 right;
   Vec3 up;
-  BoundingBox coder;
+  int reserved_ec[8];
+  Vec3 unknown_10c;
+  Vec3 unknown_118;
+  Vec3 unknown_124;
+  int reserved_130[142];
+  Vec3 unknown_368;
+  int reserved_374[352];
 };
 
 struct Positions2 {
@@ -98,7 +141,10 @@ struct Frames {
   int unknown_18;
 };
 
-struct AnimationTrack {
+class AnimationTrack {
+public:
+  AnimationTrack();
+
   int reserved_0;
   int frame_count;
   int time;
@@ -112,6 +158,7 @@ struct AnimationTrack {
   int name;
   MeshBuffers *mesh;
   Matrix transform;
+  int reserved_70[10];
 };
 
 struct Material {
@@ -144,14 +191,8 @@ struct NameCopy {
   NameBuffer *max_length;
 };
 
-struct Forward {
-  int unknown_0;
-  int reserved_4;
-  int unknown_8;
-};
-
 struct AnimationSlot {
-  Animation *animation;
+  BoneAnimator *animation;
 };
 
 struct FrameEntry {
@@ -189,7 +230,7 @@ struct AnimationState {
   int unknown_24;
   int reserved_28;
   Vec3 **target;
-  Matrix matrix;
+  int matrix[160856];
 };
 
 struct Entry {
@@ -199,7 +240,7 @@ struct Entry {
   char reserved_9[3];
   Media *media;
   int reserved_10;
-  Fallback *fallback;
+  Model *fallback;
   int unknown_18;
   int unknown_1c;
   int unknown_20;
@@ -222,12 +263,6 @@ struct BoneLink {
   Bone *bone;
 };
 
-struct VertexAnimator {
-  int reserved_0[4];
-  unsigned char unknown_10;
-  char reserved_11[3];
-};
-
 struct VertexData {
   int unknown_0;
   int unknown_4;
@@ -240,7 +275,7 @@ struct Block130 {
 };
 
 struct Slot4 {
-  Animation *animation;
+  BoneAnimator *animation;
 };
 
 struct Animation {
@@ -322,63 +357,11 @@ extern const char empty_name[];
 extern const char table_64[];
 extern const char text_anager_heap_used_d[];
 
-AnimatedModel *AnimatedModel_Create(AnimatedModel *, Engine *);
-int AnimatedModel_AddAnimationName(AnimatedModel *, String *);
-int AnimatedModel_AttachToBone(AnimatedModel *, Bone *, Attachment *, int);
 void AnimatedModel_CopyForward(Vec3 *, AnimatedModel *);
-void AnimatedModel_FaceDirection(AnimatedModel *, Vec3 *);
-int AnimatedModel_GetAnimationSlot(AnimatedModel *);
-Bone *AnimatedModel_GetBone(AnimatedModel *, int);
-int AnimatedModel_GetCurrentFrame(AnimatedModel *, int, int);
 void AnimatedModel_GetForward(Vec3 *, AnimatedModel *);
-int AnimatedModel_GetFrameCount(AnimatedModel *, int, int);
-int AnimatedModel_IsAnimationFinished(AnimatedModel *, int, int);
-int AnimatedModel_Load(AnimatedModel *, char *);
-int AnimatedModel_LoadAnimationByName(AnimatedModel *, String *);
-int AnimatedModel_LoadFromResources(AnimatedModel *, AnyData *);
-int AnimatedModel_LoadResource(AnimatedModel *, AnyData *);
-void AnimatedModel_MoveBackward(AnimatedModel *, int);
-void AnimatedModel_MoveForward(AnimatedModel *, int);
-void AnimatedModel_MoveLeft(AnimatedModel *, int);
-void AnimatedModel_MoveRight(AnimatedModel *, int);
-int AnimatedModel_PauseAnimation(AnimatedModel *, int, int);
-Enemy *AnimatedModel_PlayAnimationSlot(AnimatedModel *, int, int);
-int AnimatedModel_ResumeAnimation(AnimatedModel *, int, int);
-void AnimatedModel_Roll(AnimatedModel *, int);
-int AnimatedModel_SetAnimation(AnimatedModel *, AnyData *);
-int AnimatedModel_SetAnimationName(AnimatedModel *, char *, int);
-int AnimatedModel_SetAnimationSpeed(AnimatedModel *, int);
-void AnimatedModel_SetCurrentFrame(AnimatedModel *, int);
-void AnimatedModel_SetForward(AnimatedModel *, Vec3 *);
-int AnimatedModel_SetKeyEventValue(AnimatedModel *, int, int, int);
-void AnimatedModel_SetRight(AnimatedModel *, Vec3 *);
-void AnimatedModel_SetTexture(AnimatedModel *, char *);
-void AnimatedModel_SetUp(AnimatedModel *, Vec3 *);
-void AnimatedModel_SetYaw(AnimatedModel *, CameraNode *);
-void AnimatedModel_SetYaw2(AnimatedModel *, CameraNode *);
-int AnimatedModel_WrapFrameToRange(AnimatedModel *, int, int);
-Matrix *AnimatedModel_Destroy(AnimatedModel *, int);
-Manager *AnimationManager_Create(Manager *);
-char *AnimationManager_CreateFromData(AnimationManager *, String *, Header2 *);
-Animation **AnimationManager_Delete(AnimationManager *, int);
-void AnimationManager_DeleteAll(AnimationManager *);
-Animation *AnimationManager_FindById(AnimationManager *, AnyData *, int);
-Animation *AnimationManager_FindByName(AnimationManager *, String *);
-Animation *AnimationManager_FindByName2(AnimationManager *, String *, int);
-int AnimationManager_FindKindById(AnimationManager *, AnyData *, int);
-int AnimationManager_FindKindByName(AnimationManager *, String *, int);
-int AnimationManager_Load(AnimationManager *, String *);
-int AnimationManager_Destroy(AnimationManager *, int);
 int VertexAnimation_ApplyColours(Colours *, AnimationState *);
 int VertexAnimation_ApplyPositions(Positions2 *, AnimationState *);
 int VertexAnimation_ApplyTexCoords(TextureCoords *, AnimationState *);
-int VertexAnimation_Update(Animation *, Mesh *, AnimationState *);
-Animator *Animator_Create(Animator *);
-int Animator_Destroy(Animator *, int);
-int AnimatorList_CreateFromData(List *, AnyData *, Data *);
-int AnimatorList_Load(List *, AnyData *);
 void AllocateUnusedAnimationTrack(int, String *);
-void Animation_AddEvent(Animation *, int, int, String *);
-AnimationTrack *AnimationTrack_Create(AnimationTrack *);
 
 #endif

@@ -2,60 +2,58 @@
 #define PIVOT_ANIMATION_H
 
 #include "common.h"
+#include "animation_player.h"
 #include "bone_animation.h"
 #include "lists.h"
+#include "matrices.h"
+#include "strings.h"
 
-struct LabelArray {
-  int methods;
-  int items;
-  int count;
-  int capacity;
-  int grow_by;
-};
+class PivotAnimator : public Animator {
+public:
+  PivotAnimator(BaseEngine *engine);
+  PivotAnimator();
+  virtual char *LoadByName(NameBuffer *name);
+  virtual int LoadById(AnyData *resource_id);
+  virtual int Accept();
+  virtual int Apply(Mesh *mesh, AnimationState *state);
+  virtual int AddEntity(int entity);
+  virtual ~PivotAnimator();
 
-struct PivotAnimator {
-  int methods;
-  Engine *engine;
-  int reserved_8;
-  AnyData *angle_x;
-  unsigned char format;
-  char reserved_11[3];
-  short time;
-  char reserved_16[62];
+  int FireFrameEvents(AnimationState *state, int unused);
+  int Parse(NameBuffer *name, AnyData *resource_id, char *data);
+
   int duration;
   unsigned char frame_rate;
   char reserved_59[1];
-  short frame_count;
+  unsigned short frame_count;
   short unknown_5c;
   char reserved_5e[2];
   int is_loaded;
   unsigned short track_count;
   char reserved_66[2];
   TrackEntries *tracks;
-  LabelArray labels;
-  int reserved_80[16];
-  EventArray event_array;
+  LabelList labels;
+  Matrix unknown_80;
+  EventList event_array;
 };
 
-struct PivotAnimation {
-  int methods;
-  Engine *engine;
-  int reserved_8;
-  AnyData *group;
-  unsigned char format;
-  char reserved_11[3];
-  NodeId node_id;
-  int reserved_28[11];
+class PivotAnimation : public Animator {
+public:
+  PivotAnimation(BaseEngine *engine);
+  virtual char *LoadByName(NameBuffer *name);
+  virtual int LoadById(AnyData *resource_id);
+  virtual int Accept();
+  virtual int Apply(Mesh *mesh, AnimationState *state);
+  virtual ~PivotAnimation();
+
+  int Parse(int name, AnyData *resource_id, char *data);
+  void SetupSegmentSmooth(Keys *keys, Frames2 *frames, int first_frame, int last_frame);
+
   int unknown_54;
   int unknown_58;
   short animation_type;
   char reserved_5e[2];
   TrackEntries *keys;
-};
-
-struct List10 {
-  int frame;
-  int duration;
 };
 
 struct UnusedVersion {
@@ -100,11 +98,6 @@ struct PositionKeys {
   int reserved_0;
 };
 
-struct Label {
-  int reserved_0;
-  String unknown_4;
-};
-
 struct Sequence {
   int unknown_0;
   int unknown_4;
@@ -114,36 +107,38 @@ struct Sequence {
 };
 
 struct Position3 {
-  Bytes *bytes;
+  PngImage *bytes;
 };
 
 struct Position4 {
-  Bytes *bytes;
+  PngImage *bytes;
 };
 
-struct PivotTrack {
+class PivotTrack {
+public:
+  int Advance(Part2 *state);
+
   int reserved_0;
   int unknown_4;
   char reserved_8[2];
   short unknown_a;
-  short unknown_c;
-  char reserved_e[14];
-  int unknown_1c;
-  int unknown_20;
+  NodeId node_id;
+  int offset_2;
+  int reserved_24;
 };
 
 struct LabelSlot {
-  Label *label;
+  Vec3 *label;
 };
 
 struct Track {
   ByteKeys *byte_keys;
   String unknown_4;
-  List10 list;
+  int list[2];
   int unknown_10;
   int unknown_14;
   TrackEntries *entries;
-  List10 list_2;
+  int list_2[2];
   int unknown_24;
   String unknown_28;
   int reserved_2c[2];
@@ -152,7 +147,7 @@ struct Track {
   int unknown_40;
   int unknown_44;
   int reserved_48[12];
-  BoneList bone_list;
+  int bone_list[2];
   int unknown_80;
 };
 
@@ -203,25 +198,11 @@ extern const char unnamed_pivot_animation[];
 extern const char default_text[];
 extern const char table_65[];
 
-PivotAnimation *PivotAnimation_Create(PivotAnimation *, Engine *);
-int PivotAnimation_Apply(PivotAnimation *, int, Part2 *);
-int PivotAnimation_LoadById(PivotAnimation *, AnyData *);
-char *PivotAnimation_LoadByName(PivotAnimation *, NameBuffer *);
-int PivotAnimation_Parse(PivotAnimation *, int, AnyData *, char *);
-void PivotAnimation_SetupSegment(Track *, Keys *, Frames3 *, int, int);
-void PivotAnimation_SetupSegmentSmooth(Track *, Keys *, Frames2 *, int, int);
-int PivotAnimation_Destroy(PivotAnimation *, int);
-PivotAnimator *PivotAnimator_Create(PivotAnimator *, Engine *);
-PivotAnimator *PivotAnimator_CreateDefault(PivotAnimator *);
-int PivotAnimator_LoadById(PivotAnimator *, AnyData *);
-char *PivotAnimator_LoadByName(PivotAnimator *, NameBuffer *);
-int PivotAnimator_Parse(PivotAnimator *, NameBuffer *, AnyData *, char *);
-int PivotAnimator_Destroy(PivotAnimator *, int);
-int PivotTrack_Advance(TrackEntries *, Part2 *);
+void PivotAnimation_SetupSegment(PivotAnimation *, Keys *, Frames3 *, int, int);
 void PivotTrack_Initialise(PivotTrack *);
-int PivotTrack_Destroy(Track *, int);
+void PivotTrack_Destroy(PivotTrack *, int);
 int KeyTrack_ApplyNextFrame(KeyTrack *, Matrix *, int, int);
-int PivotAnimatorTrack_Destroy(Track *, int);
-int PivotTrackList_Destroy(int, int);
+void PivotAnimatorTrack_Destroy(Track *, int);
+void PivotTrackList_Destroy(int, int);
 
 #endif

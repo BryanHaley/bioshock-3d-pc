@@ -2,7 +2,6 @@
 #define PATHFINDING_H
 
 #include "common.h"
-#include "collision.h"
 #include "lists.h"
 
 struct GuideArrow {
@@ -22,7 +21,7 @@ struct GuideArrow {
   int reserved_90[24];
   short stop_point;
   char reserved_f2[274];
-  BoundingBox coder;
+  int coder[160802];
 };
 
 struct Route {
@@ -31,7 +30,12 @@ struct Route {
   int reserved_9c;
 };
 
-struct NavGraph {
+class NavGraph {
+public:
+  NavGraph();
+
+  int Load(char *file_name);
+
   BoundingBox *coder;
 };
 
@@ -50,7 +54,7 @@ struct Path {
   int reserved_4[9];
   Vec3 offset;
   int reserved_34[9];
-  EdgePoint *points;
+  Vec3 *points;
   int unknown_5c;
   int *unknown_60;
   int unknown_64;
@@ -84,27 +88,25 @@ struct PositionEntry {
   int reserved_4;
 };
 
-struct Node2 {
-  int reserved_0[3];
-  int unknown_c;
-  unsigned char unknown_10;
-  char reserved_11[3];
-};
+class Pathfinder {
+public:
+  Pathfinder(BoundingBox *graph);
+  ~Pathfinder();
 
-struct Pathfinder {
+  void BuildNodePath(IntList *path);
+  void BuildWaypoints(PointList *waypoints);
+  int FindNearestNodeInArea(AnimatedEntity *entity, Sector *area);
+  int FindPath(int start, int goal);
+  void RebuildNodePath();
+
   Block176 *graph;
-  int reserved_4;
-  AnyData *angle_x;
-  int unknown_c;
-  int reserved_10[3];
-  int *total_costs;
-  int unknown_20;
-  int reserved_24[2];
-  PointerList2 came_from;
-  PointerList2 node_links;
+  IntList unknown_4;
+  IntList unknown_18;
+  LinkList came_from;
+  LinkList node_links;
   int start_node;
   int goal_node;
-  List node_path;
+  IntList node_path;
 };
 
 struct Scratch6 {
@@ -130,24 +132,6 @@ struct Block176 {
   int reserved_0[800];
 };
 
-struct Path2 {
-  int reserved_0[109];
-  short unknown_1b4;
-  char reserved_1b6[22];
-  Vec3 *points;
-  int point_count;
-  int point_capacity;
-  int point_growth;
-};
-
-struct Waypoints {
-  int reserved_0;
-  Vec3 *offset;
-  int slot;
-  int new_capacity;
-  int unknown_10;
-};
-
 struct ParentEntry {
   int *parent;
 };
@@ -165,20 +149,12 @@ struct Value {
 
 extern const long long table_25;
 
-Pathfinder *Pathfinder_Create(Pathfinder *, BoundingBox *);
-void Pathfinder_BuildNodePath(Pathfinder *, List *);
-void Pathfinder_BuildWaypoints(Pathfinder *, Waypoints *);
-int Pathfinder_FindNearestNodeInArea(Pathfinder *, int *, Sector *);
-int Pathfinder_FindPath(Pathfinder *, int, int);
 int Pathfinder_FindVisibleNodeAt(Nodes **, int *, Area *, Vec3 *);
-void Pathfinder_RebuildNodePath(Pathfinder *);
-Items4 *Pathfinder_Destroy(Pathfinder *, int);
 int GuideArrow_Render(GuideArrow *, int);
 int GuideArrow_SelectRoute(GuideArrow *, int);
 int GuideArrow_Update(GuideArrow *, Vec3 *);
 void GuideArrow_UpdateScale(GuideArrow *);
-Quad *GuideArrow_Destroy(GuideArrow *, int);
-void Path_AddPoint(Path2 *, Vec3 *);
+void GuideArrow_Destroy(GuideArrow *, int);
 void Path_CheckSegments(Path *);
 void Path_DrawDebug(Path *);
 int Path_GetLength(Path3 *);
@@ -186,8 +162,5 @@ int Path_StripDirectory(char *);
 int PriorityQueue_Pop(PriorityQueue *, int, AnyData *, AnyData *);
 void PriorityQueue_Push(PriorityQueue *, int);
 void PriorityQueue_SiftUp(PriorityQueue *, int, AnyData *, int *);
-NavGraph *NavGraph_Create(NavGraph *);
-int NavGraph_Load(NavGraph *, char *);
-void PathNode_Reset(Node2 *);
 
 #endif

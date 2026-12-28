@@ -3,7 +3,19 @@
 
 #include "common.h"
 
-struct HttpDownloader {
+class HttpDownloader {
+public:
+  HttpDownloader();
+  ~HttpDownloader();
+
+  int CheckTimeout(int now);
+  int GetBytesReceived();
+  int GetState();
+  int GetTimeout();
+  int GetTotalBytes();
+  int OpenRequest(char *url);
+  void Start(char *url, char *file_name, int start_time, int timeout);
+
   int state;
   Web *web;
   int reserved_8[2];
@@ -70,16 +82,7 @@ struct Block149 {
   Function callback_2;
 };
 
-HttpDownloader *HttpDownloader_Create(HttpDownloader *);
-int HttpDownloader_CheckTimeout(HttpDownloader *, int);
-int HttpDownloader_GetBytesReceived(HttpDownloader *);
-int HttpDownloader_GetState(HttpDownloader *);
-int HttpDownloader_GetTimeout(HttpDownloader *);
-int HttpDownloader_GetTotalBytes(HttpDownloader *);
 File *HttpDownloader_HandleResponse(HttpDownloader *);
-char *HttpDownloader_OnStatus(int *, unsigned int);
-int HttpDownloader_OpenRequest(HttpDownloader *, char *);
-void HttpDownloader_Start(HttpDownloader *, char *, char *, int, int);
-char *HttpDownloader_Destroy(HttpDownloader *, int);
+char *HttpDownloader_OnStatus(HttpDownloader *, unsigned int);
 
 #endif

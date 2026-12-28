@@ -147,6 +147,9 @@ class Linker:
     def read(self, path):
         """Look through a file and give its new functions a place, so that others can find them."""
         functions = objects.read(path)
+        # The compiler makes some destructors by itself, in every file that needs them. One is enough.
+        functions = [f for f in functions if f.private or f.name not in self.added
+                     and self.symbols.find(f.name) not in self.symbols.originals]
         for f in functions:
             if f.offset:
                 raise SystemExit(f"{f.name} shares a section: compile with -zo")
@@ -179,7 +182,8 @@ class Linker:
     def place(self, f, uses, pieces, size):
         home = at = self.homes.get(id(f.section))
         if home is None:
-            home, room = self.address_of(f.name), self.symbols.size[f.name]
+            home = self.address_of(f.name)
+            room = self.symbols.size[home + BASE]
             at = home if size <= room else self.module.room_at_end(size)
             self.module.places -= set(range(home, home + room))
         else:

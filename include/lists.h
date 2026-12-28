@@ -2,249 +2,175 @@
 #define LISTS_H
 
 #include "common.h"
+#include "strings.h"
 
-struct Vec3List {
-  int reserved_0;
-  Vec3 *items;
-  int count;
-  int capacity;
-  int growth;
+class List4 {
+public:
+  void Destroy(int free_memory);
 };
 
-struct TextureCache {
-  int reserved_0;
-  Item4 **item;
-  int index;
-  int new_capacity;
-  int unknown_10;
-};
-
-struct List2 {
-  int methods;
-  int items;
-  int count;
-  int capacity;
-  int growth;
-};
-
-struct PointerList {
-  int methods;
-  int items;
-  int count;
-  int capacity;
-  int growth;
-};
-
-struct List {
-  int methods;
-  PointerList items;
-  int reserved_18[39];
-  int unknown_b4;
-};
-
-struct Array {
-  int data;
-  int count;
-  int index;
-  int new_capacity;
-  int unknown_10;
-  int unknown_14;
-  int unknown_18;
-  int unknown_1c;
-  int unknown_20;
-  int reserved_24[4];
-  int size;
-  int type;
-  int stride;
-  int reserved_40;
-  int size_2;
-  int type_2;
-  int stride_2;
-};
-
-struct List20 {
+class Vec3List {
+public:
   int unknown_0;
-  int unknown_4;
-  int unknown_8;
-  int unknown_c;
-  int unknown_10;
+  int items;
 };
 
-struct List21 {
+class PointerList {
+public:
+  void Append(Animator *item);
+  void RemoveAt(int index);
+  void DestroyItems(int should_free);
+
   int unknown_0;
-  int unknown_4;
-  int unknown_8;
-  int unknown_c;
-  int unknown_10;
-};
-
-struct Holder {
-  int methods;
   int items;
-  int reserved_8[11];
-  int unknown_34;
-  int reserved_38[7];
-  int unknown_54;
-  int items_2;
-  int unknown_5c;
-  int unknown_60;
-  int unknown_64;
-  int reserved_68[35];
-  Attachment *attachment;
+  int count;
+  int capacity;
+  int growth;
+  int reserved_14[2];
 };
 
-struct List3 {
-  int methods;
-  int data;
+class Array {
+public:
+  void DestroyAlternate(int free_memory);
 };
 
-struct BoneList {
-  int methods;
-  int items;
-};
+class BoneList {
+public:
+  void Append(Bone *bone);
+  int CopyFrom(BoneListSource *source);
+  void Destroy(int should_free);
 
-struct Array2 {
-  int methods;
-  int result;
-};
-
-struct List5 {
-  int methods;
-  int items;
-};
-
-struct EventArray {
-  int methods;
-  int items;
+  int reserved_0;
+  int children;
   int count;
   int capacity;
   int grow_by;
 };
 
-struct List7 {
-  int methods;
-  int items;
+class List7 {
+public:
+  void Destroy4(int free_memory);
 };
 
-struct List8 {
-  int methods;
-  int items;
-};
+class List11 {
+public:
+  void Destroy(int free_memory);
 
-struct List9 {
-  int methods;
-  int items;
-};
-
-struct List11 {
-  int methods;
+  int unknown_0;
   int result;
 };
 
-struct List12 {
-  int methods;
-  int data;
+class EventList {
+public:
+  void Destroy(int should_free);
+
+  int reserved_0;
+  int *entity;
+  int count;
+  int capacity;
+  int grow_by;
 };
 
-struct EventList {
-  int methods;
-  int items;
-};
+class Array4 {
+public:
+  void Destroy2(int free_self);
 
-struct Array4 {
-  int methods;
+  int unknown_0;
   int result;
 };
 
-struct List13 {
-  int methods;
+class List13 {
+public:
+  void Destroy2(int free_memory);
+
+  int unknown_0;
   int items;
 };
 
-struct List14 {
-  int methods;
+class List14 {
+public:
+  void Destroy3(int should_free);
+
+  int unknown_0;
   int items;
 };
 
-struct List15 {
-  int methods;
-  int items;
-};
+class OwnedList {
+public:
+  OwnedList();
+  virtual ~OwnedList();
 
-struct List16 {
-  int methods;
-  int items;
-};
+  void DestroyWithItems(int should_free);
 
-struct OwnedList {
-  int methods;
   Items **items;
   int unknown_8;
   int unknown_c;
   int unknown_10;
+  int reserved_14[10];
 };
 
-struct List17 {
-  int methods;
-  int data;
-};
+class TriggerActionList {
+public:
+  void Destroy(int should_free);
 
-struct TriggerActionList {
-  int methods;
+  int unknown_0;
   int items;
 };
 
-struct PointerArray {
-  int methods;
-  int items;
-  int count;
-  int capacity;
-  int grow_by;
-};
+class Array5 {
+public:
+  void Destroy(int free_self);
 
-struct Array5 {
-  int methods;
+  int unknown_0;
   int result;
 };
 
-struct ByteArray {
+class ByteArray {
+public:
+  ByteArray();
+  ByteArray(int size);
+  ~ByteArray();
+
+  void Compress(DataBuffer *data, Vec3 *settings);
+  void Append(int value);
+  void AppendInt32(unsigned int value);
+  void Clear();
+  int EnsureCapacity(DataBuffer *capacity);
+  void InsertRange(ByteArray *array, int index, int position, signed char *end_position, int first, int last);
+  int IsEmpty();
+  int MakeRoom(int extra);
+  int Reserve(int capacity, signed char *fill);
+  int Resize(int size, signed char *fill);
+  int SetSize(int size);
+  int CharArrayReserve(int capacity, signed char *fill);
+
   DataBuffer *data;
   int count;
   int capacity;
   int growth;
-  DataBuffer *out;
-  int reserved_14[12];
 };
 
-struct StringArray {
-  int unknown_0;
-  int unknown_4;
-  int unknown_8;
-  int unknown_c;
+class StringArray {
+public:
+  void Add(LevelMesh *item);
+  void Destroy(int free_self);
+
+  int reserved_0;
+  int level_mesh;
+  unsigned int opaque_mesh_count;
+  int capacity;
   int unknown_10;
 };
 
-struct ItemArray {
-  int unknown_0;
-  int unknown_4;
-  int unknown_8;
-  int unknown_c;
-  int unknown_10;
-};
+class ItemArray {
+public:
+  void Destroy(int free_self);
+  void Append(Item4 *item, int unused, int unused_too);
 
-struct List19 {
-  int unknown_0;
-  int unknown_4;
-  int unknown_8;
-  int unknown_c;
-  int unknown_10;
-};
-
-struct RotationKeys2 {
-  int unknown_0;
-  int unknown_4;
-  int unknown_8;
-  int unknown_c;
+  int reserved_0;
+  int item;
+  int index;
+  int new_capacity;
   int unknown_10;
 };
 
@@ -252,111 +178,99 @@ struct Items3 {
   Block46 *unknown_0;
 };
 
-struct PointerList2 {
-  int reserved_0;
-  int *items;
-  int count;
-  int capacity;
-  int grow_by;
-};
+class IntArray {
+public:
+  void Append(int value);
+  void Assign(IntArray *source);
+  int MakeRoom(int extra);
+  int Reserve(int capacity, int *fill);
+  void Destroy(int free_memory);
 
-struct IntArray {
   int *data;
   int count;
   int capacity;
   int growth;
 };
 
-struct BoneList2 {
-  int reserved_0;
-  Bone **bones;
-  int count;
-  int capacity;
-  int grow_by;
-};
+class IndexArray {
+public:
+  void AddMatch(int length, int distance);
+  void EncodeMatches(DataBuffer *data, unsigned int data_size, unsigned int window_size);
+  void EncodeMatchesSlow(Data *data, unsigned int data_size, unsigned int window_size);
+  void Append(int value);
+  IndexArray *Assign(IndexArray *source);
+  int MakeRoom(int extra);
+  int Reserve(int capacity, int *fill);
+  void Destroy(int free_memory);
 
-struct IndexArray {
   int *data;
   int count;
   int capacity;
   int growth;
 };
 
-struct PtrList {
-  int unknown_0;
-  int items;
-  int count;
-  int capacity;
-  int growth;
+class PtrList {
+public:
+  void Destroy3(int free_memory);
+  void Append(Texture *item);
+
+  PendingSectorList entities_2;
 };
 
-struct Owner {
-  MethodOffsets *methods;
-  int unknown_4;
-  char reserved_8[2];
-  short unknown_a;
-  short unknown_c;
-  char reserved_e[2];
-  int unknown_10;
-  int unknown_14;
-  int reserved_18[4];
-  int unknown_28;
-  int unknown_2c;
-  int unknown_30;
-  int unknown_34;
-  int unknown_38;
-};
+class UintArray {
+public:
+  int AssignCodes();
+  int BuildFixedDistance();
+  int BuildFixedLiteral();
+  void BuildFromCounts(UintArray *counts, unsigned int max_length);
+  int BuildFromLengths(UintArray *lengths, int max_length);
+  int BuildLookup(DataBuffer *unused);
+  void Destroy2(int free_memory);
+  void Append(int value);
+  void Clear();
+  int MakeRoom(int extra);
+  int Reserve(int capacity, int *fill);
+  int Resize(int size, int *fill);
+  int ResizeFilled(int size, int fill);
+  int SetSize(int size);
+  void Destroy(int free_memory);
 
-struct UintArray {
   int *data;
   int count;
   int capacity;
   int growth;
-  int *codes;
-  int reserved_14[3];
-  int *lengths;
-  int unknown_24;
-  int reserved_28[2];
-  int max_bit_length;
-  int code_count;
 };
 
-struct List18 {
-  int reserved_0;
-  int unknown_4;
-  char reserved_8[2];
-  short unknown_a;
-  short unknown_c;
-  char reserved_e[2];
-  int unknown_10;
-  int reserved_14[4];
-  int unknown_24;
-  int unknown_28;
-  int unknown_2c;
-  int unknown_30;
-  int unknown_34;
-};
+class IndexArrayList {
+public:
+  void Append(int *item_data, int item_count, int item_capacity, int item_growth);
+  void Clear();
+  int CombSort(IndexArray *lists, int count);
+  int MakeRoom(int extra);
+  int Reserve(int capacity, IndexArray *fill);
+  int Resize(int size, IndexArray *fill, int unused);
+  void Destroy(int free_memory);
 
-struct IndexArrayList {
   IndexArray *data;
   int count;
   int capacity;
   int growth;
 };
 
-struct NamedValue {
+class NamedValue {
+public:
+  NamedValue(ImageSource *source);
+
+  NamedValue *Assign(ImageSource *source);
+
   int key;
   String name;
   int value;
+  int reserved_c[4];
 };
 
 struct Items4 {
   int reserved_0;
-};
-
-struct SmallFont {
-  int reserved_0;
-  int unknown_4;
 };
 
 struct EntryAgain {
@@ -380,17 +294,13 @@ struct IntArrayList {
   int *chain_data;
 };
 
-struct List22 {
-  int unknown_0;
-  int unknown_4;
-  int unknown_8;
-  int unknown_c;
-  int unknown_10;
-};
+class TrackList {
+public:
+  void Append(AnimationTrack *track);
+  void Destroy(int free_memory);
 
-struct TrackList {
   int reserved_0;
-  AnimationTrack **items;
+  int items;
   int count;
   int capacity;
   int grow_by;
@@ -413,12 +323,227 @@ struct ComparedEntry {
   Block23 *unknown_0;
 };
 
-struct Vents {
+class List10 {
+public:
+  void Destroy(int free_memory);
+
+  int frame;
+  int duration;
+};
+
+class BoneKeyList {
+public:
+  void Append(BoneKey *item);
+
+  int unknown_0;
+  int reserved_4;
+  int unknown_8;
+  int unknown_c;
+  int unknown_10;
+};
+
+class ByteChannel_array {
+public:
+  void Destroy5(int should_free);
+
+  int unknown_0;
+  int items;
+};
+
+class ColourArray {
+public:
+  void Destroy(int free_self);
+
+  int unknown_0;
+  int textures;
+  unsigned int unknown_8;
+  int unknown_c;
+  int unknown_10;
+  StringArray unknown_14;
+};
+
+class EntityList {
+public:
+  void Add(Entity *entity);
+
   int reserved_0;
   Entity **entity;
   int count;
   int grown;
   int unknown_10;
+  int reserved_14[4];
+  int unknown_24;
+  int unknown_28;
+  int unknown_2c;
+  int unknown_30;
+  int unknown_34;
+};
+
+class IntList {
+public:
+  int CreateFromData(AnyData *resource, Data *data);
+  int Load(AnyData *resource);
+  void DrawEntityNames();
+  void Append2(AnyData *value);
+  void Fill(unsigned int count, Value *value);
+  void Insert(AnyData *value, int position);
+  void Reserve(unsigned int count);
+  void Destroy(int free_memory);
+  int IndexOf(Entity *item);
+  int ShiftRemove(int index);
+  int SumUnmarkedValues();
+  Result *Find(String *name, int type, int variant);
+  Block207 *TextureListFind(int id, int width, int format);
+  void Add(int first, IntList *second);
+
+  int reserved_0[2];
+  int nav_node_count;
+  int nav_node_capacity;
+  int nav_node_growth;
+};
+
+class KeyList {
+public:
+  void Destroy(int should_free);
+
+  int unknown_0;
+  int data;
+};
+
+class LabelList {
+public:
+  void Destroy4(int should_free);
+
+  int reserved_0;
+  int items;
+  int count;
+  int capacity;
+  int grow_by;
+};
+
+class LinkList {
+public:
+  void Fill(unsigned int count, int *value);
+  void Reserve(unsigned int count);
+
+  int reserved_0;
+  int *items;
+  int count;
+  int capacity;
+  int grow_by;
+};
+
+class ListHead {
+public:
+  ListHead();
+
+  int reserved_0[4];
+};
+
+class ListHolder {
+public:
+  ListHolder();
+  virtual ~ListHolder();
+
+  void Destroy(int free_memory);
+  int DrawSingleModel();
+
+  int items;
+  int reserved_8[11];
+  int unknown_34;
+  int reserved_38[7];
+  int unknown_54;
+  int items_2;
+  int unknown_5c;
+  int unknown_60;
+  int unknown_64;
+  int reserved_68[3];
+};
+
+class ListOwner {
+public:
+  int reserved_0;
+  int unknown_4;
+  char reserved_8[2];
+  short unknown_a;
+  short unknown_c;
+  char reserved_e[2];
+  int unknown_10;
+  int unknown_14;
+  int reserved_18[4];
+  int unknown_28;
+  int unknown_2c;
+  int unknown_30;
+  int unknown_34;
+  int unknown_38;
+};
+
+class ModelList {
+public:
+  Sectors sectors;
+};
+
+class PackedChannel_array {
+public:
+  void Destroy(int free_memory);
+
+  int unknown_0;
+  int items;
+};
+
+class PointList {
+public:
+  void Append(Vec3 *point);
+  void RemoveAt(int index);
+
+  int reserved_0;
+  Vec3 *waypoints;
+  int path_length;
+  int capacity;
+  int growth;
+};
+
+class ProductList {
+public:
+  ProductList();
+
+  int Remove(Quad *item);
+  void Destroy2(int free_memory);
+  void Append(int value);
+
+  int reserved_0;
+  int items;
+  int count;
+  int capacity;
+  int growth;
+};
+
+class StockList {
+public:
+  int Remove(Quad *id);
+  void Append(int value);
+
+  int data;
+  int count;
+  int index;
+  int new_capacity;
+  int unknown_10;
+};
+
+class TriggerTargetList {
+public:
+  void Destroy(int should_free);
+
+  int unknown_0;
+  int data;
+};
+
+class VentList {
+public:
+  void Destroy(int should_free);
+
+  int unknown_0;
+  int data;
 };
 
 extern const char List2_methods[];
@@ -437,147 +562,45 @@ extern const char LabelList_methods[];
 extern const char TrackList_methods[];
 extern const char OwnedList_methods[];
 
-ByteArray *ByteArray_Create(ByteArray *);
-ByteArray *ByteArray_CreateSized(ByteArray *, int);
-void ByteArray_Append(ByteArray *, int);
-void ByteArray_AppendInt32(ByteArray *, unsigned int);
-void ByteArray_Clear(DataBuffer *, DataBuffer *);
-int ByteArray_EnsureCapacity(ByteArray *, DataBuffer *);
-void ByteArray_GetEnd(ByteArrayPosition *, Array *, signed char *);
+void ByteArray_GetEnd(ByteArray *, Array *, signed char *);
 void ByteArray_Init(ByteArray *);
-void ByteArray_InsertRange(Result *, ByteArray *, int, int, signed char *, int, int);
-int ByteArray_IsEmpty(DataBuffer *);
-int ByteArray_MakeRoom(ByteArray *, int);
 void ByteArray_PassContents(int, DataBuffer *);
-int ByteArray_Reserve(ByteArray *, int, signed char *);
-int ByteArray_Resize(ByteArray *, int, signed char *);
-int ByteArray_SetSize(ByteArray *, int);
-DataBuffer *ByteArray_Destroy(ByteArray *, int);
 PointerList *PointerList_Create(PointerList *);
-List2 *PointerList_Create2(List2 *);
-List22 *PointerList_Create3(List22 *);
-void PointerList_Add(MeshList *, LevelMesh *);
-void PointerList_Append(PointerList *, VertexAnimator *);
-void PointerList_Fill(PointerList2 *, unsigned int, int *);
-int PointerList_Remove(List2 *, Quad *);
-void PointerList_RemoveAt(List *, int);
-void PointerList_Reserve(PointerList2 *, unsigned int);
-int PointerList_Destroy(PointerList *, int);
-int PointerList_Destroy2(List2 *, int);
-int PointerList_Destroy3(List5 *, int);
-int PointerList_Destroy4(List7 *, int);
-int PointerList_Destroy5(List8 *, int);
-int PointerList_DestroyItems(PointerList *, int);
-List *IntList_Create(List *);
+LinkList *PointerList_Create3(LinkList *);
+void PointerList_Destroy(Vec3List *, int);
+IntList *IntList_Create(IntList *);
 void IntList_Add(ActionHandlers *, int);
-void IntList_Append(List2 *, int);
-void IntList_Append2(List *, AnyData *);
-void IntList_Fill(List *, unsigned int, Value *);
-void IntList_Insert(List *, AnyData *, int);
-void IntList_Reserve(List *, unsigned int);
-Items4 *IntList_Destroy(List *, int);
-int IntList_Destroy2(List13 *, int);
-int IntList_Destroy3(List14 *, int);
-int IntList_Destroy4(List15 *, int);
-int IntList_DestroyAlternate(Array *, int);
 UintArray *UintArray_Create(UintArray *);
 UintArray *UintArray_CreateFilled(UintArray *, int, int);
 UintArray *UintArray_CreateSized(UintArray *, int);
-void UintArray_Append(UintArray *, int);
-void UintArray_Clear(UintArray *);
 void UintArray_Init(UintArray *);
-int UintArray_MakeRoom(UintArray *, int);
-int UintArray_Reserve(UintArray *, int, int *);
-int UintArray_Resize(UintArray *, int, int *);
-int UintArray_ResizeFilled(UintArray *, int, int);
-int UintArray_SetSize(UintArray *, int);
-int *UintArray_Destroy(UintArray *, int);
-void IndexArrayList_Append(IndexArrayList *, int *, int, int, int);
-void IndexArrayList_Clear(IndexArrayList *);
-int IndexArrayList_CombSort(UintArray *, IndexArray *, int);
 void IndexArrayList_Init(IndexArrayList *);
-int IndexArrayList_MakeRoom(IndexArrayList *, int);
-int IndexArrayList_Reserve(IndexArrayList *, int, IndexArray *);
-int IndexArrayList_Resize(IndexArrayList *, int, IndexArray *, int);
-IndexArray *IndexArrayList_Destroy(IndexArrayList *, int);
 IntArray *IntArray_CreateFilled(IntArray *, int, int);
-void IntArray_Append(IntArray *, int);
-void IntArray_Assign(IntArray *, IntArray *);
 void IntArray_Init(IntArray *);
-int IntArray_MakeRoom(IntArray *, int);
-int IntArray_Reserve(IntArray *, int, int *);
-int *IntArray_Destroy(IntArray *, int);
 void IndexArray_Create(IndexArray *);
-void IndexArray_Append(IndexArray *, int);
-IndexArray *IndexArray_Assign(IndexArray *, IndexArray *);
-int IndexArray_MakeRoom(IndexArray *, int);
-int IndexArray_Reserve(IndexArray *, int, int *);
-int *IndexArray_Destroy(IndexArray *, int);
-List18 *EntityList_Create(List18 *);
-void EntityList_Add(Vents *, Entity *);
+EntityList *EntityList_Create(EntityList *);
 void EntityList_Append(PendingSectorList *, Entity *);
-int EntityList_IndexOf(List *, EntityBase *);
 void EntityList_Reserve(PendingSectorList *, unsigned int);
-PointerArray *BoneList_Create(PointerArray *);
-void BoneList_Append(BoneList2 *, Bone *);
-int BoneList_CopyFrom(BoneList2 *, BoneListSource *);
-int BoneList_Destroy(BoneList *, int);
-void Vec3List_Append(Vec3List *, Vec3 *);
+BoneList *BoneList_Create(BoneList *);
 int Vec3List_At(PathPoints *, int);
-void Vec3List_RemoveAt(Vec3List2 *, int);
-int Vec3List_ShiftRemove(List *, int);
-RotationKeys2 *BoneKeyList_Create(RotationKeys2 *);
-void BoneKeyList_Append(List *, BoneKey *);
-int BoneKeyList_Destroy(List10 *, int);
-Array *List_Create(Array *);
-void List_InitHead(int *);
-int List_SumUnmarkedValues(List *);
+BoneKeyList *BoneKeyList_Create(BoneKeyList *);
+StockList *List_Create(StockList *);
 NamedValue *NamedValue_Create(NamedValue *, String *, int, int);
-Destination *NamedValue_Assign(Destination *, ImageSource *);
-Record *NamedValue_CopyConstruct(Record *, ImageSource *);
-OwnedList *OwnedList_Create(OwnedList *);
-Items **OwnedList_Destroy(OwnedList *, int);
-Items **OwnedList_DestroyWithItems(OwnedList *, int);
-List20 *PtrList_Create(List20 *);
-void PtrList_Append(Textures *, int *);
-int PtrList_Destroy(List4 *, int);
-Array *ColourArray_Create(Array *);
-int ColourArray_Destroy(Array2 *, int);
-EventArray *EventList_Create(EventArray *);
-int EventList_Destroy(EventList *, int);
+PtrList *PtrList_Create(PtrList *);
+ColourArray *ColourArray_Create(ColourArray *);
+EventList *EventList_Create(EventList *);
 ItemArray *ItemArray_Create(ItemArray *);
-int ItemArray_Destroy(Array3 *, int);
-Holder *ListHolder_Create(Holder *);
-int ListHolder_Destroy(Holder *, int);
-List21 *ModelList_Create(List21 *);
-int ModelList_Destroy(List6 *, int);
-int PointerArray_Destroy(List11 *, int);
-int PointerArray_Destroy2(Array4 *, int);
+ModelList *ModelList_Create(ModelList *);
+void ModelList_Destroy(List6 *, int);
 StringArray *StringArray_Create(StringArray *);
-int StringArray_Destroy(OpaqueMeshes *, int);
-TrackArray *TrackList_Create(TrackArray *);
-void TrackList_Append(TrackList *, AnimationTrack *);
-int Array_Destroy(SmallFont *, int);
-int CharArray_Reserve(ByteArray *, int, signed char *);
+TrackList *TrackList_Create(TrackList *);
 void Entities_SortByDistance(int, Items3 **, int);
 int FloatArray_Reserve(FloatArray *, int, int *);
-int IdList_Remove(Array *, Quad *);
 int IntArrayList_Reserve(IntArrayList *, int, IntArray *);
-int KeyList_Destroy(List3 *, int);
-LabelArray *LabelList_Create(LabelArray *);
-Owner *ListOwner_Create(Owner *);
-int NameTable_FindValue(Table *, String *);
-int ObjectList_Destroy(List16 *, int);
-void PairList_Append(StateMachine *, int, StateMachine *);
-List19 *PointList_Create(List19 *);
+LabelList *LabelList_Create(LabelList *);
+ListOwner *ListOwner_Create(ListOwner *);
+PointList *PointList_Create(PointList *);
 void PriorityQueue_Swap(PriorityQueue *, int, int, AnyData *);
 void SectorList_Append(Sectors *, Sector *);
-void ShortArray_Append(Array *, int);
-int StringList_Destroy(Array5 *, int);
-void TextureCache_Append(TextureCache *, Item4 *, int, int);
-int TriggerActionList_Destroy(TriggerActionList *, int);
-int TriggerTargetList_Destroy(List12 *, int);
-int ValueList_Destroy(List9 *, int);
-int VentList_Destroy(List17 *, int);
 
 #endif

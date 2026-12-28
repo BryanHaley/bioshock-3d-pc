@@ -2,45 +2,57 @@
 #define WATER_AND_OIL_H
 
 #include "common.h"
+#include "collision.h"
+#include "enemy.h"
+#include "entity.h"
 
-struct OilSlick {
-  int methods;
-  int reserved_4[25];
-  int position;
-  int reserved_6c[83];
+class OilSlick : public Entity {
+public:
+  OilSlick(char *name);
+  virtual ~OilSlick();
+  virtual int Update(BaseEngine *engine);
+  virtual int Render();
+  virtual int HandleMessage(EntityMessage *message, int extra);
+  virtual int UpdateFloorHeight();
+  virtual int Reset();
+
+  void CreatePatches(int count);
+  void SetAreaEnd2(EndPoint *point);
+  void SetAreaStart2(Vec3 *point);
+
+  BoundingBox unknown_140;
   TrackEntries *patches;
-  int patch_count;
-  int reserved_1c0;
+  PathPoints path_points;
   int unknown_1c4;
   int y;
   int z;
   AnyData *angle_x;
   AnyData *angle_x_2;
   int z_2;
+  Vec3 unknown_1dc;
 };
 
-struct Water {
-  int methods;
-  char reserved_4[2];
-  short id;
-  int reserved_8[24];
-  int position;
-  int reserved_6c[6];
-  int is_stunned;
-  int reserved_88[46];
+class Water : public Entity {
+public:
+  Water(char *name);
+  virtual ~Water();
+  virtual int Update(BaseEngine *engine);
+  virtual int Render();
+  virtual int HandleMessage(EntityMessage *message, int extra);
+  virtual int UpdateFloorHeight();
+  virtual int Reset();
+
+  void AllocateVertices(int count);
+  void SetMaxCorner(Corner *corner);
+  void SetMinCorner(Vec3 *corner);
+
   int unknown_140;
   Entity **touching;
   int touching_count;
   int touching_capacity;
   int touching_grow;
   Player *player;
-  int reserved_158[24];
-  int min_x;
-  int min_y;
-  int min_z;
-  int max_x;
-  int max_y;
-  int max_z;
+  BoundingBox unknown_158;
   int min_x_corner;
   int min_y_corner;
   int min_z_corner;
@@ -51,25 +63,10 @@ struct Water {
   int vertex_count;
   unsigned char electrified_time;
   char reserved_1f1[3];
+  Vec3 unknown_1f4;
 };
 
 extern const char OilSlick_methods[];
 extern const char Water_methods[];
-
-Water *Water_Create(Water *, char *);
-void Water_AllocateVertices(Water *, int);
-int Water_HandleMessage(Water *, EntityMessage *);
-int Water_Render(void);
-int Water_Reset(void);
-void Water_SetMaxCorner(Water *, Corner *);
-void Water_SetMinCorner(Water *, Vec3 *);
-int Water_Update(Water *);
-void Water_UpdateFloorHeight(void);
-Quad *Water_Destroy(Water *, int);
-OilSlick *OilSlick_Create(OilSlick *, char *);
-void OilSlick_CreatePatches(OilSlick *, int);
-void OilSlick_SetAreaEnd(OilSlick *, EndPoint *);
-void OilSlick_SetAreaStart(OilSlick *, Vec3 *);
-Quad *OilSlick_Destroy(OilSlick *, int);
 
 #endif

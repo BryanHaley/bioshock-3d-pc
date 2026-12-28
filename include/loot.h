@@ -3,16 +3,6 @@
 
 #include "common.h"
 
-struct Pickup {
-  int reserved_0[26];
-  int unknown_68;
-  int reserved_6c[129];
-  int *model;
-  int reserved_274[69];
-  unsigned char unknown_388;
-  char reserved_389[3];
-};
-
 struct LootContainer2 {
   int reserved_0;
   Entity *target;
@@ -117,54 +107,9 @@ struct Enemy5 {
   char reserved_392[2];
 };
 
-struct Popup {
-  Popup2Methods *popup2_methods;
-  int unknown_4;
-  int unknown_8;
-  int unknown_c;
-  int unknown_10;
-  int unknown_14;
-  int unknown_18;
-  int unknown_1c;
-  ItemIcons *item_icons;
-  ItemFrame *item_frame;
-  int reserved_28[2];
-  int unknown_30;
-  int unknown_34;
-  int unknown_38;
-  char reserved_3c[26];
-  unsigned char unknown_56;
-  char reserved_57[4];
-  signed char is_visible;
-  int reserved_5c[69];
-  int unknown_170;
-};
-
-struct ItemIcons {
-  int reserved_0[46];
-  int unknown_b8;
-  unsigned char unknown_bc;
-  char reserved_bd[3];
-};
-
-struct ItemFrame {
-  int reserved_0[46];
-  int unknown_b8;
-  unsigned char unknown_bc;
-  char reserved_bd[3];
-};
-
-struct Loot2 {
-  int reserved_0[101];
-  Block157 *unknown_194;
-  int reserved_198[60];
-  short unknown_288;
-  char reserved_28a[2];
-};
-
 struct Block26 {
   int reserved_0[80];
-  PlayerView5 player_view;
+  int player_view[13];
   int reserved_174[19];
   Machine *machine;
   int reserved_1c4[20];
@@ -190,88 +135,12 @@ struct Block109 {
 
 struct Block124 {
   int reserved_0;
-  NewState *new_state;
-};
-
-struct Block157 {
-  int reserved_0[127];
-  Block203 *unknown_1fc;
-  Block201 *unknown_200;
-  Block200 *unknown_204;
-  Block202 *unknown_208;
+  PlayerState *new_state;
 };
 
 struct Block163 {
   char reserved_0[87];
   unsigned char unknown_57;
-};
-
-struct Block200 {
-  char reserved_0[91];
-  unsigned char unknown_5b;
-};
-
-struct Block201 {
-  char reserved_0[91];
-  unsigned char unknown_5b;
-};
-
-struct Block202 {
-  char reserved_0[91];
-  unsigned char unknown_5b;
-};
-
-struct Block203 {
-  char reserved_0[91];
-  unsigned char unknown_5b;
-};
-
-struct LootWindow {
-  MachineGunOwner *machine_gun_owner;
-  int panel_x;
-  int panel_y;
-  int x;
-  int y;
-  int bar_x;
-  int bar_y;
-  int health_blink;
-  Quad *panel_sprite;
-  Quad *bar_sprite;
-  AdamSprite *adam_sprite;
-  DollarSprite *dollar_sprite;
-  int slot0_visible;
-  int slot1_visible;
-  int slot2_visible;
-  LootContainer *container;
-  int items_frames_left;
-  char slot0_name[100];
-  char slot1_name[100];
-  char slot2_name[100];
-  int show_bar;
-  unsigned short bar_width;
-  char reserved_176[2];
-  int show_dollars;
-  AdamSprite *show_adam;
-  unsigned char dollar_count;
-  unsigned char adam_count;
-  char reserved_182[2];
-};
-
-struct AdamSprite {
-  int reserved_0[46];
-  int unknown_b8;
-  unsigned char unknown_bc;
-  char reserved_bd[47];
-  int width;
-};
-
-struct DollarSprite {
-  int reserved_0[46];
-  int unknown_b8;
-  unsigned char unknown_bc;
-  char reserved_bd[47];
-  int width;
-  int height;
 };
 
 struct LootTarget {
@@ -311,25 +180,56 @@ struct First {
   int unknown_4;
 };
 
+class LootPopup {
+public:
+  LootPopup();
+
+  void DrawAdamCounter();
+  void DrawCountdown();
+  void DrawDollarCounter();
+  void DrawItems(LootContainer *container);
+  int DrawStatusPanel();
+  Sprite *GetItemIcon(int slot);
+  char *GetItemName(LootContainer2 *container);
+  int Open(LootContainer *container);
+  void SetProgressBar(int value, int max_value);
+  int TakeAllItems(LootContainer2 *container);
+  int TakeNextItem(LootContainer2 *container);
+  int UpdateEnemyHealthBar(int unused);
+  void Destroy(int free_memory);
+
+  MachineGunOwner *machine_gun_owner;
+  int panel_x;
+  int panel_y;
+  int x;
+  int y;
+  int bar_x;
+  int bar_y;
+  int health_blink;
+  Sprite *panel_sprite;
+  Sprite *bar_sprite;
+  Sprite *adam_sprite;
+  Sprite *dollar_sprite;
+  int slot0_visible;
+  int slot1_visible;
+  int slot2_visible;
+  LootContainer *container;
+  int items_frames_left;
+  char slot0_name[100];
+  char slot1_name[100];
+  char slot2_name[100];
+  int show_bar;
+  unsigned short bar_width;
+  char reserved_176[2];
+  int show_dollars;
+  Sprite *show_adam;
+  unsigned char dollar_count;
+  unsigned char adam_count;
+  char reserved_182[2];
+};
+
 extern const char table_46[];
 
-void LootWindow_DrawAdamCounter(LootWindow *);
-void LootWindow_DrawCountdown(LootWindow *);
-void LootWindow_DrawDollarCounter(LootWindow *);
-void LootWindow_DrawItems(LootWindow *, LootContainer *);
-int LootWindow_DrawStatusPanel(LootWindow *);
-Quad *LootWindow_GetItemIcon(LootWindow *, int);
-char *LootWindow_GetItemName(LootWindow *, LootContainer2 *);
-int LootWindow_Open(LootWindow *, LootContainer *);
-void LootWindow_SetProgressBar(LootWindow *, int, int);
-int LootWindow_TakeAllItems(LootWindow *, LootContainer2 *);
-int LootWindow_TakeNextItem(LootWindow *, LootContainer2 *);
-int LootWindow_UpdateEnemyHealthBar(LootWindow *, int);
-LevelView *LootWindow_Destroy(LootWindow *, int);
-int Loot_Collect(Loot *, int);
-int Loot_GetName(Loot2 *, int);
 int LootContainer_Update(LootContainer *);
-Popup *LootPopup_Create(Popup *);
-void TonicPickup_LoadModel(Pickup *, char *);
 
 #endif

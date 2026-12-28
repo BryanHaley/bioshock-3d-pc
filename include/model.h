@@ -2,54 +2,64 @@
 #define MODEL_H
 
 #include "common.h"
-#include "matrices.h"
+#include "scene_node.h"
 
-struct ModelHolder {
-  int methods;
+class ModelHolder {
+public:
+  ModelHolder(char *file_name);
+  ModelHolder(int resource_id);
+  virtual ~ModelHolder();
+
+  int ResetPose();
+
   AnimatedModel *model;
+  int reserved_8;
 };
 
-struct Model {
-  MethodOffsets *methods;
-  int reserved_4[16];
-  CameraNode *position;
-  int position_y;
-  int result;
-  int reserved_50[3];
-  int scale_x;
-  int scale_y;
-  int scale_z;
-  int reserved_68[3];
-  int unknown_74;
-  int reserved_78[2];
-  int unknown_80;
-  int reserved_84;
-  unsigned int mesh_count;
-  TrackEntries *materials;
-  TrackEntries *meshes;
-  Engine *engine;
+class Model : public BoneNode {
+public:
+  Model(GameEngine *engine);
+  virtual ~Model();
+  virtual int GetKind();
+  virtual int Update(int unused0, int copy_transform);
+  virtual int LoadMeshes(char *data);
+  virtual int ReadTexturedRecordList(char *data);
+  virtual void UpdateTransform();
+  virtual int SetRotation(int argument1, int argument2, int argument3);
+  virtual int Rotate(int argument1, int argument2, int argument3);
+  virtual void SetTranslation(Vec3 *translation);
+  virtual int SetScale(int argument1, int argument2, int argument3);
+  virtual int Move();
+  virtual int ScaleBy();
+
+  int GetCurrentFrame(int animation_type, int part_index);
+  int GetFrameCount(int animation_type, int part_index);
+  int Load(char *file_name);
+  int PauseAnimation(int animation_type, int part_index);
+  int OpenPrompt(int first_value, int second_value);
+  int ApplyToAllParts(AnyData *value);
+  int ForwardCall(int first, int second, int third);
+  Model *SetYaw3(int yaw);
+  int ToggleMeshFrames(int detail);
+  void AddTransition(int condition, SecurityBotState *next_state);
+
+  unsigned int part_count;
+  Block119 *materials;
+  Meshes2 *meshes;
+  GameEngine *engine;
   ResourceManager *resources;
   Log *log;
   int reserved_a0;
-  unsigned int material_count;
-  int reserved_a8;
-  CameraNode *angle_x;
-  int angle_y;
-  CameraNode *angle_z;
-  int unknown_b8;
-  int reserved_bc[2];
-  int unknown_c4;
-  int reserved_c8[34];
-  int unknown_150;
-  Camera *camera;
-  int reserved_158[2];
-  short duration;
-  char reserved_162[2];
-  Actors **actors;
-  char owns_text[16];
-  Steps2 *steps;
-  char file_name[1];
-  char reserved_17d[3];
+  unsigned int resource_count;
+  AnyData *file_name;
+  CameraNode *yaw;
+  CameraNode *pitch;
+  CameraNode *roll;
+  int scale_shift;
+  unsigned char flags;
+  char reserved_bd[3];
+  int has_bad_mesh;
+  int animation_speed;
 };
 
 struct Holder2 {
@@ -92,34 +102,18 @@ struct Resource {
   AnyData *angle_x;
 };
 
-struct ModelFile {
-  int reserved_0[34];
-  int mesh_count;
-  int reserved_8c;
-  Meshes2 *meshes;
-  Engine *engine;
-  int reserved_98;
-  Log *log;
-  int reserved_a0[6];
-  int scale_shift;
-  unsigned char flags;
-  char reserved_bd[3];
-  int has_bad_mesh;
-};
-
 struct NamePointer {
   int reserved_0[68];
 };
 
-struct MeshBuffers {
+class MeshBuffers {
+public:
+  MeshBuffers();
+  ~MeshBuffers();
+
   TrackEntries *positions;
   int *unknown_4;
   MeshBuffers *mesh_buffers;
-};
-
-struct ModelNode {
-  int reserved_0;
-  Matrix transform;
 };
 
 struct ReflectionMatrix {
@@ -139,11 +133,6 @@ struct ReflectionMatrix {
 struct FrameData {
   int reserved_0[6];
   int toggled;
-};
-
-struct Holder3 {
-  int reserved_0[138];
-  int *unknown_228;
 };
 
 struct VertexBindings {
@@ -166,24 +155,6 @@ struct Meshes2 {
 extern const char ModelHolder_methods[];
 extern const char Model_methods[];
 
-Model *Model_Create(Model *, Engine *);
-int Model_ApplyToAllParts(AnimatedModel *, AnyData *);
-int Model_ForwardCall(Holder3 *, int, int, int);
 int Model_Load(ModelView *, char *);
-Model *Model_SetYaw(Model *, int);
-int Model_ToggleMeshFrames(AnimatedModel *, int);
-int Model_Update(AnimatedModel *, int, int);
-Matrix *Model_Destroy(Model *, int);
-ModelHolder *ModelHolder_CreateFromFile(ModelHolder *, char *);
-ModelHolder *ModelHolder_CreateFromResource(ModelHolder *, int);
-int ModelHolder_ResetPose(ModelHolder *);
-AnimatedModel *ModelHolder_Destroy(ModelHolder *, int);
-MeshBuffers *MeshBuffers_Create(MeshBuffers *);
-MeshBuffers *MeshBuffers_Destroy(MeshBuffers *, int);
-int DrawSingleModel(Holder *);
-int ModelFile_LoadMeshes(ModelFile *, char *);
-int ModelLoader_Parse(AnimatedModel *, char *);
-void ModelNode_UpdateTransform(ModelNode *);
-void ReflectionMatrix_ComputeCoords(Vec3 *, int *, int, ReflectionMatrix *);
 
 #endif

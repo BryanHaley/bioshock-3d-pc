@@ -3,17 +3,55 @@
 
 #include "common.h"
 
-struct SoundManager {
-  MethodOffsets2 *method_table;
-  int engine;
+class SoundManager : public SoundSystem {
+public:
+  virtual ~SoundManager();
+  virtual int Load(String *path, int share_channel, int is_looping);
+  virtual int LoadSoundFromPath(AnyData *path, int share_channel, int is_looping);
+  virtual int Shutdown();
+  virtual int SetVolume();
+  virtual int StopSlot(int slot);
+  virtual int StopAll(int slot);
+  virtual int Play(int sound_id);
+  virtual int Stop();
+  virtual int Method9();
+  virtual int UnloadSound(int slot);
+  virtual int Method11();
+  virtual int SkipSlotBytes(int slot, int byte_count);
+  virtual int SetSlotData(int slot, int offset, int size);
+
+  GameEngine *engine;
   MediaFactory *media_factory;
   Sound *sound;
   int reserved_10[3];
   ResourceManager *resources;
 };
 
-struct SoundPlayer {
-  MethodOffsets2 *method_table;
+class SoundPlayer : public SoundSystem {
+public:
+  SoundPlayer(GameEngine *engine);
+  virtual ~SoundPlayer();
+  virtual int Load(String *path, int share_channel, int is_looping);
+  virtual int LoadSoundFromPath(AnyData *path, int share_channel, int is_looping);
+  virtual int Shutdown();
+  virtual int SetVolume();
+  virtual int StopSlot(int slot);
+  virtual int StopAll(int slot);
+  virtual int Play(int sound_id);
+  virtual int Stop();
+  virtual int Method9();
+  virtual int UnloadSound(int slot);
+  virtual int Method11();
+  virtual int SkipSlotBytes(int slot, int byte_count);
+  virtual int SetSlotData(int slot, int offset, int size);
+
+  int CheckAudioDevice();
+  int PlayById(unsigned int sound_id);
+  void PlayFile(String *name);
+  void SetUpMedia();
+  int SetVolume2(int volume);
+  void Stop2();
+
   Media *media;
   int reserved_8;
   int audio_device_ok;
@@ -37,13 +75,18 @@ struct MediaData3 {
   AnyData *angle_x;
 };
 
-struct Sound {
+class Sound {
+public:
+  Sound(int manager);
+  ~Sound();
+
   SoundName *sound_name;
   Media *media;
   int is_looping;
   unsigned char is_playing;
-  char reserved_d[7];
-  Manager *manager;
+  char reserved_d[3];
+  int reserved_10;
+  GameEngine *manager;
   int id;
   char *data;
 };
@@ -59,11 +102,15 @@ struct MediaData4 {
   AnyData *angle_x;
 };
 
-struct SoundBuffer {
+class SoundBuffer {
+public:
+  SoundBuffer(GameEngine *engine);
+  ~SoundBuffer();
+
   int volume;
   unsigned char unknown_4;
   char reserved_5[3];
-  Engine *engine;
+  GameEngine *engine;
   int unknown_c;
   int data;
   int size;
@@ -74,14 +121,6 @@ struct MediaNotification {
   int command;
   int reserved_c;
   int status;
-};
-
-struct SoundPlayer2 {
-  int reserved_0;
-};
-
-struct PlayerView6 {
-  int reserved_0;
 };
 
 struct Media {
@@ -105,29 +144,10 @@ struct MediaData2 {
   unsigned int unknown_8;
 };
 
-struct Sounds2 {
-  int reserved_0;
-};
-
-struct Sounds3 {
-  int reserved_0;
-};
-
 struct Current {
   int unknown_0;
   unsigned char unknown_4;
   char reserved_5[3];
-};
-
-struct Clip2 {
-  int unknown_0;
-  unsigned char unknown_4;
-  char reserved_5[3];
-};
-
-struct Track3 {
-  int reserved_0;
-  unsigned char unknown_4;
 };
 
 struct MediaOut {
@@ -179,40 +199,13 @@ struct Block195 {
 extern const char SoundPlayer_methods[];
 extern const char empty_message_buffer[];
 
-SoundPlayer *SoundPlayer_Create(SoundPlayer *, Engine *);
-int SoundPlayer_CheckAudioDevice(SoundPlayer *);
-int SoundPlayer_LoadSound(SoundPlayer *, String *, int, int);
-AnyData *SoundPlayer_LoadSoundBuffer(SoundPlayer *, AnyData *, int, int);
-void SoundPlayer_OnMediaEvent(Player *, int, int, unsigned short *);
+void SoundPlayer_OnMediaEvent(SoundPlayer *, int, int, unsigned short *);
 void SoundPlayer_OnMediaEvent2(SoundPlayer *, int, int, unsigned short *);
-int SoundPlayer_Play(SoundPlayer *, int);
-int SoundPlayer_PlayById(SoundPlayer *, unsigned int);
-void SoundPlayer_PlayFile(SoundPlayer *, String *);
-void SoundPlayer_SetUpMedia(SoundPlayer *);
-int SoundPlayer_SetVolume(SoundPlayer *, int);
-void SoundPlayer_Stop(Player *);
-void SoundPlayer_Stop2(SoundPlayer *);
-int SoundPlayer_StopSlot(SoundPlayer2 *, int);
-int SoundPlayer_StopSlot2(PlayerView6 *, int);
-void SoundPlayer_StopSound(SoundPlayer *, int);
-MethodOffsets2 *SoundPlayer_Destroy(SoundPlayer *, int);
-int SoundManager_LoadSound(SoundManager *, String *, int, int);
-int SoundManager_LoadSoundFromPath(SoundManager *, AnyData *, int, int);
-int SoundManager_StopSound(SoundManager *, int);
-void SoundManager_UnloadSound(SoundManager *, int);
-MethodOffsets2 *SoundManager_Destroy(SoundManager *, int);
 int Media_FindClass(Shell *, MediaData2 *, int *);
 int Media_GetData(Media *, Vec3 *);
 int Media_SetChannelShare(Media *, int);
 int Media_SetData(Media *, Vec3 *);
-Sound *Sound_Create(Sound *, int);
 void Sound_OnMediaNotify(Sound *, MediaNotification *);
-int Sound_Destroy(Sound *, int);
-int SoundBank_SetSlotData(Sounds2 *, int, int, int);
-int SoundBank_SkipSlotBytes(Sounds3 *, int, int);
-SoundBuffer *SoundBuffer_Create(SoundBuffer *, Engine *);
-int SoundBuffer_Destroy(SoundBuffer *, int);
 int AEEMediaUtil_CreateMedia(Shell *, MediaData2 *, MediaOut *);
-Entity *PlayAlertSound(Entity *);
 
 #endif

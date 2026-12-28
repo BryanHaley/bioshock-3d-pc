@@ -39,12 +39,8 @@ struct RangeDecoderState {
   ByteStream *input;
 };
 
-int RangeDecoder_GetCumulativeFrequency(BoundingBox *, unsigned int);
 void RangeDecoder_Normalize(RangeDecoderState *);
 void RangeDecoder_Start(RangeDecoder *, ByteStream *);
-void RangeDecoder_Update(BoundingBox *, unsigned int, int, int);
-void RangeEncoder_Encode(BoundingBox *, unsigned int, int, int);
 void RangeEncoder_Normalize(RangeEncoderState *);
-void RangeEncoder_Start(BoundingBox *, int);
 
 #endif

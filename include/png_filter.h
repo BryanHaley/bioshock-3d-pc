@@ -5,11 +5,9 @@
 
 struct OtherRow {
   unsigned char *unknown_0;
-  CurrentRow *current_row;
+  PngImage *current_row;
 };
 
-void PngDecoder_SwapRowBuffers(PngDecoder *, Unused *);
 int PngFilter_PaethPredict(int, int, int);
-void PngImage_UnfilterScanline(CurrentRow *, unsigned char *, int, int, int, int);
 
 #endif
