@@ -9,7 +9,11 @@ class LevelPoints {
 public:
   LevelPoints(int kind);
   virtual ~LevelPoints();
+#ifdef PC
+  virtual int Method1() { return 0; }
+#else
   virtual int Method1();
+#endif
 
   int Add(Vec3 *point);
   int Load();
@@ -212,6 +216,7 @@ struct Block162 {
   MethodOffsets *methods;
 };
 
+#ifndef PC
 extern const char LevelPoints_methods[];
 extern const char item_delimiter[];
 extern const char table_54[];
@@ -219,5 +224,6 @@ extern const char path_separator[];
 extern const char table_55[];
 extern const char actor_marker[];
 extern const char end_marker[];
+#endif
 
 #endif

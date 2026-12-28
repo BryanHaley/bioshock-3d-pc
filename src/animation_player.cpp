@@ -360,8 +360,18 @@ void AnimatedModel::Roll(int angle) {
   Quaternion rotation;
   Quaternion vector;
   Quaternion result;
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int product[1];
+    Vec3 side;
+  } together;
+  auto &product = together.product;
+  auto &side = together.side;
+#else
   Vec3 side;
   int product[1];
+#endif
   Quaternion rotated;
   int total;
   signed char is_within_turn;

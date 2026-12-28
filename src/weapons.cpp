@@ -320,8 +320,18 @@ int WeaponWheel::Draw(int unused) {
 }
 
 int WeaponWheel::Init() {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int point[2];
+    int name;
+  } together;
+  auto &point = together.point;
+  auto &name = together.name;
+#else
   int name;
   int point[2];
+#endif
   Vec3 highlight;
   Player *player;
   Sprite *wheel_sprite;
@@ -567,6 +577,9 @@ int AmmoPanel::Draw() {
   }
   player = this->player;
   if (player->active_hand == 1) {
+#ifdef PC
+    HudAnchor anchor(HUD_START, HUD_START);
+#endif
     weapon = (Weapon *)*(int *)((int)player + player->weapon_index * 4 + 504);
     switch (player->weapon_index) {
     default:
@@ -788,6 +801,9 @@ int AmmoPanel::Draw() {
     if (player->active_hand != 2) {
       return 0;
     }
+#ifdef PC
+    HudAnchor anchor(HUD_END, HUD_START);
+#endif
     icon_sprite->SetSize(0, 0, 0x500000, 0x1d0000);
     icon_sprite->SetTextureRect(0x8d0000, 0xa10000, 0xdd0000, 0xbe0000);
     Sprite_SetPosition(icon_sprite, (plasmid_x + 14) << 16, (plasmid_y + 2) << 16);

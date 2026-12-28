@@ -586,11 +586,13 @@ public:
   char reserved_b9[3];
 };
 
+#ifndef PC
 extern const char State_methods[];
 extern const char StateMachine_methods[];
 extern const char Player_methods[];
 extern const char table_18[];
 extern const char empty_text3[];
+#endif
 
 int Player_CheckDeathCamera(SecurityCamera *);
 int Player_EnterAttackState(Player *);

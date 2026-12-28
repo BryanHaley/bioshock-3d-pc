@@ -337,6 +337,11 @@ void TextDrawer::DrawString(Font *font, char *text, int x, int y, int style, cha
   }
 }
 
+#ifdef PC
+// Which side of the picture each waiting text belongs to.
+static HudPlace text_places[50];
+#endif
+
 void TextDrawer::DrawText(char *text, int x, int y, int style, int alignment) {
   signed char font_style;
 
@@ -393,6 +398,9 @@ void TextDrawer::DrawText(char *text, int x, int y, int style, int alignment) {
     *(int *)((int)this + 67 * queued_count * 4 + 16876) = alignment;
     *(signed char *)((int)this + 67 * queued_count * 4 + 16880) = font_style;
     *(unsigned char *)((int)this + 67 * queued_count * 4 + 16881) = (signed char)style;
+#ifdef PC
+    text_places[queued_count] = hud_place;
+#endif
     queued_count = *(unsigned short *)&queued_count + 1;
   }
 }
@@ -428,6 +436,9 @@ int TextDrawer::Flush(int switch_render_mode) {
   }
   for (i = 0; queued_count > i; i = (short)(i + 1)) {
     entry = (QueuedText *)((int)this + 67 * i * 4);
+#ifdef PC
+    HudAnchor anchor(text_places[i].across, text_places[i].down);
+#endif
     switch (entry->font_style) {
     default:
       app3 = GetApp();

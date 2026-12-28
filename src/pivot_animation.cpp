@@ -51,6 +51,35 @@ char *PivotAnimation::LoadByName(NameBuffer *name) {
 }
 
 int PivotAnimation::Parse(int name, AnyData *resource_id, char *data) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    UnusedVersion scale_z;
+    alignas(4) short scale_y;
+    alignas(4) short scale_x;
+    UnusedVersion name_text;
+    UnusedVersion old_text;
+    UnusedVersion name_holder;
+    alignas(4) unsigned short node_count;
+    alignas(4) short last_frame;
+    alignas(4) unsigned char name_length;
+    UnusedVersion unused_version;
+    int offset;
+    int text[64];
+  } together;
+  auto &scale_z = together.scale_z;
+  auto &scale_y = together.scale_y;
+  auto &scale_x = together.scale_x;
+  auto &name_text = together.name_text;
+  auto &old_text = together.old_text;
+  auto &name_holder = together.name_holder;
+  auto &node_count = together.node_count;
+  auto &last_frame = together.last_frame;
+  auto &name_length = together.name_length;
+  auto &unused_version = together.unused_version;
+  auto &offset = together.offset;
+  auto &text = together.text;
+#else
   int text[64];
   int offset;
   UnusedVersion unused_version;
@@ -63,6 +92,7 @@ int PivotAnimation::Parse(int name, AnyData *resource_id, char *data) {
   short scale_x;
   short scale_y;
   UnusedVersion scale_z;
+#endif
   unsigned char header_length;
   int index;
   PivotAnimation *node;
@@ -291,6 +321,25 @@ char *PivotAnimator::LoadByName(NameBuffer *name) {
 
 // Reads the tracks of moving parts and the named sequences from an animation file.
 int PivotAnimator::Parse(NameBuffer *name, AnyData *resource_id, char *data) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    alignas(4) short z;
+    alignas(4) short y;
+    UnusedVersion x;
+    UnusedVersion unused_version;
+    alignas(4) unsigned char name_length;
+    int offset;
+    int text[64];
+  } together;
+  auto &z = together.z;
+  auto &y = together.y;
+  auto &x = together.x;
+  auto &unused_version = together.unused_version;
+  auto &name_length = together.name_length;
+  auto &offset = together.offset;
+  auto &text = together.text;
+#else
   int text[64];
   int offset;
   unsigned char name_length;
@@ -298,6 +347,7 @@ int PivotAnimator::Parse(NameBuffer *name, AnyData *resource_id, char *data) {
   UnusedVersion x;
   short y;
   short z;
+#endif
   unsigned char rate;
   unsigned short frames;
   int safe_rate;

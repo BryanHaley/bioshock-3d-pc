@@ -21,10 +21,24 @@ Grenade::Grenade() : Entity("Granide") {
 void Grenade::Explode(Vec3 *position) {
   Vec3 blast_position;
   Vec3 target_position;
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int throw_x;
+    int forward_x;
+    int object_position[2];
+    int damage;
+  } together;
+  auto &throw_x = together.throw_x;
+  auto &forward_x = together.forward_x;
+  auto &object_position = together.object_position;
+  auto &damage = together.damage;
+#else
   int damage;
   int object_position[2];
   int forward_x;
   int throw_x;
+#endif
   Vec3 grenade_location;
   Vec3 to_object;
   char target_name[76];

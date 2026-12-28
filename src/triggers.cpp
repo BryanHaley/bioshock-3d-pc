@@ -334,9 +334,21 @@ int TriggerAction_LowerWeapon(int handler_owner, Trigger *trigger) {
 int TriggerAction_MovePlayer(int handler_owner, Trigger *trigger) {
   TextDrawer *text;
   char name[100];
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    Vec3 *position;
+    char *name_pointer;
+    FreedText *new_text;
+  } together;
+  auto &position = together.position;
+  auto &name_pointer = together.name_pointer;
+  auto &new_text = together.new_text;
+#else
   FreedText *new_text;
   char *name_pointer;
   Vec3 *position;
+#endif
   Vec3 *argument;
   Entity *player;
   int length;
@@ -497,11 +509,27 @@ int TriggerAction_OpenSlitCover(int handler_owner, Trigger *trigger) {
 
 // Starts a cutscene: numbers over 100 are the submarine ride, others are looked up by name.
 int TriggerAction_PlayCutscene(int handler_owner, Trigger *trigger) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int message[2];
+    char *owns_text;
+    int camera_file;
+    alignas(4) short number;
+    char name[100];
+  } together;
+  auto &message = together.message;
+  auto &owns_text = together.owns_text;
+  auto &camera_file = together.camera_file;
+  auto &number = together.number;
+  auto &name = together.name;
+#else
   char name[100];
   short number;
   int camera_file;
   char *owns_text;
   int message[2];
+#endif
   BrewHelpers *helpers;
   BrewHelpers *helpers2;
   int messages;
@@ -1241,8 +1269,18 @@ int TriggerZone::SetName2(char *name) {
 // When the player steps in, runs the zone's list of scripted actions in turn, with their delays and repeats.
 int TriggerZone::Update(BaseEngine *) {
   Vec3 player_position;
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int to_player[2];
+    int found_index;
+  } together;
+  auto &to_player = together.to_player;
+  auto &found_index = together.found_index;
+#else
   int found_index;
   int to_player[2];
+#endif
   Vec3 temp_vector;
   int done_count;
   int is_entered;

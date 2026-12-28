@@ -1,5 +1,13 @@
 cmake_minimum_required(VERSION 3.21)
 project(BioShock3D CXX)
+
+# Without the phone's compiler, this builds the PC version.
+if(NOT ADS_ROOT)
+    enable_language(C)
+    include(cmake/pc.cmake)
+    return()
+endif()
+
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 
 set(ORIGINAL_MODULE "${CMAKE_SOURCE_DIR}/original/bio3d.mod" CACHE FILEPATH "The original game's module")
@@ -57,5 +65,6 @@ add_custom_target(replay-plain
 
 find_program(CLANG_FORMAT clang-format HINTS C:/msys64/mingw64/bin)
 if(CLANG_FORMAT)
-    add_custom_target(format COMMAND "${CLANG_FORMAT}" -i ${sources} ${headers} COMMAND_EXPAND_LISTS VERBATIM)
+    file(GLOB pc_files CONFIGURE_DEPENDS pc/*.cpp pc/*.h)
+    add_custom_target(format COMMAND "${CLANG_FORMAT}" -i ${sources} ${headers} ${pc_files} COMMAND_EXPAND_LISTS VERBATIM)
 endif()

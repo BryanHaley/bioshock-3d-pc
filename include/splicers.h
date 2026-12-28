@@ -589,6 +589,7 @@ struct Scratch10 {
   char pad_4[8];
 };
 
+#ifndef PC
 extern const char NitroSplicer_methods[];
 extern const char LeadheadSplicer_methods[];
 extern const char table_2[];
@@ -613,6 +614,7 @@ extern const char table_47[];
 extern const char empty_path[];
 extern const char table_61[];
 extern const char text_ption_1_a3d[];
+#endif
 
 int NitroSplicer_ArriveAtWaypoint(NitroSplicer *);
 int NitroSplicer_ChooseAttackByDistance(NitroSplicer *);

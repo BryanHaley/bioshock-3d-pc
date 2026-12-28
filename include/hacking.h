@@ -64,23 +64,43 @@ struct RowPointer {
   int reserved_0[20];
 };
 
+#ifdef PC
+struct alignas(4) LineWidth2 {
+#else
 struct LineWidth2 {
+#endif
   char reserved_0[5];
 };
 
+#ifdef PC
+struct alignas(4) RightRow {
+#else
 struct RightRow {
+#endif
   char reserved_0[23];
 };
 
+#ifdef PC
+struct alignas(4) BottomStep {
+#else
 struct BottomStep {
+#endif
   char reserved_0[27];
 };
 
+#ifdef PC
+struct alignas(4) LeftStep {
+#else
 struct LeftStep {
+#endif
   char reserved_0[23];
 };
 
+#ifdef PC
+struct alignas(4) ExitLeftStep {
+#else
 struct ExitLeftStep {
+#endif
   char reserved_0[23];
 };
 
@@ -203,12 +223,18 @@ struct WordInfo {
   int word_length;
 };
 
+#ifdef PC
+struct alignas(4) FirstSlot {
+#else
 struct FirstSlot {
+#endif
   char reserved_0[4913];
   char unknown_1331[1];
 };
 
+#ifndef PC
 extern const char border_positions[];
+#endif
 
 void HackingGame_Release(int *, int);
 void HackingGame_DestroyParts(int, int);

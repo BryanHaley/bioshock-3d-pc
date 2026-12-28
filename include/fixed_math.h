@@ -3,8 +3,10 @@
 
 #include "common.h"
 
+#ifndef PC
 extern const char sine_table[];
 extern const char arccos_table[];
+#endif
 
 int Fixed_Power(int, int);
 long long Fixed_Reciprocal(unsigned int);

@@ -160,9 +160,11 @@ struct Tag {
   int tag_end;
 };
 
+#ifndef PC
 extern const char PauseMenu_methods[];
 extern const int goal_tag_template;
 extern const int empty_text_4;
 extern const char blank_goal_text[];
+#endif
 
 #endif

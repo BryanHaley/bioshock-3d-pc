@@ -476,6 +476,51 @@ int LittleSister_IsActionFinished(LittleSister *sister) {
 }
 
 void LittleSister::LoadAnimations(int cutscene) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    char files[100];
+    char second_murder_file[100];
+    char tenenbaum_file[100];
+    char alert_option_file[100];
+    char alert_file[100];
+    char alert_option_2_file[100];
+    char alert_option_3_file[100];
+    char defend_file[100];
+    char fall_file[100];
+    char harvest_file[100];
+    char inject_file[100];
+    char rescue_file[100];
+    char run_file[100];
+    char scream_file[100];
+    char walk_file[100];
+    char cry_file[100];
+    char thank_you_file[100];
+    char inject_loop_file[100];
+    char from_hole_file[100];
+    int late_files[28];
+  } together;
+  auto &files = together.files;
+  auto &second_murder_file = together.second_murder_file;
+  auto &tenenbaum_file = together.tenenbaum_file;
+  auto &alert_option_file = together.alert_option_file;
+  auto &alert_file = together.alert_file;
+  auto &alert_option_2_file = together.alert_option_2_file;
+  auto &alert_option_3_file = together.alert_option_3_file;
+  auto &defend_file = together.defend_file;
+  auto &fall_file = together.fall_file;
+  auto &harvest_file = together.harvest_file;
+  auto &inject_file = together.inject_file;
+  auto &rescue_file = together.rescue_file;
+  auto &run_file = together.run_file;
+  auto &scream_file = together.scream_file;
+  auto &walk_file = together.walk_file;
+  auto &cry_file = together.cry_file;
+  auto &thank_you_file = together.thank_you_file;
+  auto &inject_loop_file = together.inject_loop_file;
+  auto &from_hole_file = together.from_hole_file;
+  auto &late_files = together.late_files;
+#else
   int late_files[28];
   char from_hole_file[100];
   char inject_loop_file[100];
@@ -496,6 +541,7 @@ void LittleSister::LoadAnimations(int cutscene) {
   char tenenbaum_file[100];
   char second_murder_file[100];
   char files[100];
+#endif
   unsigned int slot;
   BrewHelpers *helpers;
   unsigned int index;
@@ -782,8 +828,18 @@ int LittleSister::SetTargetName(char *name) {
 }
 
 int LittleSister_ShowHarvestedSlug(LittleSister *sister) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    AnimationFile animation_file;
+    Name *name;
+  } together;
+  auto &animation_file = together.animation_file;
+  auto &name = together.name;
+#else
   Name *name;
   AnimationFile animation_file;
+#endif
   AnimatedModel *slug_model;
   NameBuffer *copy;
   Name *old_name;

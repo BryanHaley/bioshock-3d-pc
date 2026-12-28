@@ -9,11 +9,27 @@ SaveGame::SaveGame() {
 }
 
 void SaveGame::CreateFile() {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int new_file_name;
+    int zeros[224];
+    int transfer_file_name;
+    char marker[96];
+    int file_name;
+  } together;
+  auto &new_file_name = together.new_file_name;
+  auto &zeros = together.zeros;
+  auto &transfer_file_name = together.transfer_file_name;
+  auto &marker = together.marker;
+  auto &file_name = together.file_name;
+#else
   int file_name;
   char marker[96];
   int transfer_file_name;
   int zeros[224];
   int new_file_name;
+#endif
   FileManager *files;
   int old_name;
   FileManager *new_files;
@@ -73,8 +89,18 @@ void SaveGame::CreateFile() {
 }
 
 void SaveGame::DecodePassword() {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    char password[100];
+    Packed packed;
+  } together;
+  auto &password = together.password;
+  auto &packed = together.packed;
+#else
   Packed packed;
   char password[100];
+#endif
   unsigned int i;
 
   STRCPY(password, ((char *)((int)GetApp()->game + 636)));
@@ -168,11 +194,27 @@ int SaveGame::LoadSettings() {
 
 // Packs the player's progress into a 20-letter password so it can be moved to another phone.
 void SaveGame::MakePassword(PlayerData *player_data) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int file_name;
+    char marker[100];
+    int char_text;
+    char password[100];
+    PasswordBits bits;
+  } together;
+  auto &file_name = together.file_name;
+  auto &marker = together.marker;
+  auto &char_text = together.char_text;
+  auto &password = together.password;
+  auto &bits = together.bits;
+#else
   PasswordBits bits;
   char password[100];
   int char_text;
   char marker[100];
   int file_name;
+#endif
   int byte_index;
   short dollars;
   int round_up;
@@ -353,6 +395,35 @@ void SaveGame::PrepareFile() {
 
 // Writes the state of the whole level, every enemy, door and machine, to the save file.
 void SaveGame::Write(int save_kind) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int seconds;
+    int copy_buffer[7];
+    int new_file_name;
+    int zeros[238];
+    int text;
+    int position[2];
+    int slot_file_name;
+    char old_marker[12];
+    char marker[16];
+    int file_name;
+    Date date;
+    int header[29];
+  } together;
+  auto &seconds = together.seconds;
+  auto &copy_buffer = together.copy_buffer;
+  auto &new_file_name = together.new_file_name;
+  auto &zeros = together.zeros;
+  auto &text = together.text;
+  auto &position = together.position;
+  auto &slot_file_name = together.slot_file_name;
+  auto &old_marker = together.old_marker;
+  auto &marker = together.marker;
+  auto &file_name = together.file_name;
+  auto &date = together.date;
+  auto &header = together.header;
+#else
   int header[29];
   Date date;
   int file_name;
@@ -365,6 +436,7 @@ void SaveGame::Write(int save_kind) {
   int new_file_name;
   int copy_buffer[7];
   int seconds;
+#endif
   int entity_count;
   int count_index;
   FileManager *files;
@@ -1131,11 +1203,27 @@ void SaveGame::Write(int save_kind) {
 
 // Stores the player's health, weapons, powers and position in the save file.
 void SaveGame::WritePlayer(int save_kind) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    char size_text[8];
+    int file_name;
+    char level_name[20];
+    int position[3];
+    int header[27];
+  } together;
+  auto &size_text = together.size_text;
+  auto &file_name = together.file_name;
+  auto &level_name = together.level_name;
+  auto &position = together.position;
+  auto &header = together.header;
+#else
   int header[27];
   int position[3];
   char level_name[20];
   int file_name;
   char size_text[8];
+#endif
   App *app;
   Arrow *arrow;
   int weapon_slot;
@@ -1460,9 +1548,21 @@ void EncodePasswordChar(unsigned int value, char *text) {
 
 // Reads the saved game and hands the player back their health, weapons, powers and position.
 void Level::LoadSavedPlayer() {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    char level_name[24];
+    int file_name;
+    int header[25];
+  } together;
+  auto &level_name = together.level_name;
+  auto &file_name = together.file_name;
+  auto &header = together.header;
+#else
   int header[25];
   int file_name;
   char level_name[24];
+#endif
   FileManager *files;
   int file;
   int old_name;

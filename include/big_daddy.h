@@ -257,10 +257,12 @@ struct Slot24 {
   DoomedState *doomed_state;
 };
 
+#ifndef PC
 extern const char table_3[];
 extern const char table_11[];
 extern const char BigDaddy_methods[];
 extern const char text_splicer_bread_m3d[];
+#endif
 
 int BigDaddy_ChooseAttack(BigDaddy *);
 int BigDaddy_EndStun(BigDaddy *);

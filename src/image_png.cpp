@@ -45,9 +45,21 @@ int PngImage::FreePixels() { pixels.Clear(); }
 // Converts decoded pixels from the file's colour layout into the one the game asked for.
 int PngImage_ConvertColor(int out, DataBuffer *data, PngDecoder *target_mode, PngDecoder *source_mode, int width,
                           int height) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    ByteArrayPosition range;
+    int inserted[2];
+    int bit_position;
+  } together;
+  auto &range = together.range;
+  auto &inserted = together.inserted;
+  auto &bit_position = together.bit_position;
+#else
   int bit_position;
   int inserted[2];
   ByteArrayPosition range;
+#endif
   unsigned int pixel_count;
   int source_bits;
   unsigned int out_pixel_size;
@@ -460,9 +472,21 @@ int PngImage_ConvertColor(int out, DataBuffer *data, PngDecoder *target_mode, Pn
 
 int PngImage::Decode(ByteArray *pixels, short *width, short *height, char *data, int data_size, int *color_type,
                      int bit_depth) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int decoder;
+    int info_part[17];
+    int raw_part[13];
+  } together;
+  auto &decoder = together.decoder;
+  auto &info_part = together.info_part;
+  auto &raw_part = together.raw_part;
+#else
   int raw_part[13];
   int info_part[17];
   int decoder;
+#endif
   int error;
 
   PngDecoder_Create((PngDecoder *)&decoder);
@@ -1616,6 +1640,37 @@ int OwnedImage::DecodeByte(int value) {
 
 // Reads every chunk of a PNG file, unpacks the compressed pixels and undoes the line filters.
 void PngDecoder::DecodeData(ByteArray *out, DataBuffer *data, unsigned int data_size) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int pass_line[4];
+    int previous_pass_line[4];
+    PassOffsets pass_offsets;
+    PassHeights pass_heights;
+    DataBuffer *pass_widths;
+    int bit_position;
+    DataBuffer *sizes;
+    int line[3];
+    int position_index;
+    int position_count;
+    signed char *scanlines;
+    int range[3];
+    int compressed[6];
+  } together;
+  auto &pass_line = together.pass_line;
+  auto &previous_pass_line = together.previous_pass_line;
+  auto &pass_offsets = together.pass_offsets;
+  auto &pass_heights = together.pass_heights;
+  auto &pass_widths = together.pass_widths;
+  auto &bit_position = together.bit_position;
+  auto &sizes = together.sizes;
+  auto &line = together.line;
+  auto &position_index = together.position_index;
+  auto &position_count = together.position_count;
+  auto &scanlines = together.scanlines;
+  auto &range = together.range;
+  auto &compressed = together.compressed;
+#else
   int compressed[6];
   int range[3];
   signed char *scanlines;
@@ -1629,6 +1684,7 @@ void PngDecoder::DecodeData(ByteArray *out, DataBuffer *data, unsigned int data_
   PassOffsets pass_offsets;
   int previous_pass_line[4];
   int pass_line[4];
+#endif
   int chunk_start;
   unsigned int chunk_length;
   unsigned int chunk_end;

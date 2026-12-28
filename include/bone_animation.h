@@ -173,7 +173,11 @@ struct TrackEntries {
   int unknown_38;
 };
 
+#ifdef PC
+struct alignas(4) Key {
+#else
 struct Key {
+#endif
   short key_time;
   char reserved_2[6];
   unsigned short unknown_8;
@@ -494,7 +498,11 @@ struct PositionKeys3 {
   int unknown_24;
 };
 
+#ifdef PC
+struct alignas(4) Block96 {
+#else
 struct Block96 {
+#endif
   char reserved_0[2];
 };
 
@@ -521,6 +529,7 @@ struct RotationKey {
   RotationKeys3 *rotation_keys;
 };
 
+#ifndef PC
 extern const char Clip_methods[];
 extern const char BoneClip_methods[];
 extern const char table_7[];
@@ -536,6 +545,7 @@ extern const char unnamed_bone_animation[];
 extern const char empty_text[];
 extern const char text_rker[];
 extern const char text_used_d[];
+#endif
 
 SkeletalModel *SkeletalModel_Create(SkeletalModel *, BaseEngine *);
 SkeletalModel *SkeletalModel_CreateCopy(SkeletalModel *, Source5 *);

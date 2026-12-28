@@ -54,10 +54,24 @@ int DownloadManager::Cancel() {
 }
 
 int DownloadManager::CountMissingBytes() {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int name;
+    char *name_pointer;
+    char number_text[20];
+    char file_name[20];
+  } together;
+  auto &name = together.name;
+  auto &name_pointer = together.name_pointer;
+  auto &number_text = together.number_text;
+  auto &file_name = together.file_name;
+#else
   char file_name[20];
   char number_text[20];
   char *name_pointer;
   int name;
+#endif
   int counted;
   int index;
   DownloadManager *entry;
@@ -218,11 +232,27 @@ int DownloadManager::RequireLevelFiles(int allow_download) {
 
 // Fetches any missing game data files one at a time, retrying a few times; says whether any are still missing.
 int DownloadManager::Update(int allow_download, Level *level) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    char url[100];
+    int name;
+    char *name_pointer;
+    char number_text[20];
+    char file_name[20];
+  } together;
+  auto &url = together.url;
+  auto &name = together.name;
+  auto &name_pointer = together.name_pointer;
+  auto &number_text = together.number_text;
+  auto &file_name = together.file_name;
+#else
   char file_name[20];
   char number_text[20];
   char *name_pointer;
   int name;
   char url[100];
+#endif
   int is_missing;
   int all_present;
   HttpDownloader *no_downloader;
@@ -339,12 +369,30 @@ int DownloadManager::Update(int allow_download, Level *level) {
 }
 
 void DownloadManager::VerifyFiles() {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    char *name_pointer;
+    int name;
+    int cache_name;
+    char *cache_name_pointer;
+    char number_text[20];
+    char file_name[20];
+  } together;
+  auto &name_pointer = together.name_pointer;
+  auto &name = together.name;
+  auto &cache_name = together.cache_name;
+  auto &cache_name_pointer = together.cache_name_pointer;
+  auto &number_text = together.number_text;
+  auto &file_name = together.file_name;
+#else
   char file_name[20];
   char number_text[20];
   char *cache_name_pointer;
   int cache_name;
   int name;
   char *name_pointer;
+#endif
   int index;
   DownloadManager *entry;
   ResourceManager *resources;

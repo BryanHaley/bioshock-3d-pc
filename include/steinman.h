@@ -138,6 +138,7 @@ struct Target12 {
   Steinman *last_hit_target;
 };
 
+#ifndef PC
 extern const char table_4[];
 extern const char table_12[];
 extern const char Steinman_methods[];
@@ -147,6 +148,7 @@ extern const long long steinman_far_distance;
 extern const long long steinman_dodge_min_range;
 extern const long long steinman_dodge_max_range;
 extern const char table_60[];
+#endif
 
 Enemy *Steinman_Electrocute(Steinman *);
 Enemy *Steinman_EnterDeathState(Steinman *);

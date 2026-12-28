@@ -3,10 +3,24 @@
 #include "bioshock.h"
 
 CreditsScreen::CreditsScreen() {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int top_left[2];
+    char *name_chars;
+    int name_text[2];
+    int file_name;
+  } together;
+  auto &top_left = together.top_left;
+  auto &name_chars = together.name_chars;
+  auto &name_text = together.name_text;
+  auto &file_name = together.file_name;
+#else
   int file_name;
   int name_text[2];
   char *name_chars;
   int top_left[2];
+#endif
   Vec3 color_a;
   Vec3 color_b;
   GameEngine *engine;

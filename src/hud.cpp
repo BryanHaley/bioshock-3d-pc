@@ -3,10 +3,24 @@
 #include "bioshock.h"
 
 Hud::Hud() {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int corner_2[2];
+    char *file_name;
+    int source[2];
+    int path;
+  } together;
+  auto &corner_2 = together.corner_2;
+  auto &file_name = together.file_name;
+  auto &source = together.source;
+  auto &path = together.path;
+#else
   int path;
   int source[2];
   char *file_name;
   int corner_2[2];
+#endif
   Vec3 corner_3;
   Vec3 corner_4;
   GameEngine *engine;
@@ -213,9 +227,21 @@ int Hud::AnimateRadioBox() {
 
 // Draws the radio, diary and hint boxes with their text.
 int Hud::DrawMessages() {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int hint_x_pair;
+    int name_value;
+    int name_string;
+  } together;
+  auto &hint_x_pair = together.hint_x_pair;
+  auto &name_value = together.name_value;
+  auto &name_string = together.name_string;
+#else
   int name_string;
   int name_value;
   int hint_x_pair;
+#endif
   Position hint_corner;
   App *app;
   App *app2;
@@ -235,6 +261,9 @@ int Hud::DrawMessages() {
   int window_busy;
   int other_window_busy;
 
+#ifdef PC
+  HudAnchor anchor(HUD_MIDDLE, HUD_END);
+#endif
   if (is_radio_shown != 0) {
     app = GetApp();
     dialogue_panel->SetTranslation(0x50000, (app->game->engine->renderer->GetHeight() - 48) << 16, 0);
@@ -568,7 +597,7 @@ int Hud_Render(BrewHelpers *hud) {
     if (*(unsigned char *)&popup->slot0_name[18] != 0 && AT(int, hud, 544) != 0) {
       popup_methods = (PopupMethods *)popup->machine_gun_owner;
       draw_offset = popup_methods->draw_offset;
-      ((Function)(draw_offset + (int)popup_methods))(popup);
+      METHOD(METHOD_ADDRESS(draw_offset, popup_methods))(popup);
     }
     height = 0;
     break;
@@ -579,7 +608,7 @@ int Hud_Render(BrewHelpers *hud) {
       if (is_visible != 0) {
         popup2_methods = (Popup2Methods *)popup2->machine_gun_owner;
         draw_offset2 = popup2_methods->draw_offset;
-        ((Function)(draw_offset2 + (int)popup2_methods))(popup2);
+        METHOD(METHOD_ADDRESS(draw_offset2, popup2_methods))(popup2);
       }
     }
     height = 0;
@@ -596,7 +625,7 @@ int Hud_Render(BrewHelpers *hud) {
     popup3 = (LootPopup *)AT(int, hud, 504);
     popup3_methods = (Popup3Methods *)popup3->machine_gun_owner;
     draw_offset3 = popup3_methods->draw_offset;
-    ((Function)(draw_offset3 + (int)popup3_methods))(popup3);
+    METHOD(METHOD_ADDRESS(draw_offset3, popup3_methods))(popup3);
     break;
   default:
     height = 0;
@@ -1777,15 +1806,39 @@ Hud::~Hud() {
 
 // Builds the box that pops up for a new plasmid, tonic or upgrade: pictures, title, colour and text.
 RewardDialog *RewardDialog_Create(RewardDialog *dialog, int category, int item_type) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int file[64];
+    int name_text[3];
+    int frame_name;
+  } together;
+  auto &file = together.file;
+  auto &name_text = together.name_text;
+  auto &frame_name = together.frame_name;
+  struct {
+    int top_left[2];
+    char *map_chars;
+    int map_name[2];
+    int sprite_name;
+  } together_2;
+  auto &top_left = together_2.top_left;
+  auto &map_chars = together_2.map_chars;
+  auto &map_name = together_2.map_name;
+  auto &sprite_name = together_2.sprite_name;
+#else
   int sprite_name;
   int map_name[2];
   char *map_chars;
   int top_left[2];
+#endif
   Vec3 color_a;
   Vec3 color_b;
+#ifndef PC
   int frame_name;
   int name_text[3];
   int file[64];
+#endif
   App *app;
   Sprite *button_sprite;
   int old_text;

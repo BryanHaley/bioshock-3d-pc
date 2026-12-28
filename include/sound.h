@@ -9,14 +9,22 @@ public:
   virtual int Load(String *path, int share_channel, int is_looping);
   virtual int LoadSoundFromPath(AnyData *path, int share_channel, int is_looping);
   virtual int Shutdown();
+#ifdef PC
+  virtual int SetVolume(int slot, int volume);
+#else
   virtual int SetVolume();
+#endif
   virtual int StopSlot(int slot);
   virtual int StopAll(int slot);
   virtual int Play(int sound_id);
   virtual int Stop();
   virtual int Method9();
   virtual int UnloadSound(int slot);
+#ifdef PC
+  virtual int Method11(int slot);
+#else
   virtual int Method11();
+#endif
   virtual int SkipSlotBytes(int slot, int byte_count);
   virtual int SetSlotData(int slot, int offset, int size);
 
@@ -34,14 +42,22 @@ public:
   virtual int Load(String *path, int share_channel, int is_looping);
   virtual int LoadSoundFromPath(AnyData *path, int share_channel, int is_looping);
   virtual int Shutdown();
+#ifdef PC
+  virtual int SetVolume(int slot, int volume);
+#else
   virtual int SetVolume();
+#endif
   virtual int StopSlot(int slot);
   virtual int StopAll(int slot);
   virtual int Play(int sound_id);
   virtual int Stop();
   virtual int Method9();
   virtual int UnloadSound(int slot);
+#ifdef PC
+  virtual int Method11(int slot);
+#else
   virtual int Method11();
+#endif
   virtual int SkipSlotBytes(int slot, int byte_count);
   virtual int SetSlotData(int slot, int offset, int size);
 
@@ -196,8 +212,10 @@ struct Block195 {
   Function callback;
 };
 
+#ifndef PC
 extern const char SoundPlayer_methods[];
 extern const char empty_message_buffer[];
+#endif
 
 void SoundPlayer_OnMediaEvent(SoundPlayer *, int, int, unsigned short *);
 void SoundPlayer_OnMediaEvent2(SoundPlayer *, int, int, unsigned short *);

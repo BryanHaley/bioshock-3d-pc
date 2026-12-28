@@ -29,8 +29,16 @@ public:
   virtual int Rotate(int argument1, int argument2, int argument3);
   virtual void SetTranslation(Vec3 *translation);
   virtual int SetScale(int argument1, int argument2, int argument3);
+#ifdef PC
+  virtual int Move(Vec3 *distance);
+#else
   virtual int Move();
+#endif
+#ifdef PC
+  virtual int ScaleBy(int x, int y, int z);
+#else
   virtual int ScaleBy();
+#endif
 
   int GetCurrentFrame(int animation_type, int part_index);
   int GetFrameCount(int animation_type, int part_index);
@@ -152,8 +160,10 @@ struct Meshes2 {
   int reserved_0;
 };
 
+#ifndef PC
 extern const char ModelHolder_methods[];
 extern const char Model_methods[];
+#endif
 
 int Model_Load(ModelView *, char *);
 

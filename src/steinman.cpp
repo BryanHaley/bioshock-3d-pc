@@ -444,8 +444,18 @@ void Steinman::FindPlayer() { AT(int, this, 0) = (int)GetApp()->game->FindEntity
 void Steinman::FireGun(int shot_index) {
   Vec3 from;
   Vec3 to;
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int target_values[2];
+    char damage[4];
+  } together;
+  auto &target_values = together.target_values;
+  auto &damage = together.damage;
+#else
   char damage[4];
   int target_values[2];
+#endif
   CameraNode *angle;
   int sine;
   int offset_x;
@@ -631,6 +641,35 @@ int Steinman::IsOutsideDodgeRange() {
 }
 
 void Steinman::LoadAnimations(char *unused_x, char *unused_y, char *unused_z) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    NameString name_string;
+    char idle_name[60];
+    char shoot_name[60];
+    char electrobolt_hurt_name[60];
+    char wrench_hurt_name[60];
+    char shoot_hurt_name[60];
+    char incinerate_hurt_name[60];
+    char strafe_name[60];
+    char fall_name[60];
+    char walk_name[60];
+    char cutscene_name[60];
+    char hideout_name[60];
+  } together;
+  auto &name_string = together.name_string;
+  auto &idle_name = together.idle_name;
+  auto &shoot_name = together.shoot_name;
+  auto &electrobolt_hurt_name = together.electrobolt_hurt_name;
+  auto &wrench_hurt_name = together.wrench_hurt_name;
+  auto &shoot_hurt_name = together.shoot_hurt_name;
+  auto &incinerate_hurt_name = together.incinerate_hurt_name;
+  auto &strafe_name = together.strafe_name;
+  auto &fall_name = together.fall_name;
+  auto &walk_name = together.walk_name;
+  auto &cutscene_name = together.cutscene_name;
+  auto &hideout_name = together.hideout_name;
+#else
   char hideout_name[60];
   char cutscene_name[60];
   char walk_name[60];
@@ -643,6 +682,7 @@ void Steinman::LoadAnimations(char *unused_x, char *unused_y, char *unused_z) {
   char shoot_name[60];
   char idle_name[60];
   NameString name_string;
+#endif
   unsigned int index;
   unsigned int slot;
   char *name;

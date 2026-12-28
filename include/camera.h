@@ -129,6 +129,7 @@ struct Turn {
   char *duration;
 };
 
+#ifndef PC
 extern const char PlayerCamera_methods[];
 extern const char Camera_methods[];
 extern const char CameraNode_methods[];
@@ -143,6 +144,7 @@ extern const char view_template_follow[];
 extern const char view_template_from[];
 extern const char view_template_turned[];
 extern const char view_template[];
+#endif
 
 void Camera_GetViewPosition(Vec3 *, Camera *);
 void CameraNode_GetOrbitOffset(Vec3 *, CameraNode *, int, int);

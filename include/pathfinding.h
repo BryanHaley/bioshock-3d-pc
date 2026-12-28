@@ -147,7 +147,9 @@ struct Value {
   char *magnitude;
 };
 
+#ifndef PC
 extern const long long table_25;
+#endif
 
 int Pathfinder_FindVisibleNodeAt(Nodes **, int *, Area *, Vec3 *);
 int GuideArrow_Render(GuideArrow *, int);

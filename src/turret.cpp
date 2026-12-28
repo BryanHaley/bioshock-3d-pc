@@ -779,13 +779,33 @@ int SecurityDevice_EnterSparking(SecurityCamera *device) {
 // Looks for an enemy in view that a hacked turret or bot can attack.
 Model *Turret::FindEnemyTarget(BoundingBox *territory) {
   int bounds[6];
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int corner[3];
+    Vec3 eye_position;
+    Vec3 own_position;
+    Vec3 target_position;
+    int box_corners[24];
+    int sight_corners[24];
+  } together;
+  auto &corner = together.corner;
+  auto &eye_position = together.eye_position;
+  auto &own_position = together.own_position;
+  auto &target_position = together.target_position;
+  auto &box_corners = together.box_corners;
+  auto &sight_corners = together.sight_corners;
+#else
   int sight_corners[24];
+#endif
   ViewBox view_box;
+#ifndef PC
   int box_corners[24];
   Vec3 target_position;
   Vec3 own_position;
   Vec3 eye_position;
   int corner[3];
+#endif
   unsigned int index;
   EntityEntry *entry;
   Entity *entity;
@@ -985,8 +1005,18 @@ Model *Turret::FindEnemyTarget(BoundingBox *territory) {
 void Machine::FireAtTarget(int spread) {
   Vec3 muzzle;
   Vec3 aim_point;
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int temp[2];
+    int temp_z;
+  } together;
+  auto &temp = together.temp;
+  auto &temp_z = together.temp_z;
+#else
   int temp_z;
   int temp[2];
+#endif
   Vec3 direction;
   int has_health;
   CameraNode *spread_seed;
@@ -1042,7 +1072,11 @@ void Machine::FireAtTarget(int spread) {
         spread_x = 0;
         spread_z = 0;
       }
+#ifdef PC
+      GET_POSITION(target, temp);
+#else
       ((Function)(target_methods[7] + (int)target_methods))(temp, target);
+#endif
       aim_point.Copy2((Vec3 *)temp);
       aim_point.x += spread_x;
       aim_point.z += spread_z;

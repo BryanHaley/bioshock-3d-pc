@@ -66,8 +66,18 @@ int MachineGun::Fire() {
   Vec3 aim_end;
   Vec3 heading;
   Vec3 aim_direction;
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int temp[2];
+    TempZ3 *temp_z;
+  } together;
+  auto &temp = together.temp;
+  auto &temp_z = together.temp_z;
+#else
   TempZ3 *temp_z;
   int temp[2];
+#endif
   Vec3 away;
   Vec3 target_position;
   App *app;

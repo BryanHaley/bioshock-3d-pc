@@ -9,8 +9,18 @@ MainMenuScreen::MainMenuScreen() {
 }
 
 void MainMenuScreen::ContinueGame() {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int file_name;
+    int header[25];
+  } together;
+  auto &file_name = together.file_name;
+  auto &header = together.header;
+#else
   int header[25];
   int file_name;
+#endif
   App *app;
   FileManager *files;
   int file;
@@ -63,9 +73,21 @@ void MainMenuScreen::ContinueGame() {
 }
 
 void MainMenuScreen::Initialise() {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int name_parts[3];
+    int file_name;
+    char header[12];
+  } together;
+  auto &name_parts = together.name_parts;
+  auto &file_name = together.file_name;
+  auto &header = together.header;
+#else
   char header[12];
   int file_name;
   int name_parts[3];
+#endif
   FileManager *files;
   int file;
   int old_text;
@@ -466,8 +488,18 @@ int MainMenuScreen::Render() {
 }
 
 int MainMenuScreen::Update(int) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int header[24];
+    int file_name;
+  } together;
+  auto &header = together.header;
+  auto &file_name = together.file_name;
+#else
   int file_name;
   int header[24];
+#endif
   App *app;
   App *app2;
   unsigned short next_item;

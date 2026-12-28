@@ -285,8 +285,10 @@ struct Scale {
   Block147 *unknown_c;
 };
 
+#ifndef PC
 extern const char Cutscene_methods[];
 extern const char Tenenbaum_methods[];
+#endif
 
 Vec3 *CutscenePath_AddPoint(Path *, Point2 *, int);
 void CutscenePath_SetTrackTarget(Path *, char *, int, int);

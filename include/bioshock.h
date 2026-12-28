@@ -73,4 +73,10 @@
 #include "water_and_oil.h"
 #include "weapons.h"
 
+#ifdef PC
+#include "../pc/view.h"
+#include "../pc/game_data.h"
+#include "../pc/method_tables.h"
+#endif
+
 #endif

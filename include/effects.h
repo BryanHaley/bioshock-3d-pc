@@ -165,7 +165,9 @@ struct Block171 {
   int reserved_0[21];
 };
 
+#ifndef PC
 extern const char Flame_methods[];
+#endif
 
 void Effects_SetFadeAmount(int, unsigned int, int);
 void Effects_SetFadeColor(int, int, int, int);

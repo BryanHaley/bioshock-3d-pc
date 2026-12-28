@@ -3,8 +3,18 @@
 #include "bioshock.h"
 
 MapScreen::MapScreen() {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int work[2];
+    int file_name;
+  } together;
+  auto &work = together.work;
+  auto &file_name = together.file_name;
+#else
   int file_name;
   int work[2];
+#endif
   Vec3 *centre;
   GameEngine *engine;
   int zero;

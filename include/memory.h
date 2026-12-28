@@ -142,8 +142,10 @@ public:
   int reserved_0[375];
 };
 
+#ifndef PC
 extern const char Object_methods[];
 extern const char table[];
+#endif
 
 MemoryTracker *MemoryTracker_FindAllocations(MemoryTracker *, int, int *, int *);
 SmallRecord *SmallRecord_Create(SmallRecord *);

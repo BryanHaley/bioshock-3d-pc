@@ -45,8 +45,10 @@ public:
   int unknown_b8;
 };
 
+#ifndef PC
 extern const char DownloadManager_methods[];
 extern const char empty_request_text[];
 extern const char empty_percent_text[];
+#endif
 
 #endif

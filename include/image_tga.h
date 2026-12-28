@@ -40,12 +40,18 @@ struct RgbPixel {
   char reserved_3[1];
 };
 
+#ifdef PC
+struct alignas(4) Source7 {
+#else
 struct Source7 {
+#endif
   unsigned char unknown_0;
   unsigned char unknown_1;
   unsigned char unknown_2;
 };
 
+#ifndef PC
 extern const char TgaImage_methods[];
+#endif
 
 #endif

@@ -420,38 +420,38 @@ int RendererBase::DrawMesh(Mesh *mesh, int, int) {
   RendererBase *restore_blend_renderer;
 
   Render_SetDrawMode(0);
-  set_depth_test = AT(int, AT(MethodTable *, this, 0), 88) + (int)AT(MethodTable *, this, 0);
+  set_depth_test = METHOD_ADDRESS(AT(int, AT(MethodTable *, this, 0), 88), AT(MethodTable *, this, 0));
   if ((mesh->render_flags & 4) != 0) {
-    ((Function)set_depth_test)(this, 1);
+    METHOD(set_depth_test)(this, 1);
     depth_renderer = this;
     depth_renderer->SetBlendMode(0);
   } else {
-    ((Function)set_depth_test)(this, 0);
+    METHOD(set_depth_test)(this, 0);
     no_depth_renderer = this;
     no_depth_renderer->SetBlendMode(1);
   }
-  set_depth_write = AT(int, AT(MethodTable *, this, 0), 84) + (int)AT(MethodTable *, this, 0);
+  set_depth_write = METHOD_ADDRESS(AT(int, AT(MethodTable *, this, 0), 84), AT(MethodTable *, this, 0));
   if ((mesh->render_flags & 2) != 0) {
-    ((Function)set_depth_write)(this, 1);
+    METHOD(set_depth_write)(this, 1);
   } else {
-    ((Function)set_depth_write)(this, 0);
+    METHOD(set_depth_write)(this, 0);
   }
   if (mesh->blend_mode == 0) {
     is_blended = 0;
     opaque_renderer = this;
     opaque_renderer->SetDepthWrite(0);
   } else {
-    set_blend = AT(MethodTable *, this, 0)->method_offset + (int)AT(MethodTable *, this, 0);
+    set_blend = METHOD_ADDRESS(AT(MethodTable *, this, 0)->method_offset, AT(MethodTable *, this, 0));
     if (mesh->blend_mode == 1) {
       is_blended = 1;
-      ((Function)set_blend)(this, 5);
+      METHOD(set_blend)(this, 5);
       additive_renderer = this;
       additive_renderer->SetVertices(0);
       additive_depth_renderer = this;
       additive_depth_renderer->SetBlendMode(1);
     } else {
       is_blended = 1;
-      ((Function)set_blend)(this, 1);
+      METHOD(set_blend)(this, 1);
       alpha_renderer = this;
       alpha_renderer->SetVertices(0);
       alpha_depth_renderer = this;
@@ -597,6 +597,31 @@ int RendererBase::DrawScaledModel(Model *model, int use_scale) {
 
 // Draws the current mesh with per-corner colours, clipping each triangle before filling it.
 void RenderState::DrawShadedTriangles(int vertex_total, int unused, RenderContext *software_renderer) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    ScreenTriangle triangle;
+    ShadedClipWork clip_work;
+    ClippedVertex clipped;
+    SecondCopy second_copy;
+    ThirdCopy third_copy;
+    TriangleCorner first_corner;
+    SecondCorner second_corner;
+    ShadedDrawWork work;
+    int scale[16];
+    int model_view[32];
+  } together;
+  auto &triangle = together.triangle;
+  auto &clip_work = together.clip_work;
+  auto &clipped = together.clipped;
+  auto &second_copy = together.second_copy;
+  auto &third_copy = together.third_copy;
+  auto &first_corner = together.first_corner;
+  auto &second_corner = together.second_corner;
+  auto &work = together.work;
+  auto &scale = together.scale;
+  auto &model_view = together.model_view;
+#else
   int model_view[32];
   int scale[16];
   ShadedDrawWork work;
@@ -607,6 +632,7 @@ void RenderState::DrawShadedTriangles(int vertex_total, int unused, RenderContex
   ClippedVertex clipped;
   ShadedClipWork clip_work;
   ScreenTriangle triangle;
+#endif
   int colour_source;
   int buffers_word;
   int source;
@@ -794,6 +820,12 @@ void RenderState::DrawShadedTriangles(int vertex_total, int unused, RenderContex
   source = *(int *)model_view[17];
   work.camera_node_4 = (CameraNode *)(short)(*(unsigned int *)&this->texture_width >> 1);
   work.unknown_80 = (char *)(short)(*(unsigned int *)&this->texture_height >> 1);
+#ifdef PC
+  if (is_drawing_hands) {
+    work.camera_node_4 = (CameraNode *)((int)work.camera_node_4 + hands_right);
+    work.unknown_80 += hands_down;
+  }
+#endif
   shift = AT(int, model_view[31], 1696);
   buffers = model_view[17];
   offset_x = model_view[12];
@@ -1305,10 +1337,24 @@ void RenderState::DrawShadedTriangles(int vertex_total, int unused, RenderContex
 
 // Turns the model's points into screen points, clips each triangle and hands it to the filler.
 void RenderState::DrawTexturedShadedTriangles(int unused, int unused2, RenderContext *software_renderer) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    ScreenTriangle triangle;
+    Polygon2 work;
+    int scale[16];
+    int model_view[22];
+  } together;
+  auto &triangle = together.triangle;
+  auto &work = together.work;
+  auto &scale = together.scale;
+  auto &model_view = together.model_view;
+#else
   int model_view[22];
   int scale[16];
   Polygon2 work;
   ScreenTriangle triangle;
+#endif
   int *buffers;
   unsigned short vertex_count;
   int default_stride;
@@ -1444,6 +1490,12 @@ void RenderState::DrawTexturedShadedTriangles(int unused, int unused2, RenderCon
   source = (ModelVertex *)(*buffers - work.unknown_54);
   work.camera_node = (CameraNode *)(short)(*(unsigned int *)&this->texture_width >> 1);
   work.unknown_4c = (char *)(short)(*(unsigned int *)&this->texture_height >> 1);
+#ifdef PC
+  if (is_drawing_hands) {
+    work.camera_node = (CameraNode *)((int)work.camera_node + hands_right);
+    work.unknown_4c += hands_down;
+  }
+#endif
   if (work.unknown_54 == 6) {
     vertex = 0;
     if (vertex_count != 0) {
@@ -1798,6 +1850,33 @@ void RenderState::DrawTexturedShadedTriangles(int unused, int unused2, RenderCon
 // Draws the current mesh with its texture, clipping each triangle before filling it.
 void Renderer_DrawTexturedTriangles(RenderState *renderer, int unused, TriangleIndex *unused2,
                                     SoftwareRenderer *software_renderer) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    ScreenTriangle triangle;
+    Polygon clip_work;
+    ClippedVertex clipped;
+    SecondCopy second_copy;
+    ThirdCopy third_copy;
+    TriangleCorner first_corner;
+    int second_x;
+    int second_corner[7];
+    int work[38];
+    int scale[16];
+    int model_view[25];
+  } together;
+  auto &triangle = together.triangle;
+  auto &clip_work = together.clip_work;
+  auto &clipped = together.clipped;
+  auto &second_copy = together.second_copy;
+  auto &third_copy = together.third_copy;
+  auto &first_corner = together.first_corner;
+  auto &second_x = together.second_x;
+  auto &second_corner = together.second_corner;
+  auto &work = together.work;
+  auto &scale = together.scale;
+  auto &model_view = together.model_view;
+#else
   int model_view[25];
   int scale[16];
   int work[38];
@@ -1809,6 +1888,7 @@ void Renderer_DrawTexturedTriangles(RenderState *renderer, int unused, TriangleI
   ClippedVertex clipped;
   Polygon clip_work;
   ScreenTriangle triangle;
+#endif
   TriangleBuffer *buffers;
   unsigned short vertex_count;
   int default_stride;
@@ -2000,6 +2080,12 @@ void Renderer_DrawTexturedTriangles(RenderState *renderer, int unused, TriangleI
   work[36] = (short)(*(unsigned int *)&renderer->texture_width >> 1);
   state_tail = model_view[23];
   work[35] = (short)(*(unsigned int *)&renderer->texture_height >> 1);
+#ifdef PC
+  if (is_drawing_hands) {
+    work[36] += hands_right;
+    work[35] += hands_down;
+  }
+#endif
   mode_pair = (ModePair *)(state_tail + 1688);
   flat_mode = mode_pair->flat_mode;
   shift = mode_pair->shift;
@@ -2555,7 +2641,7 @@ void SoftwareRenderer::FreeLevel() {
     if (slot->textures != NULL) {
       method_table = (int *)slot->textures->unknown_0;
       method_offset = *method_table;
-      ((Function)(method_offset + (int)method_table))(slot->textures, 1);
+      METHOD(METHOD_ADDRESS(method_offset, method_table))(slot->textures, 1);
     }
   }
   if (blended_draw_entries != NULL) {
@@ -3486,8 +3572,18 @@ void Renderer_SetDrawOption(int enabled) {
 void Renderer_SetEffectMode(int mode) { ((GameEngine *)NULL)->GetInstance()->context->mode_4 = mode; }
 
 void Renderer_SetFrustum(int left, int right, int top, int bottom, int near_z, int far_z) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int scratch[16];
+    int frustum[25];
+  } together;
+  auto &scratch = together.scratch;
+  auto &frustum = together.frustum;
+#else
   int frustum[25];
   int scratch[16];
+#endif
   RenderState *state;
   int two;
   int near_sign;
@@ -3841,10 +3937,24 @@ void Renderer_SetOrtho(int left, int right, int bottom, int top, int near_z, int
 
   state = ((GameEngine *)NULL)->GetInstance()->context;
   state->is_2d = 1;
+#ifdef PC
+  // The menus are laid out for the phone's screen, whatever the size of the picture.
+  clip_left = 0;
+  clip_right = picture_width;
+  clip_top = 0;
+  clip_bottom = picture_height;
+  int margin_x = (int)((picture_width - SCREEN_WIDTH * picture_scale) * 32768LL / picture_scale);
+  int margin_y = (int)((picture_height - SCREEN_HEIGHT * picture_scale) * 32768LL / picture_scale);
+  left -= margin_x;
+  right += margin_x;
+  top -= margin_y;
+  bottom += margin_y;
+#else
   clip_left = left >> 16;
   clip_right = right >> 16;
   clip_top = top >> 16;
   clip_bottom = bottom >> 16;
+#endif
   two = 0x20000;
   memcpy(&ortho, (void *)ortho_template, 64);
   ortho.two_low = two;
@@ -4389,9 +4499,21 @@ int *SoftwareRenderer_AddTriangleShortIndexed(Renderer *renderer, int x_first, i
 
 // Cuts off the parts of triangles that reach past the near limit.
 void SoftwareRenderer_ClipDepthByteIndexed(Renderer *renderer, int mode) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    CutPoint cut_point;
+    PlanePoint plane_point;
+    int plane_normal[6];
+  } together;
+  auto &cut_point = together.cut_point;
+  auto &plane_point = together.plane_point;
+  auto &plane_normal = together.plane_normal;
+#else
   int plane_normal[6];
   PlanePoint plane_point;
   CutPoint cut_point;
+#endif
   ClippedPoints *clipped_points;
   int index;
   Indices *corners;
@@ -4623,12 +4745,30 @@ void SoftwareRenderer_ClipDepthByteIndexed(Renderer *renderer, int mode) {
 }
 
 void SoftwareRenderer_ClipDepthShortIndexed(Renderer *renderer, int mode) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    CutPoint cut_point;
+    ClippedPoints clipped_points;
+    FirstCorner first_corner;
+    Work2 work;
+    PlanePoint plane_point;
+    int plane_normal[7];
+  } together;
+  auto &cut_point = together.cut_point;
+  auto &clipped_points = together.clipped_points;
+  auto &first_corner = together.first_corner;
+  auto &work = together.work;
+  auto &plane_point = together.plane_point;
+  auto &plane_normal = together.plane_normal;
+#else
   int plane_normal[7];
   PlanePoint plane_point;
   Work2 work;
   FirstCorner first_corner;
   ClippedPoints clipped_points;
   CutPoint cut_point;
+#endif
   int *triangle_flags;
   int index;
   Indices *corners;
@@ -5139,6 +5279,29 @@ void SoftwareRenderer_DrawColoredSpans(TriangleGradients *gradients, LeftEdge *l
 
 // Draws a list of triangles from vertex indices.
 void SoftwareRenderer_DrawElements(Renderer2 *renderer, int *bitmap) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int piece[12];
+    PieceSecond piece_second;
+    DrawStateData draw_state;
+    int triangle[12];
+    SecondVertex second_vertex;
+    ThirdVertex third_vertex;
+    int clipped_count;
+    int clip_bounds[24];
+    int clipped_vertices[92];
+  } together;
+  auto &piece = together.piece;
+  auto &piece_second = together.piece_second;
+  auto &draw_state = together.draw_state;
+  auto &triangle = together.triangle;
+  auto &second_vertex = together.second_vertex;
+  auto &third_vertex = together.third_vertex;
+  auto &clipped_count = together.clipped_count;
+  auto &clip_bounds = together.clip_bounds;
+  auto &clipped_vertices = together.clipped_vertices;
+#else
   int clipped_vertices[92];
   int clip_bounds[24];
   int clipped_count;
@@ -5148,6 +5311,7 @@ void SoftwareRenderer_DrawElements(Renderer2 *renderer, int *bitmap) {
   DrawStateData draw_state;
   PieceSecond piece_second;
   int piece[12];
+#endif
   int viewport_width;
   int viewport_top;
   int viewport_height;
@@ -6995,7 +7159,12 @@ void SoftwareRenderer::FillRect(int left, int top, int right, int bottom, int re
   int box[4];
   SoftwareRenderer *self_renderer;
 
+#ifdef PC
+  View_FitBox(&left, &top, &right, &bottom);
   Box_FromCorners((Box *)box, left, top, right, bottom);
+#else
+  Box_FromCorners((Box *)box, left, top, right, bottom);
+#endif
   self_renderer = this;
   BlendRect((signed char)alpha << 24 |
                 (unsigned int)((unsigned char)blue << 16 |
@@ -7692,8 +7861,18 @@ int Render_IsTextureName(int name) {
 }
 
 void Render_Rotate(unsigned int angle, int axis_x, int axis_y, int axis_z) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    Rotation rotation;
+    Axis axis;
+  } together;
+  auto &rotation = together.rotation;
+  auto &axis = together.axis;
+#else
   Axis axis;
   Rotation rotation;
+#endif
   int half_angle;
   int sine;
   int x_sign;
@@ -7997,8 +8176,12 @@ BlitImage *BlitImage_Create(BlitImage *image) {
   height = texture->height;
   image->texture_height = height;
   image->SetSourceRect(0, 0, width, height);
+#ifdef PC
+  image->SetScale(0x10000, 0x10000);
+#else
   image->scale_x = 0x10000;
   image->scale_y = 0x10000;
+#endif
   image->width = image->texture_width;
   image->height = image->texture_height;
   image->x = 0;
@@ -8007,10 +8190,29 @@ BlitImage *BlitImage_Create(BlitImage *image) {
 }
 
 // Draws a scaled, palette-based picture onto the screen, skipping the see-through colour.
+#ifdef PC
+// Whether the image being drawn goes on to the picture's edges, mirrored where it ends.
+static bool goes_past_sides;
+static bool goes_past_top;
+static bool goes_past_bottom;
+#endif
+
 void BlitImage::Draw() {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int visible[4];
+    int image_box[4];
+    int screen_box[6];
+  } together;
+  auto &visible = together.visible;
+  auto &image_box = together.image_box;
+  auto &screen_box = together.screen_box;
+#else
   int screen_box[6];
   int image_box[4];
   int visible[4];
+#endif
   Texture30 *texture;
   int scaled_width;
   int scaled_height;
@@ -8048,6 +8250,34 @@ void BlitImage::Draw() {
             y = visible[1] - visible[3];
             step_x = source_width * 0x10000 / scaled_width;
             step_y = source_height * 0x10000 / scaled_height;
+#ifdef PC
+            if (goes_past_sides || goes_past_top || goes_past_bottom) {
+              int first_x = goes_past_sides ? 0 : *image_box - image_box[2];
+              int last_x = goes_past_sides ? picture_width : *image_box + image_box[2];
+              int first_y = goes_past_top ? 0 : image_box[1] - image_box[3];
+              int last_y = goes_past_bottom ? picture_height : image_box[1] + image_box[3];
+              first_x = first_x < 0 ? 0 : first_x;
+              first_y = first_y < 0 ? 0 : first_y;
+              last_x = last_x > picture_width ? picture_width : last_x;
+              last_y = last_y > picture_height ? picture_height : last_y;
+              for (y = first_y; y < last_y; y++) {
+                v = View_Mirror(y - this->y, scaled_height) * step_y + source_y * 0x10000;
+                for (x = first_x; x < last_x; x++) {
+                  u = View_Mirror(x - this->x, scaled_width) * step_x + source_x * 0x10000;
+                  colour =
+                      *(short *)((int)texture +
+                                 *(unsigned char *)((int)texture +
+                                                    (texture_width * (texture_height - 1 - (v >> 16)) + (u >> 16)) +
+                                                    512) *
+                                     2);
+                  if (colour - 63488 != 31) {
+                    screen_pixels[y * picture_width + x] = colour;
+                  }
+                }
+              }
+              return;
+            }
+#endif
             start_u = (left - this->x) * step_x + source_x * 0x10000;
             v = (y - this->y) * step_y + source_y * 0x10000;
             half_width = visible[2];
@@ -8107,13 +8337,30 @@ int BlitImage::LockScreen() {
 }
 
 void BlitImage::SetPosition(int x, int y) {
+#ifdef PC
+  goes_past_sides = x <= 0 && x + width >= SCREEN_WIDTH;
+  goes_past_top = (goes_past_sides && y <= 0) || (y <= 0 && y + height >= SCREEN_HEIGHT);
+  goes_past_bottom = y + height >= SCREEN_HEIGHT && (goes_past_sides || y <= 0);
+  goes_past_sides = goes_past_sides && picture_width > SCREEN_WIDTH * picture_scale;
+  goes_past_top = goes_past_top && picture_height > SCREEN_HEIGHT * picture_scale;
+  goes_past_bottom = goes_past_bottom && picture_height > SCREEN_HEIGHT * picture_scale;
+  goes_past_sides = goes_past_sides && scene_zoom == 1;
+  this->x = View_PlaceX(x);
+  this->y = View_PlaceY(y);
+#else
   this->x = x;
   this->y = y;
+#endif
 }
 
 void BlitImage::SetScale(int scale_x, int scale_y) {
+#ifdef PC
+  this->scale_x = (int)(scale_x * picture_scale * scene_zoom);
+  this->scale_y = (int)(scale_y * picture_scale * scene_zoom);
+#else
   this->scale_x = scale_x;
   this->scale_y = scale_y;
+#endif
 }
 
 void BlitImage::SetSize(int width, int height) {
@@ -8765,8 +9012,18 @@ void Triangles_QuickSort(int first, int last, int *depths, int *indices) {
 
 void BlendRect(int colour, unsigned short *pixels, int screen_width, int screen_height, int center_x, int center_y,
                int half_width, int half_height) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int visible[4];
+    int screen_box[4];
+  } together;
+  auto &visible = together.visible;
+  auto &screen_box = together.screen_box;
+#else
   int screen_box[4];
   int visible[4];
+#endif
   int half_rows;
   int left;
   int top;
@@ -8983,7 +9240,15 @@ RenderState *RenderState_Create(RenderState *state) {
     state->edge_set = 0;
     state->InitSpanRoutines();
     state->InitEdgeRoutines();
+#ifdef PC
+    // Rounding at the edge of a wide triangle can ask for any 16-bit depth, so there has to be an answer for each.
+    table = (unsigned int *)operator new[](0x40000);
+    for (int depth = 32767; depth < 0x10000; depth++) {
+      table[depth] = (unsigned int)(*&reciprocal_one / 32767);
+    }
+#else
     table = (unsigned int *)operator new[](0x20004);
+#endif
     reciprocal_table = (int)table;
     state->is_2d = 0;
     *(int *)table = 0x80000000;

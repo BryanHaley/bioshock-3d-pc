@@ -342,6 +342,7 @@ struct Block207 {
   char reserved_16[2];
 };
 
+#ifndef PC
 extern const char Image_methods[];
 extern const char OwnedImage_methods[];
 extern const char BmpImage_methods[];
@@ -352,6 +353,7 @@ extern const char table_19[];
 extern const char table_49[];
 extern const char empty_image_name[];
 extern const int text_eap_used_d;
+#endif
 
 Texture *Texture_Create(Texture *, GameEngine *, String *, int, int);
 int TextureManager_RemoveByName(Textures *, String *);

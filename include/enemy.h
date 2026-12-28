@@ -262,8 +262,10 @@ struct PlayerView2 {
   int eye_height;
 };
 
+#ifndef PC
 extern const long long sight_range;
 extern const long long far_distance;
+#endif
 
 int Enemy_AdvancePatrolPoint(Enemy15 *);
 int Enemy_ArriveAtWaypoint(LeadheadSplicer *);

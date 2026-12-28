@@ -27,7 +27,11 @@ struct Inflater {
   int *unknown_0;
 };
 
+#ifdef PC
+struct alignas(4) Compressed {
+#else
 struct Compressed {
+#endif
   signed char method_byte;
   signed char flag_byte;
 };
@@ -41,6 +45,7 @@ public:
   int symbol;
 };
 
+#ifndef PC
 extern const char table_48[];
 extern const char length_base_by_symbol[];
 extern const char length_extra_bits_by_symbol[];
@@ -54,6 +59,7 @@ extern char distance_base_table[];
 extern char distance_extra_bits_table[];
 extern char code_length_order[];
 extern char adler_checksum_object[];
+#endif
 
 void Deflate_CompressDynamic(DeflateSettings *, ByteArray *, DataBuffer *, DeflateSettings *);
 void Deflate_CompressFixed(DeflateSettings *, ByteArray *, DataBuffer *, DeflateSettings *);

@@ -11,7 +11,11 @@ public:
   virtual File *Close(File *file);
   virtual void Remove(int *path);
   virtual int Write(int argument1, int argument2, int argument3);
+#ifdef PC
+  virtual int WriteByte(int file, int data, int size);
+#else
   virtual int WriteByte();
+#endif
   virtual int Read(int argument1, int argument2, int argument3);
   virtual int ReadByte(int argument1, int argument2, int argument3);
   virtual int Seek(int argument1, int argument2, int argument3);
@@ -142,8 +146,10 @@ public:
   int reserved_4[3];
 };
 
+#ifndef PC
 extern const char text_divide_by_zero[];
 extern const char resource_folder[];
+#endif
 
 void FileManager_IgnorePath(int, int *);
 int ResourceList_RemoveById(Resources *, int);

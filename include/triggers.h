@@ -204,12 +204,14 @@ public:
   char reserved_992[2];
 };
 
+#ifndef PC
 extern const char TriggerTargetList_methods[];
 extern const char TriggerActionList_methods[];
 extern const char TriggerZone_methods[];
 extern const long long table_41;
 extern const char table_53[];
 extern const char text_inegun_m3d[];
+#endif
 
 TriggerAction *TriggerAction_Create(TriggerAction *);
 int TriggerAction_AcquireWeapons(int, Entity *);

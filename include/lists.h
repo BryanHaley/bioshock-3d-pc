@@ -546,6 +546,7 @@ public:
   int data;
 };
 
+#ifndef PC
 extern const char List2_methods[];
 extern const char Array_methods[];
 extern const char Holder_methods[];
@@ -561,6 +562,7 @@ extern const char EventList_methods[];
 extern const char LabelList_methods[];
 extern const char TrackList_methods[];
 extern const char OwnedList_methods[];
+#endif
 
 void ByteArray_GetEnd(ByteArray *, Array *, signed char *);
 void ByteArray_Init(ByteArray *);

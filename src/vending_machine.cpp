@@ -652,11 +652,27 @@ void Shop::DrawItemList() {
 }
 
 void Shop_DrawPurchaseFrame(char *shop_page, int unused) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int number_pointer;
+    int number;
+    char digits[100];
+    int number_text;
+    char label[20];
+  } together;
+  auto &number_pointer = together.number_pointer;
+  auto &number = together.number;
+  auto &digits = together.digits;
+  auto &number_text = together.number_text;
+  auto &label = together.label;
+#else
   char label[20];
   int number_text;
   char digits[100];
   int number;
   int number_pointer;
+#endif
   App *app;
   int screen_width;
   App *app2;
@@ -777,8 +793,18 @@ void Shop::LoadGeneItems() {
 }
 
 void Shop::LoadItems() {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int file[68];
+    char file_name[28];
+  } together;
+  auto &file = together.file;
+  auto &file_name = together.file_name;
+#else
   char file_name[28];
   int file[68];
+#endif
   BrewHelpers *helpers;
   RayHit *format_text;
   int item_count;
@@ -2074,7 +2100,11 @@ VendingMachine *VendingMachine_Create(VendingMachine *machine, char *name) {
       return machine;
     }
   }
+#ifdef PC
+  CONSTRUCT(machine, BasicEntity, (name));
+#else
   CONSTRUCT(machine, Entity, (name));
+#endif
   AT(Quad *, machine, 0) = (Quad *)VendingMachine_methods;
   Array_Construct((int)machine + 320, (int)&machine->name_count, 4, (int)Pointer_Create);
   CONSTRUCT(&machine->list, ProductList, ());
@@ -3542,10 +3572,24 @@ BrewHelpers *PowerToThePeople::Refresh() {
 }
 
 GeneBankScreen::GeneBankScreen(Player *player) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int second_point[2];
+    char *file_name;
+    int first_point[2];
+    int path;
+  } together;
+  auto &second_point = together.second_point;
+  auto &file_name = together.file_name;
+  auto &first_point = together.first_point;
+  auto &path = together.path;
+#else
   int path;
   int first_point[2];
   char *file_name;
   int second_point[2];
+#endif
   Vec3 third_point;
   Vec3 fourth_point;
   Sprite *sprite;
@@ -3621,6 +3665,25 @@ GeneBankScreen::GeneBankScreen(Player *player) {
 }
 
 void GeneBankScreen::LoadTexts() {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int unused_buffer[3];
+    int skipped_text[147];
+    char skipped_line[12];
+    int bank_file[68];
+    int item_file[68];
+    char bank_path[28];
+    char item_path[28];
+  } together;
+  auto &unused_buffer = together.unused_buffer;
+  auto &skipped_text = together.skipped_text;
+  auto &skipped_line = together.skipped_line;
+  auto &bank_file = together.bank_file;
+  auto &item_file = together.item_file;
+  auto &bank_path = together.bank_path;
+  auto &item_path = together.item_path;
+#else
   char item_path[28];
   char bank_path[28];
   int item_file[68];
@@ -3628,6 +3691,7 @@ void GeneBankScreen::LoadTexts() {
   char skipped_line[12];
   int skipped_text[147];
   int unused_buffer[3];
+#endif
   int item_count;
   int i;
   int item;

@@ -192,7 +192,9 @@ struct Colour3 {
   int alpha;
 };
 
+#ifndef PC
 extern const char PlayingScreen_methods[];
 extern const char text_lesister[];
+#endif
 
 #endif

@@ -58,8 +58,10 @@ public:
   int is_data_owned;
 };
 
+#ifndef PC
 extern const int ten_low_word;
 extern const int ten_high_word;
+#endif
 
 void TextFile_Create(TextFile *);
 

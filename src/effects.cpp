@@ -337,8 +337,18 @@ void RecordTable::SortByDistance() {
 void RecordTable::UpdateAndRender() {
   Vec3 position;
   Vec3 direction;
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    TargetTransform target_transform;
+    int damage;
+  } together;
+  auto &target_transform = together.target_transform;
+  auto &damage = together.damage;
+#else
   int damage;
   TargetTransform target_transform;
+#endif
   Vec3 frame_args;
   int slot_index;
   Slot2 *slot;
@@ -2228,10 +2238,24 @@ Flame::Flame(Vec3 *position) : Entity("fire") {
 // Burns enemies standing in the fire and can set off a hanging object.
 int Flame::Update(BaseEngine *unused) {
   Vec3 target_position;
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int push_x;
+    int no_direction;
+    int blast_position[2];
+    int damage;
+  } together;
+  auto &push_x = together.push_x;
+  auto &no_direction = together.no_direction;
+  auto &blast_position = together.blast_position;
+  auto &damage = together.damage;
+#else
   int damage;
   int blast_position[2];
   int no_direction;
   int push_x;
+#endif
   Vec3 player_position;
   int message[3];
   int is_in_water;

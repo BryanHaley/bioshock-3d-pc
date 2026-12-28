@@ -6,9 +6,21 @@ void LootPopup::DrawAdamCounter() {
   int image_name;
   char number_text[36];
   char digits[12];
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int position_x;
+    char *number_pointer;
+    int number;
+  } together;
+  auto &position_x = together.position_x;
+  auto &number_pointer = together.number_pointer;
+  auto &number = together.number;
+#else
   int number;
   char *number_pointer;
   int position_x;
+#endif
   Position position;
   Sprite *sprite;
   Sprite *new_sprite;
@@ -28,6 +40,9 @@ void LootPopup::DrawAdamCounter() {
   int number_chars;
   Sprite *old_sprite;
 
+#ifdef PC
+  HudAnchor anchor(HUD_END, HUD_MIDDLE);
+#endif
   if (GetApp()->game->level->show_countdown != 0) {
     DrawCountdown();
   }
@@ -120,9 +135,21 @@ void LootPopup::DrawCountdown() {
   int image_name;
   char number_text[36];
   char digits[12];
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int position_x;
+    char *number_pointer;
+    int number;
+  } together;
+  auto &position_x = together.position_x;
+  auto &number_pointer = together.number_pointer;
+  auto &number = together.number;
+#else
   int number;
   char *number_pointer;
   int position_x;
+#endif
   Position position;
   Sprite *new_icon;
   Sprite *icon;
@@ -136,6 +163,9 @@ void LootPopup::DrawCountdown() {
   int x;
   int number_chars;
 
+#ifdef PC
+  HudAnchor anchor(HUD_START, HUD_MIDDLE);
+#endif
   if (GetApp()->game->level->countdown_icon == NULL) {
     new_icon = (Sprite *)(Level *)new Sprite(GetApp()->game->engine);
     GetApp()->game->level->countdown_icon = (Sprite *)(int)new_icon;
@@ -180,9 +210,21 @@ void LootPopup::DrawDollarCounter() {
   int image_name;
   char number_text[36];
   char digits[12];
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int position_x;
+    char *number_pointer;
+    int number;
+  } together;
+  auto &position_x = together.position_x;
+  auto &number_pointer = together.number_pointer;
+  auto &number = together.number;
+#else
   int number;
   char *number_pointer;
   int position_x;
+#endif
   Position position;
   Sprite *new_sprite;
   int image_chars;
@@ -206,6 +248,9 @@ void LootPopup::DrawDollarCounter() {
   int x;
   int number_chars;
 
+#ifdef PC
+  HudAnchor anchor(HUD_END, HUD_MIDDLE);
+#endif
   shown = 0;
   if (dollar_sprite == NULL) {
     if (show_dollars != 0) {
@@ -366,6 +411,9 @@ int LootPopup::DrawStatusPanel() {
     GetApp()->game->level->messages->Draw();
   }
   GetApp()->game->FindEntityByName("player");
+#ifdef PC
+  HudAnchor anchor(HUD_START, HUD_START);
+#endif
   panel_sprite->is_blended = 1;
   panel_sprite->blend_mode = 1;
   panel_sprite->SetSize(0, 0, 0x460000, 0x270000);
@@ -475,6 +523,9 @@ int LootPopup::DrawStatusPanel() {
     items_frames_left--;
   }
   if (show_bar != 0) {
+#ifdef PC
+    HudAnchor bar_anchor(HUD_MIDDLE, HUD_START);
+#endif
     bar_sprite->SetSize(0, 0, 0x590000, 0xa0000);
     bar_sprite->SetTextureRect(0x350000, 0xc10000, 0x8e0000, 0xcb0000);
     Sprite_SetPosition(bar_sprite, bar_x * 0x10000, bar_y * 0x10000);
@@ -2308,7 +2359,7 @@ void LootPopup::Destroy(int free_memory) {
     if (app->game->level->countdown_icon != NULL) {
       methods = (int *)*(int *)app->game->level->countdown_icon;
       destroy_offset = *methods;
-      ((Function)(destroy_offset + (int)methods))(app->game->level->countdown_icon, 1);
+      METHOD(METHOD_ADDRESS(destroy_offset, methods))(app->game->level->countdown_icon, 1);
     }
     result = GetApp()->game->level;
     result->countdown_icon = NULL;

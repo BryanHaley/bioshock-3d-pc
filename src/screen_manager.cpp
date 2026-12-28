@@ -699,8 +699,18 @@ void PlayingScreen::SpawnCutsceneBlood() {
 
 // Runs a scripted scene frame by frame: moves the camera, plays the actors' cues and hands the level back when it ends.
 int PlayingScreen::Update(BaseEngine *elapsed_time) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int effect_position[2];
+    int scene_id;
+  } together;
+  auto &effect_position = together.effect_position;
+  auto &scene_id = together.scene_id;
+#else
   int scene_id;
   int effect_position[2];
+#endif
   Vec3 axis_y;
   Vec3 message;
   App *app;
@@ -1242,7 +1252,7 @@ int PlayingScreen::Update(BaseEngine *elapsed_time) {
         if (is_holding == 0) {
           path_methods = this->camera_path->path_methods;
           update_offset = path_methods->update_offset;
-          ((Function)(update_offset + (int)path_methods))(this->camera_path, elapsed_time);
+          METHOD(METHOD_ADDRESS(update_offset, path_methods))(this->camera_path, elapsed_time);
         }
       } else {
         GetApp()->game->level->player->unknown_274 = 0;

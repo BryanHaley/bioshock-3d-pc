@@ -514,9 +514,21 @@ int Level::DeactivateByName(String *name) {
 
 // Draws the world, skipping whatever is outside the view.
 int Level::Draw() {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int position[3];
+    int sphere[5];
+    LateIndices late_indices;
+  } together;
+  auto &position = together.position;
+  auto &sphere = together.sphere;
+  auto &late_indices = together.late_indices;
+#else
   LateIndices late_indices;
   int sphere[5];
   int position[3];
+#endif
   BrewHelpers *helpers;
   unsigned int late_count;
   int i;
@@ -647,7 +659,7 @@ int Level::Draw() {
       if (object_slot->unknown_0->unknown_74 != 0) {
         object_methods = object_slot->unknown_0->object_methods;
         draw_offset = object_methods->draw_offset;
-        ((Function)(draw_offset + (int)object_methods))(object_slot->unknown_0);
+        METHOD(METHOD_ADDRESS(draw_offset, object_methods))(object_slot->unknown_0);
       }
     }
     Renderer_SetEffectMode(0);
@@ -681,10 +693,24 @@ int Level::Draw() {
 }
 
 int Level::DrawDownloadDebug(int unused) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int style[3];
+    int path_parts[2];
+    char number[8];
+    char name[16];
+  } together;
+  auto &style = together.style;
+  auto &path_parts = together.path_parts;
+  auto &number = together.number;
+  auto &name = together.name;
+#else
   char name[16];
   char number[8];
   int path_parts[2];
   int style[3];
+#endif
   TextDrawer *required_title_drawer;
   int required_index;
   TextDrawer *available_title_drawer;
@@ -1139,6 +1165,29 @@ int Level::DrawReviveScreen() {
 
 // Says how much room the next level needs and lets the player delete older ones to make it.
 int Level::DrawSpaceRequired(int unused) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int scratch;
+    char line[12];
+    char text[84];
+    int name_list;
+    int names[1];
+    int last_name;
+    int name_list_end;
+    int sizes[2];
+    Request request;
+  } together;
+  auto &scratch = together.scratch;
+  auto &line = together.line;
+  auto &text = together.text;
+  auto &name_list = together.name_list;
+  auto &names = together.names;
+  auto &last_name = together.last_name;
+  auto &name_list_end = together.name_list_end;
+  auto &sizes = together.sizes;
+  auto &request = together.request;
+#else
   Request request;
   int sizes[2];
   int name_list_end;
@@ -1148,6 +1197,7 @@ int Level::DrawSpaceRequired(int unused) {
   char text[84];
   char line[12];
   int scratch;
+#endif
   App *app;
   int free_space;
   int found_size;
@@ -1977,9 +2027,21 @@ int Level::LoadSoundSetting() {
 
 // Loads a level a little at a time, one step per call, so the loading screen keeps moving.
 int Level::LoadStep() {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int text_file[65];
+    int buffer[2];
+    int file_name;
+  } together;
+  auto &text_file = together.text_file;
+  auto &buffer = together.buffer;
+  auto &file_name = together.file_name;
+#else
   int file_name;
   int buffer[2];
   int text_file[65];
+#endif
   char level_text_name[32];
   FileManager *files;
   int step;
@@ -2850,11 +2912,27 @@ int Level::Render() {
 
 // Puts the enemies and story flags back the way they were in the saved game.
 Level *Level::RestoreSavedState() {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    char saved_level_name[28];
+    char level_name[24];
+    int file_name;
+    char marker[100];
+    char entity_name[100];
+  } together;
+  auto &saved_level_name = together.saved_level_name;
+  auto &level_name = together.level_name;
+  auto &file_name = together.file_name;
+  auto &marker = together.marker;
+  auto &entity_name = together.entity_name;
+#else
   char entity_name[100];
   char marker[100];
   int file_name;
   char level_name[24];
   char saved_level_name[28];
+#endif
   FileManager *files;
   int file;
   int old_name;
@@ -3965,7 +4043,7 @@ int Level_Update(Level *level, int unused, int elapsed) {
     } else if (submarine != NULL) {
       submarine_methods = submarine->submarine_methods;
       destroy_offset = submarine_methods->destroy_offset;
-      ((Function)(destroy_offset + (int)submarine_methods))(submarine, 0);
+      METHOD(METHOD_ADDRESS(destroy_offset, submarine_methods))(submarine, 0);
     }
     for (j = 0; *(unsigned int *)&(*(Sectors *)&GetApp()->game->list_4).count > j; j = (j + 1) & 255) {
       sector = (Group *)&(*(Sectors *)&GetApp()->game->list_4).items[j];
@@ -4296,7 +4374,7 @@ int Level::UpdateWorld(int elapsed) {
       if (object_slot->unknown_0->unknown_74 != 0) {
         object_methods = object_slot->unknown_0->object_methods;
         object_offset = object_methods->object_offset;
-        ((Function)(object_offset + (int)object_methods))(object_slot->unknown_0, elapsed);
+        METHOD(METHOD_ADDRESS(object_offset, object_methods))(object_slot->unknown_0, elapsed);
       }
     }
     is_rebuild = 0;

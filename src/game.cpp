@@ -86,11 +86,27 @@ int Game::ContinueLoading() {
 }
 
 void BioshockGame::DeleteEmptyDataFiles() {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    char *name_pointer;
+    int name;
+    char file_name[12];
+    int save_string;
+    char *save_name;
+  } together;
+  auto &name_pointer = together.name_pointer;
+  auto &name = together.name;
+  auto &file_name = together.file_name;
+  auto &save_string = together.save_string;
+  auto &save_name = together.save_name;
+#else
   char *save_name;
   int save_string;
   char file_name[12];
   int name;
   char *name_pointer;
+#endif
   FileManager *file_system;
   int file;
   int save_chars;

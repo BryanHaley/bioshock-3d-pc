@@ -217,6 +217,7 @@ public:
   int is_no_selected;
 };
 
+#ifndef PC
 extern const char Screen_methods[];
 extern const char SaveBeforeExitScreen_methods[];
 extern const char LoseProgressScreen_methods[];
@@ -231,6 +232,7 @@ extern const char MainMenuScreen_methods[];
 extern const char AboutScreen_methods[];
 extern const char TitleScreen_methods[];
 extern const char other_prompt_text[];
+#endif
 
 int Screen_DestroyLevel(Screen5 *);
 

@@ -101,11 +101,13 @@ public:
   int data;
 };
 
+#ifndef PC
 extern const int table_37;
 extern const int table_38;
 extern const int table_39;
 extern const int table_40;
 extern const char text_er_heap_used_d[];
+#endif
 
 String *String_Create(String *, char *, NameBuffer *);
 String *String_Create2(String *, char *, NameBuffer *);

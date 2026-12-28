@@ -8,6 +8,10 @@ typedef void (*VoidFunction)(...);
 typedef struct BrewHelpers BrewHelpers;
 class App;
 
+#ifdef PC
+#include "../pc/bridge.h"
+#endif
+
 /* A value at a distance from an address, for the places whose type isn't known. */
 #define AT(type, base, offset) (*(type *)((int)(base) + (offset)))
 
@@ -20,14 +24,24 @@ class App;
 
 /* Calls a method the long way, through the class's table. Used where object->Method() makes other code than the
  * original has. A table holds each method's distance from the table itself. */
+#ifndef PC
 #define VCALL(object, method) ((Function)(AT(int, AT(int, object, 0), method) + AT(int, object, 0)))
 #define VCALL_VOID(object, method) ((void (*)(...))(AT(int, AT(int, object, 0), method) + AT(int, object, 0)))
+#endif
+
+/* The same in two steps: where a method is, by its entry in the table, and a call to it. */
+#ifndef PC
+#define METHOD_ADDRESS(entry, table) (entry + (int)table)
+#define METHOD(address) ((Function)address)
+#endif
 
 /* Numbers with a fraction are kept as 16.16 fixed point. */
 #define FIXED_MUL(a, b) ((int)(((long long)(a) >> 1) * ((long long)(b) >> 1) >> 14))
 
 /* BREW leaves the address of its helper functions right before the game's code. */
+#ifndef PC
 extern "C" void game_start();
+#endif
 #define GET_HELPER() (*(BrewHelpers **)((int)game_start - 4))
 #define GetApp() (GET_HELPER()->GetAppInstance())
 #define MEMMOVE (GET_HELPER()->memmove)
@@ -54,13 +68,17 @@ extern "C" void *memcpy(void *, const void *, unsigned int);
 extern "C" void __rt_memclr(void *, unsigned int);
 
 /* Builds an object in memory that is already there. */
+#ifndef PC
 #define CONSTRUCT(object, type, arguments) ((object)->type::type arguments)
+#endif
 
 /* For a method that must return a number in some classes, but not in this one. */
 #define RETURN_NOTHING return 0
 
 /* Entity::GetPosition, with its result put straight where it belongs. */
+#ifndef PC
 #define GET_POSITION(entity, result) (VCALL_VOID(entity, ENTITY_GET_POSITION)(result, entity))
+#endif
 
 /* The methods of each kind of object, as distances into its class table. */
 

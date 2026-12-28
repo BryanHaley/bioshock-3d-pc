@@ -106,10 +106,12 @@ struct NextState {
   int unknown_b4;
 };
 
+#ifndef PC
 extern const char SecurityCamera_methods[];
 extern const char table_6[];
 extern const char table_14[];
 extern const char table_58[];
+#endif
 
 int SecurityCamera_CanSeePlayer(SecurityCamera *);
 int SecurityCamera_CheckBotLost(SecurityCamera *);

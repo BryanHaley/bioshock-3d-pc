@@ -59,8 +59,18 @@ SkeletalModel *SkeletalModel_CreateCopy(SkeletalModel *model, Source5 *source) {
 }
 
 SkeletalModel *SkeletalModel_CreateEmpty(SkeletalModel *model) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int empty_track[26];
+    EmptyList empty_sphere;
+  } together;
+  auto &empty_track = together.empty_track;
+  auto &empty_sphere = together.empty_sphere;
+#else
   EmptyList empty_sphere;
   int empty_track[26];
+#endif
   Vec3 *bounds;
 
   if (model == NULL) {
@@ -151,8 +161,18 @@ int SkeletalModel::AttachBoneSearch(BoneTreeNode *node, Bone *bone, int parent_i
 }
 
 void SkeletalModel::Clear() {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int empty_track[26];
+    EmptyList empty_list;
+  } together;
+  auto &empty_track = together.empty_track;
+  auto &empty_list = together.empty_list;
+#else
   EmptyList empty_list;
   int empty_track[26];
+#endif
 
   base_mesh = NULL;
   animated_mesh = NULL;
@@ -592,7 +612,7 @@ void SkeletalModel_Destroy(SkeletalModel *model, int free_memory) {
     if (*(int *)model->bones.children != 0) {
       methods = (int *)*(int *)*(int *)model->bones.children;
       destructor_offset = *methods;
-      ((Function)(destructor_offset + (int)methods))(*(int *)model->bones.children, 1);
+      METHOD(METHOD_ADDRESS(destructor_offset, methods))(*(int *)model->bones.children, 1);
     }
     *(int *)model->bones.children = 0;
   }
@@ -663,6 +683,55 @@ char *BoneAnimator::LoadByName(NameBuffer *name) {
 
 // Reads up to three kinds of key channels per bone, sharing one node per bone id.
 int BoneAnimator::Parse(NameBuffer *name, AnyData *resource_id, char *data) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    char *fill_value;
+    UnusedVersion segment_loop;
+    alignas(4) short segment_end;
+    UnusedVersion segment_start;
+    alignas(4) unsigned char text_length;
+    alignas(4) unsigned char byte_blue;
+    alignas(4) unsigned char byte_green;
+    alignas(4) signed char byte_alpha;
+    alignas(4) char first_byte[1];
+    alignas(4) signed char second_byte;
+    alignas(4) short node_id;
+    UnusedVersion channel_index;
+    alignas(4) short channel_count;
+    alignas(4) unsigned char name_length;
+    int nodes[256];
+    int node_ids[256];
+    alignas(4) signed char format;
+    int version;
+    UnusedVersion unused_value2;
+    UnusedVersion unused_value;
+    int offset;
+    Text2 text;
+  } together;
+  auto &fill_value = together.fill_value;
+  auto &segment_loop = together.segment_loop;
+  auto &segment_end = together.segment_end;
+  auto &segment_start = together.segment_start;
+  auto &text_length = together.text_length;
+  auto &byte_blue = together.byte_blue;
+  auto &byte_green = together.byte_green;
+  auto &byte_alpha = together.byte_alpha;
+  auto &first_byte = together.first_byte;
+  auto &second_byte = together.second_byte;
+  auto &node_id = together.node_id;
+  auto &channel_index = together.channel_index;
+  auto &channel_count = together.channel_count;
+  auto &name_length = together.name_length;
+  auto &nodes = together.nodes;
+  auto &node_ids = together.node_ids;
+  auto &format = together.format;
+  auto &version = together.version;
+  auto &unused_value2 = together.unused_value2;
+  auto &unused_value = together.unused_value;
+  auto &offset = together.offset;
+  auto &text = together.text;
+#else
   Text2 text;
   int offset;
   UnusedVersion unused_value;
@@ -685,6 +754,7 @@ int BoneAnimator::Parse(NameBuffer *name, AnyData *resource_id, char *data) {
   short segment_end;
   UnusedVersion segment_loop;
   char *fill_value;
+#endif
   BoneAnimator *byte_node;
   int node_count;
   int set_index;
@@ -1182,6 +1252,31 @@ int PivotAnimator::FireFrameEvents(AnimationState *state, int unused) {
 }
 
 int BoneAnimation::Load(int *path) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    alignas(4) short rotation_z;
+    alignas(4) short rotation_y;
+    alignas(4) short rotation_x;
+    alignas(4) short rotation_w;
+    int value[1];
+    alignas(4) unsigned char track_count;
+    alignas(4) unsigned char name_length;
+    int position;
+    char message[260];
+    LoadState load_state;
+  } together;
+  auto &rotation_z = together.rotation_z;
+  auto &rotation_y = together.rotation_y;
+  auto &rotation_x = together.rotation_x;
+  auto &rotation_w = together.rotation_w;
+  auto &value = together.value;
+  auto &track_count = together.track_count;
+  auto &name_length = together.name_length;
+  auto &position = together.position;
+  auto &message = together.message;
+  auto &load_state = together.load_state;
+#else
   LoadState load_state;
   char message[260];
   int position;
@@ -1192,6 +1287,7 @@ int BoneAnimation::Load(int *path) {
   short rotation_x;
   short rotation_y;
   short rotation_z;
+#endif
   int length;
   int path_data;
   char *file;
@@ -1442,7 +1538,7 @@ BoneAnimation::~BoneAnimation() {
     if (entry->message != NULL) {
       methods = (int *)entry->message->unknown_0;
       destroy_offset = *methods;
-      ((Function)(destroy_offset + (int)methods))(entry->message, 1);
+      METHOD(METHOD_ADDRESS(destroy_offset, methods))(entry->message, 1);
     }
   }
   AT(Matrix, &bone_matrix, 64).w = 0;
@@ -2003,7 +2099,7 @@ void CollisionWorld::Destroy(int free_memory) {
     if (item != NULL) {
       method_table = item->method_table;
       method_offset = *method_table;
-      item = (Item2 *)((Function)(method_offset + (int)method_table))(item, 1);
+      item = (Item2 *)METHOD(METHOD_ADDRESS(method_offset, method_table))(item, 1);
     }
     index++;
   } while (index < 12);

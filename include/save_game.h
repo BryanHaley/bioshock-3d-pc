@@ -306,7 +306,11 @@ struct Owner5 {
   int unknown_8;
 };
 
+#ifdef PC
+struct alignas(4) Arrow {
+#else
 struct Arrow {
+#endif
   char pad_0[128];
   short unknown_80;
 };
@@ -525,12 +529,14 @@ struct Packed {
   char pad_10[4];
 };
 
+#ifndef PC
 extern const int empty_char_text;
 extern const char empty_password[];
 extern const char first_password_symbol[];
 extern const char second_password_symbol[];
 extern const char line_break_text[];
 extern const char blank_password[];
+#endif
 
 int Options_Load(Owner3 *);
 int Options_Save(Owner5 *);

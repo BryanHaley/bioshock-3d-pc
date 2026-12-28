@@ -111,7 +111,11 @@ struct String4 {
   MessageLength *message_length;
 };
 
+#ifdef PC
+struct alignas(4) Entry3 {
+#else
 struct Entry3 {
+#endif
   char reserved_0[34034];
   char message_text[700];
   char speaker_name[1];
@@ -266,14 +270,22 @@ struct TextWrapState {
   int word_length;
 };
 
+#ifdef PC
+struct alignas(4) ClearedLine {
+#else
 struct ClearedLine {
+#endif
   char reserved_0[1];
   unsigned char text;
   char reserved_2[13999];
   unsigned char hint_text;
 };
 
+#ifdef PC
+struct alignas(4) HintLine {
+#else
 struct HintLine {
+#endif
   char reserved_0[14001];
   char hint_text[1];
 };
@@ -302,10 +314,12 @@ public:
   int reserved_fc[75];
 };
 
+#ifndef PC
 extern const char empty_typed_line[];
 extern const char empty_line[];
 extern const char one_dot[];
 extern const int text_splicer_hit_option_3;
+#endif
 
 int Hud_Render(BrewHelpers *);
 RewardDialog *RewardDialog_Create(RewardDialog *, int, int);

@@ -3,8 +3,18 @@
 #include "bioshock.h"
 
 Quad::Quad(GameEngine *engine) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int colour;
+    Vec3 corner;
+  } together;
+  auto &colour = together.colour;
+  auto &corner = together.corner;
+#else
   Vec3 corner;
   int colour;
+#endif
   Vec3 *scale;
   int index;
 
@@ -56,8 +66,18 @@ Quad::Quad(GameEngine *engine) {
 }
 
 Quad::Quad() {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int colour;
+    Vec3 corner;
+  } together;
+  auto &colour = together.colour;
+  auto &corner = together.corner;
+#else
   Vec3 corner;
   int colour;
+#endif
   Vec3 *scale;
   int index;
 
@@ -550,10 +570,24 @@ void TexturedQuad::LoadTexture(String *name, int use_cache) {
 
 // Draws a sprite as a textured square, spinning it first if asked.
 Texture *Quad::SpriteRender(int rotate) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    BlitImage texture_matrix;
+    ByteTextureCoords byte_texture_coords;
+    int texture_coords[8];
+    int indices[3];
+  } together;
+  auto &texture_matrix = together.texture_matrix;
+  auto &byte_texture_coords = together.byte_texture_coords;
+  auto &texture_coords = together.texture_coords;
+  auto &indices = together.indices;
+#else
   int indices[3];
   int texture_coords[8];
   ByteTextureCoords byte_texture_coords;
   BlitImage texture_matrix;
+#endif
   CameraNode *centre_x;
   char *centre_y;
   SoftwareRenderer *renderer;
@@ -707,7 +741,7 @@ void Quad::RenderScrolling() {
     renderer = (Level *)this->renderer;
     method_table = (MethodTable *)renderer->engine;
     method_offset = method_table->method_offset;
-    ((Function)(method_offset + (int)method_table))(renderer, 1);
+    METHOD(METHOD_ADDRESS(method_offset, method_table))(renderer, 1);
   }
   Renderer_SetMatrixMode(3);
   Render_Translate((int)AT(CameraNode *, this, 244), AT(int, this, 248), 0);
@@ -718,7 +752,7 @@ void Quad::RenderScrolling() {
     blend_renderer = (Level *)this->renderer;
     blend_table = (MethodTable *)blend_renderer->engine;
     blend_offset = blend_table->method_offset;
-    ((Function)(blend_offset + (int)blend_table))(blend_renderer, 0);
+    METHOD(METHOD_ADDRESS(blend_offset, blend_table))(blend_renderer, 0);
   }
   Render_DisableClientState(1)->LoadIdentity();
   Renderer_SetMatrixMode(0)->PopMatrix();
@@ -975,11 +1009,27 @@ TexturedQuad::~TexturedQuad() {
 }
 
 void AnimatedSprite_Load(AnimatedSprite *sprite, AnyData *path) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    Name *name;
+    int position;
+    char frame_name[32];
+    char number_text[32];
+    char prefix[32];
+  } together;
+  auto &name = together.name;
+  auto &position = together.position;
+  auto &frame_name = together.frame_name;
+  auto &number_text = together.number_text;
+  auto &prefix = together.prefix;
+#else
   char prefix[32];
   char number_text[32];
   char frame_name[32];
   int position;
   Name *name;
+#endif
   char *text;
   int frame;
   BrewHelpers *helpers;

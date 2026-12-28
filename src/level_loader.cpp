@@ -582,8 +582,18 @@ int LevelLoader::LoadObjects(char *file_name) {
 }
 
 void LevelLoader::LoadSectorValues(char *file_name) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    char line[52];
+    int file[68];
+  } together;
+  auto &line = together.line;
+  auto &file = together.file;
+#else
   int file[68];
   char line[52];
+#endif
   int sector_count;
   int i;
   int point_count;
@@ -729,9 +739,21 @@ void LevelLoader::ReadBigDaddy(BigDaddy *big_daddy) {
 
 void LevelLoader::ReadDoor(Entity *door) {
   char text[100];
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int second_point[3];
+    Vec3 point;
+    char file_path[100];
+  } together;
+  auto &second_point = together.second_point;
+  auto &point = together.point;
+  auto &file_path = together.file_path;
+#else
   char file_path[100];
   Vec3 point;
   int second_point[3];
+#endif
   int box[5];
   int zero;
   AnyData *angle_y;
@@ -931,10 +953,24 @@ void LevelLoader::ReadGeneMachine(GeneMachine *machine) {
 
 void LevelLoader::ReadLeadheadSplicer(Entity *splicer) {
   int argument1_value;
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int text[16];
+    int difference[3];
+    Vec3 direction;
+    Vec3 point;
+  } together;
+  auto &text = together.text;
+  auto &difference = together.difference;
+  auto &direction = together.direction;
+  auto &point = together.point;
+#else
   Vec3 point;
   Vec3 direction;
   int difference[3];
   int text[16];
+#endif
   AnyData *angle_x;
   AnyData *angle_z;
   AnyData *box_min_x;
@@ -1127,9 +1163,21 @@ void LevelLoader::ReadLittleSister(LittleSister *sister) {
 }
 
 void LevelLoader::ReadLock(Entity *lock) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int second_point[3];
+    Vec3 point;
+    char text[100];
+  } together;
+  auto &second_point = together.second_point;
+  auto &point = together.point;
+  auto &text = together.text;
+#else
   char text[100];
   Vec3 point;
   int second_point[3];
+#endif
   AnyData *angle_x;
   int angle_z;
   AnyData *angle_y;
@@ -1568,7 +1616,7 @@ void LevelLoader::ReadProp(Entity *prop) {
   } else if (AT(Block162 *, prop, 628) != NULL) {
     methods = AT(Block162 *, prop, 628)->methods;
     method = (int)methods->method;
-    ((Function)(method + (int)methods))(AT(Block162 *, prop, 628), angle_x, angle_y, angle_z);
+    METHOD(METHOD_ADDRESS(method, methods))(AT(Block162 *, prop, 628), angle_x, angle_y, angle_z);
   }
   if (AT(unsigned char, prop, 380) == 46) {
     VCALL(AT(Block162 *, prop, 628), ENTITY_IS_HACKED)(AT(Block162 *, prop, 628), 0, 0, 0);
@@ -2003,12 +2051,30 @@ void LevelLoader::ReadThuggishSplicer(Entity *splicer) {
 
 // Reads a trigger area and the list of things that happen when the player steps into it.
 void LevelLoader::ReadTrigger(TriggerZone *trigger) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    char scene_file[100];
+    char cleared_text[64];
+    Vec3 direction;
+    Vec3 end_corner;
+    int corner[4];
+    char text[100];
+  } together;
+  auto &scene_file = together.scene_file;
+  auto &cleared_text = together.cleared_text;
+  auto &direction = together.direction;
+  auto &end_corner = together.end_corner;
+  auto &corner = together.corner;
+  auto &text = together.text;
+#else
   char text[100];
   int corner[4];
   Vec3 end_corner;
   Vec3 direction;
   char cleared_text[64];
   char scene_file[100];
+#endif
   int is_flag_set;
   short repeat_value;
   int action_total;
@@ -2611,9 +2677,21 @@ void LevelLoader::ReadTurret(Entity *turret) {
 void LevelLoader::ReadVendingMachine(VendingMachine *machine) {
   int argument1_value;
   AnyData text;
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int *line_text;
+    AnyData *number_text;
+    int item_name;
+  } together;
+  auto &line_text = together.line_text;
+  auto &number_text = together.number_text;
+  auto &item_name = together.item_name;
+#else
   int item_name;
   AnyData *number_text;
   int *line_text;
+#endif
   int part_text;
   AnyData *machine_number;
   AnyData *angle_x;
@@ -2752,8 +2830,18 @@ void LevelLoader::ReadVendingMachine(VendingMachine *machine) {
 }
 
 void LevelLoader::ReadWater(Water *water) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int end_point[3];
+    Vec3 point;
+  } together;
+  auto &end_point = together.end_point;
+  auto &point = together.point;
+#else
   Vec3 point;
   int end_point[3];
+#endif
   int low_z;
   int high_z;
   int patch_count;
@@ -2879,8 +2967,18 @@ int LevelPoints::Add(Vec3 *point) {
 
 int LevelPoints::Load() {
   char file_name[500];
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int point[2];
+    int name;
+  } together;
+  auto &point = together.point;
+  auto &name = together.name;
+#else
   int name;
   int point[2];
+#endif
   int name_text[2];
   FileManager *files;
   int file;

@@ -105,8 +105,18 @@ int Wrench::DrawHud(int unused, int green) {
 // Lands a wrench swing: finds what it hit, hurts it and plays sparks and sounds.
 int Wrench::Update() {
   Vec3 eye_position;
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int spark_position[2];
+    TotalDamage *total_damage;
+  } together;
+  auto &spark_position = together.spark_position;
+  auto &total_damage = together.total_damage;
+#else
   TotalDamage *total_damage;
   int spark_position[2];
+#endif
   Vec3 feet_position;
   Vec3 reach_position;
   Vec3 chest_position;

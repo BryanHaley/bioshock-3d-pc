@@ -7,6 +7,9 @@
 
 class PointMarker : public Entity {
 public:
+#ifdef PC
+  PointMarker(InPlace place) : Entity(place) {}
+#endif
   virtual ~PointMarker();
   virtual int Update(BaseEngine *engine);
   virtual int Render();
@@ -151,10 +154,12 @@ struct SwingState {
   int unknown_8;
 };
 
+#ifndef PC
 extern const char PointMarker_methods[];
 extern const char Prop_methods[];
 extern const char empty_text2[];
 extern const char table_56[];
+#endif
 
 PointMarker *PointMarker_Create(PointMarker *, Vec3 *);
 

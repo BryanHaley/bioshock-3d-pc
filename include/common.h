@@ -1610,7 +1610,11 @@ struct IsCompressed {
   int reserved_0;
 };
 
+#ifdef PC
+struct alignas(4) TextureCoordinates {
+#else
 struct TextureCoordinates {
+#endif
   char reserved_0[2];
 };
 
@@ -1831,14 +1835,22 @@ public:
   virtual int Load(String *path, int share_channel, int is_looping) = 0;
   virtual int LoadSoundFromPath(AnyData *path, int share_channel, int is_looping) = 0;
   virtual int Shutdown() = 0;
+#ifdef PC
+  virtual int SetVolume(int slot, int volume) = 0;
+#else
   virtual int SetVolume() = 0;
+#endif
   virtual int StopSlot(int slot) = 0;
   virtual int StopAll(int slot) = 0;
   virtual int Play(int sound_id) = 0;
   virtual int Stop() = 0;
   virtual int Method9() = 0;
   virtual int UnloadSound(int slot) = 0;
+#ifdef PC
+  virtual int Method11(int slot) = 0;
+#else
   virtual int Method11() = 0;
+#endif
   virtual int SkipSlotBytes(int slot, int byte_count);
   virtual int SetSlotData(int slot, int offset, int size);
 };
@@ -1857,13 +1869,16 @@ public:
 };
 
 extern "C" void CheckDivisor(int);
+#ifndef PC
 extern "C" double cos(int, int);
 extern "C" double sin(int, int);
 extern "C" double tan(int, int);
+#endif
 extern "C" int Array_New(int, int, int, int, int);
 extern "C" int Array_Construct(int, int, int, int);
 extern "C" int Array_Destruct(int, int, int, int);
 extern "C" int Array_Delete(int, int, int, int);
+#ifndef PC
 int AEEApplet_New(int, int, int, int, int, int, int);
 void ThuggishSplicer_AlwaysTrue();
 void Steinman_AlwaysTrue();
@@ -1978,5 +1993,6 @@ void PipeNode_Destroy();
 void PngDecoder_ReadSignature(int, int, int);
 void Door_SetTextureName(int, short, int);
 void Sector_SetModelName(int, short, int);
+#endif
 
 #endif

@@ -357,6 +357,7 @@ struct Block164 {
   Function callback;
 };
 
+#ifndef PC
 extern const char GameBase_methods[];
 extern const char GameValues_methods[];
 extern const char World_methods[];
@@ -366,6 +367,7 @@ extern const char Game_methods[];
 extern const char BioshockGame_methods[];
 extern const char table_62[];
 extern const char table_63[];
+#endif
 
 void Game_CheckEntityCollisions(int);
 int GetBalanceValue(int, unsigned int);

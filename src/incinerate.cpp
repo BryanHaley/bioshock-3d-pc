@@ -104,8 +104,18 @@ int Incinerate::Update() {
   Vec3 aim_end;
   Vec3 facing;
   Vec3 aim_direction;
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int probe_x;
+    Vec3 probe;
+  } together;
+  auto &probe_x = together.probe_x;
+  auto &probe = together.probe;
+#else
   Vec3 probe;
   int probe_x;
+#endif
   App *app;
   Vec3 *camera_offset;
   int eye_x;

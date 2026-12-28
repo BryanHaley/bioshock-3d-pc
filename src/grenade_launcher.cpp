@@ -11,9 +11,21 @@ GrenadeLauncher::GrenadeLauncher() {
 
 // Hurts everything living close enough to a grenade when it goes off.
 void GrenadeLauncher::DamageNearby(int grenade_index) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    char *position_pointer;
+    int damage;
+    Vec3 target_position;
+  } together;
+  auto &position_pointer = together.position_pointer;
+  auto &damage = together.damage;
+  auto &target_position = together.target_position;
+#else
   Vec3 target_position;
   int damage;
   char *position_pointer;
+#endif
   Slot2 *grenade;
   unsigned int i;
   EntityEntry *entry;

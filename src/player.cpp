@@ -1222,8 +1222,12 @@ int Player::FindAimTarget(int turn_direction) {
                       44))
                   ->CanSeeEntity((Vec3 *)(MethodOwner *)&eye_position, (Target3 *)entity) != 0) {
         target_self = entity;
+#ifdef PC
+        GET_POSITION(target_self, &scratch);
+#else
         ((void (*)(int, int))(target_self->methods->unknown_1c + (int)target_self->methods))((int)&scratch,
                                                                                              (int)target_self);
+#endif
         ((Vec3 *)(MethodOwner *)&target_position)->Copy2((Vec3 *)(MethodOwner *)&scratch);
         ((Vec3 *)(MethodOwner *)&scratch)
             ->Subtract((Vec3 *)(MethodOwner *)&target_position, (Vec3 *)(MethodOwner *)&camera_position);
@@ -3247,12 +3251,123 @@ int Player_LeaveReloadState(Player *player) {
     weapon = (Weapon *)*(int *)((int)player + player->weapon_index * 4 + 504);
     methods = (MethodOffsets *)AT(int, weapon, 0);
     method_offset = methods->method_offset_2;
-    ((Function)(method_offset + (int)methods))(weapon);
+    METHOD(METHOD_ADDRESS(method_offset, methods))(weapon);
   }
   return 0;
 }
 
 void Player::LoadHandAnimations() {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    char anim_electrobolt_alert[100];
+    char anim_electrobolt_walk[100];
+    char anim_electrobolt_attack[100];
+    char anim_electrobolt_walk_2[100];
+    char anim_incinerate_idle[100];
+    char anim_incinerate_shoot[100];
+    char anim_incinerate_enter[100];
+    char anim_incinerate_walk[100];
+    char anim_incinerate_exit[100];
+    char anim_littlesister_harvest[100];
+    char anim_littlesister_rescue[100];
+    char anim_machinegun_alert[100];
+    char anim_machinegun_shoot[100];
+    char anim_machinegun_walk[100];
+    char anim_machinegun_reload[100];
+    char anim_grenadelauncher_alert[100];
+    char anim_grenadelauncher_shoot[100];
+    char anim_grenadelauncher_walk[100];
+    char anim_grenadelauncher_reload[100];
+    char anim_revolver_alert[100];
+    char anim_revolver_reload[100];
+    char anim_revolver_shoot[100];
+    char anim_revolver_walk[100];
+    char anim_shotgun_alert[100];
+    char anim_shotgun_shoot[100];
+    char anim_shotgun_reload[100];
+    char anim_shotgun_walk[100];
+    char anim_telekinesis_idle[100];
+    char anim_telekinesis_alert_to_grab[100];
+    char anim_telekinesis_grab_idle[100];
+    char anim_telekinesis_walk[100];
+    char anim_telekinesis_grab_walk[100];
+    char anim_telekinesis_shoot[100];
+    char anim_wrench_alert[100];
+    char anim_wrench_swing_attack_1[100];
+    char anim_wrench_swing_attack_2[100];
+    char anim_wrench_walk[100];
+    char anim_electrobolt_enter[100];
+    char anim_electrobolt_exit[100];
+    char anim_grenadelauncher_enter[100];
+    char anim_grenadelauncher_exit[100];
+    char anim_machinegun_enter[100];
+    char anim_machinegun_exit[100];
+    char anim_revolver_enter[100];
+    char anim_revolver_exit[100];
+    char anim_shotgun_enter[100];
+    char anim_shotgun_exit[100];
+    char anim_telekinesis_enter[100];
+    char anim_telekinesis_exit[100];
+    char anim_wrench_enter[100];
+    char anim_wrench_exit[100];
+    char anim_tennenbaum_cut_scene_hand[100];
+    char anim_hand_slug[200];
+  } together;
+  auto &anim_electrobolt_alert = together.anim_electrobolt_alert;
+  auto &anim_electrobolt_walk = together.anim_electrobolt_walk;
+  auto &anim_electrobolt_attack = together.anim_electrobolt_attack;
+  auto &anim_electrobolt_walk_2 = together.anim_electrobolt_walk_2;
+  auto &anim_incinerate_idle = together.anim_incinerate_idle;
+  auto &anim_incinerate_shoot = together.anim_incinerate_shoot;
+  auto &anim_incinerate_enter = together.anim_incinerate_enter;
+  auto &anim_incinerate_walk = together.anim_incinerate_walk;
+  auto &anim_incinerate_exit = together.anim_incinerate_exit;
+  auto &anim_littlesister_harvest = together.anim_littlesister_harvest;
+  auto &anim_littlesister_rescue = together.anim_littlesister_rescue;
+  auto &anim_machinegun_alert = together.anim_machinegun_alert;
+  auto &anim_machinegun_shoot = together.anim_machinegun_shoot;
+  auto &anim_machinegun_walk = together.anim_machinegun_walk;
+  auto &anim_machinegun_reload = together.anim_machinegun_reload;
+  auto &anim_grenadelauncher_alert = together.anim_grenadelauncher_alert;
+  auto &anim_grenadelauncher_shoot = together.anim_grenadelauncher_shoot;
+  auto &anim_grenadelauncher_walk = together.anim_grenadelauncher_walk;
+  auto &anim_grenadelauncher_reload = together.anim_grenadelauncher_reload;
+  auto &anim_revolver_alert = together.anim_revolver_alert;
+  auto &anim_revolver_reload = together.anim_revolver_reload;
+  auto &anim_revolver_shoot = together.anim_revolver_shoot;
+  auto &anim_revolver_walk = together.anim_revolver_walk;
+  auto &anim_shotgun_alert = together.anim_shotgun_alert;
+  auto &anim_shotgun_shoot = together.anim_shotgun_shoot;
+  auto &anim_shotgun_reload = together.anim_shotgun_reload;
+  auto &anim_shotgun_walk = together.anim_shotgun_walk;
+  auto &anim_telekinesis_idle = together.anim_telekinesis_idle;
+  auto &anim_telekinesis_alert_to_grab = together.anim_telekinesis_alert_to_grab;
+  auto &anim_telekinesis_grab_idle = together.anim_telekinesis_grab_idle;
+  auto &anim_telekinesis_walk = together.anim_telekinesis_walk;
+  auto &anim_telekinesis_grab_walk = together.anim_telekinesis_grab_walk;
+  auto &anim_telekinesis_shoot = together.anim_telekinesis_shoot;
+  auto &anim_wrench_alert = together.anim_wrench_alert;
+  auto &anim_wrench_swing_attack_1 = together.anim_wrench_swing_attack_1;
+  auto &anim_wrench_swing_attack_2 = together.anim_wrench_swing_attack_2;
+  auto &anim_wrench_walk = together.anim_wrench_walk;
+  auto &anim_electrobolt_enter = together.anim_electrobolt_enter;
+  auto &anim_electrobolt_exit = together.anim_electrobolt_exit;
+  auto &anim_grenadelauncher_enter = together.anim_grenadelauncher_enter;
+  auto &anim_grenadelauncher_exit = together.anim_grenadelauncher_exit;
+  auto &anim_machinegun_enter = together.anim_machinegun_enter;
+  auto &anim_machinegun_exit = together.anim_machinegun_exit;
+  auto &anim_revolver_enter = together.anim_revolver_enter;
+  auto &anim_revolver_exit = together.anim_revolver_exit;
+  auto &anim_shotgun_enter = together.anim_shotgun_enter;
+  auto &anim_shotgun_exit = together.anim_shotgun_exit;
+  auto &anim_telekinesis_enter = together.anim_telekinesis_enter;
+  auto &anim_telekinesis_exit = together.anim_telekinesis_exit;
+  auto &anim_wrench_enter = together.anim_wrench_enter;
+  auto &anim_wrench_exit = together.anim_wrench_exit;
+  auto &anim_tennenbaum_cut_scene_hand = together.anim_tennenbaum_cut_scene_hand;
+  auto &anim_hand_slug = together.anim_hand_slug;
+#else
   char anim_hand_slug[200];
   char anim_tennenbaum_cut_scene_hand[100];
   char anim_wrench_exit[100];
@@ -3306,6 +3421,7 @@ void Player::LoadHandAnimations() {
   char anim_electrobolt_attack[100];
   char anim_electrobolt_walk[100];
   char anim_electrobolt_alert[100];
+#endif
   unsigned int slot;
   BrewHelpers *helpers;
   Function copy_text;
@@ -3594,6 +3710,10 @@ int Player::Render() {
     }
   }
   Renderer_Enable(8);
+#ifdef PC
+  // Only the hand with a weapon comes in from the side.
+  is_drawing_hands = active_hand == 1;
+#endif
   result = active_hand;
   switch (result) {
   case 2:
@@ -3622,12 +3742,18 @@ int Player::Render() {
     break;
   }
   ((RenderState *)result)->PopMatrix();
+#ifdef PC
+  is_drawing_hands = active_hand == 3;
+#endif
   switch (active_hand) {
   case 3:
     app5 = GetApp();
     app5->game->renderer->DrawModel(cutscene_plasmid_model, 1);
     app6 = GetApp();
     app6->game->renderer->DrawScaledModel(hand_model, 0);
+#ifdef PC
+    is_drawing_hands = false;
+#endif
     break;
   case 1:
     if (weapon_index == 4) {

@@ -228,7 +228,9 @@ public:
   char reserved_182[2];
 };
 
+#ifndef PC
 extern const char table_46[];
+#endif
 
 int LootContainer_Update(LootContainer *);
 

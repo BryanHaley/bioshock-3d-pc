@@ -206,7 +206,11 @@ struct Block198 {
   unsigned short unknown_a;
 };
 
+#ifdef PC
+struct alignas(4) StepData {
+#else
 struct StepData {
+#endif
   char pad_0[10];
   short unknown_a;
   short unknown_c;
@@ -417,12 +421,17 @@ public:
   int draw_mode;
 };
 
+#ifdef PC
+struct alignas(4) Step {
+#else
 struct Step {
+#endif
   char pad_0[10];
   short unknown_a;
   short unknown_c;
 };
 
+#ifndef PC
 extern const char IntList_methods[];
 extern const char List14_methods[];
 extern const char Sector_methods[];
@@ -435,6 +444,7 @@ extern const char download_title_defaults[];
 extern const char download_text_defaults[];
 extern const char download_name_format[];
 extern const char empty_text_5[];
+#endif
 
 int Level_Update(Level *, int, int);
 

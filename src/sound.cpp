@@ -1158,7 +1158,11 @@ SoundPlayer::~SoundPlayer() {
     methods = (MethodOffsets *)media->unknown_0;
     methods->effect_offset(media);
   }
+#ifdef PC
+  AT(MethodOffsets2 *, this, 0) = (MethodOffsets2 *)SoundSystem_methods;
+#else
   AT(MethodOffsets2 *, this, 0) = (MethodOffsets2 *)table;
+#endif
 }
 
 int SoundManager::Load(String *path, int share_channel, int is_looping) {
@@ -1328,16 +1332,38 @@ SoundManager::~SoundManager() {
     media_factory->unknown_0->callback(media_factory);
     media_factory = NULL;
   }
+#ifdef PC
+  AT(MethodOffsets2 *, this, 0) = (MethodOffsets2 *)SoundSystem_methods;
+#else
   AT(MethodOffsets2 *, this, 0) = (MethodOffsets2 *)table;
+#endif
 }
 
 int Media_FindClass(Shell *shell, MediaData2 *media_data, int *class_out) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int status;
+    int peeked_size;
+    ImageSource *source;
+    int detected_type;
+    char mime_type[32];
+    int needed_size;
+  } together;
+  auto &status = together.status;
+  auto &peeked_size = together.peeked_size;
+  auto &source = together.source;
+  auto &detected_type = together.detected_type;
+  auto &mime_type = together.mime_type;
+  auto &needed_size = together.needed_size;
+#else
   int needed_size;
   char mime_type[32];
   int detected_type;
   ImageSource *source;
   int peeked_size;
   int status;
+#endif
   int dot;
   char *extension;
   unsigned char first_character;

@@ -26,8 +26,18 @@ SecurityCamera::SecurityCamera(char *name) : SecurityCameraBase(name) {
 }
 
 int SecurityCamera::CreateBaseModel() {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int axis[2];
+    int name_string;
+  } together;
+  auto &axis = together.axis;
+  auto &name_string = together.name_string;
+#else
   int name_string;
   int axis[2];
+#endif
   char *file_name;
   AnimatedModel *model;
   Vec3 *model_forward;
@@ -857,8 +867,18 @@ SecurityCamera::~SecurityCamera() {
 }
 
 int CreateSecurityBotWreck(SecurityBot *camera) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int axis[2];
+    int name_string;
+  } together;
+  auto &axis = together.axis;
+  auto &name_string = together.name_string;
+#else
   int name_string;
   int axis[2];
+#endif
   int name_data;
 
   camera->is_shot_down = 0;

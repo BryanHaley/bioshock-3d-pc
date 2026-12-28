@@ -470,8 +470,12 @@ Image::~Image() {
       if (name_header != 0) {
         name_header = *(int *)name_header;
       }
+#ifdef PC
+      if (false) {
+#else
       if (name_header == (int)name->TextLength((char *)*&text_eap_used_d) &&
           STRCMP(&name->data[8], *&text_eap_used_d) == 0) {
+#endif
         goto release_name;
       }
     }
@@ -682,6 +686,35 @@ BmpImage::~BmpImage() { BmpImage::FreePixels(); }
 
 // Loads a picture file, choosing the reader from the file's ending.
 Texture *Texture_Create(Texture *texture, GameEngine *engine, String *name, int options, int unused) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    char unknown_message[8];
+    char tga_message[32];
+    char level_message[80];
+    int extension_parts[2];
+    int bmp_text;
+    int png_text;
+    int extension_part;
+    int extension;
+    char message[128];
+    char bmp_path[100];
+    int path_copy;
+    int path;
+  } together;
+  auto &unknown_message = together.unknown_message;
+  auto &tga_message = together.tga_message;
+  auto &level_message = together.level_message;
+  auto &extension_parts = together.extension_parts;
+  auto &bmp_text = together.bmp_text;
+  auto &png_text = together.png_text;
+  auto &extension_part = together.extension_part;
+  auto &extension = together.extension;
+  auto &message = together.message;
+  auto &bmp_path = together.bmp_path;
+  auto &path_copy = together.path_copy;
+  auto &path = together.path;
+#else
   int path;
   int path_copy;
   char bmp_path[100];
@@ -694,6 +727,7 @@ Texture *Texture_Create(Texture *texture, GameEngine *engine, String *name, int 
   char level_message[80];
   char tga_message[32];
   char unknown_message[8];
+#endif
   NameBuffer *name_length;
   int extension_start;
   int path_length;
@@ -773,8 +807,13 @@ Texture *Texture_Create(Texture *texture, GameEngine *engine, String *name, int 
   load_image:;
     if (((String *)&extension)->CStr() != 0) {
       extension_length = (NameBuffer *)((String *)&extension)->GetLength();
+#ifdef PC
+      // The original compares with a bad address, which never matches.
+      if (false) {
+#else
       if (extension_length == ((String *)&extension)->TextLength((char *)*(int *)"itc") &&
           STRCMP(extension + 8, *(int *)"itc") == 0) {
+#endif
         VCALL(((int *)texture)[2], 4)(((int *)texture)[2], &path);
         texture->Upload();
       } else {
@@ -792,7 +831,7 @@ Texture *Texture_Create(Texture *texture, GameEngine *engine, String *name, int 
     if (((int *)texture)[2] != 0) {
       loader_methods = (Header *)*(int *)((int *)texture)[2];
       destructor = loader_methods->destructor;
-      ((Function)(destructor + (int)loader_methods))(((int *)texture)[2], 1);
+      METHOD(METHOD_ADDRESS(destructor, loader_methods))(((int *)texture)[2], 1);
     }
     zero = 0;
     ((int *)texture)[2] = 0;
@@ -1033,7 +1072,7 @@ int TextureManager_RemoveByName(Textures *textures, String *name) {
       if (found_slot->unknown_0 != NULL) {
         method_table = found_slot->unknown_0->method_table;
         method_offset = method_table->method_offset_2;
-        ((Function)(method_offset + (int)method_table))(found_slot->unknown_0, 1);
+        METHOD(METHOD_ADDRESS(method_offset, method_table))(found_slot->unknown_0, 1);
       }
       empty_slot = (Slot7 *)(AT(PointerList, &(*(IntList *)textures->list), 4).unknown_0 + i * 4);
       empty_slot->unknown_0 = NULL;

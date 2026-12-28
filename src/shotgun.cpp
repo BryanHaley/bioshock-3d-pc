@@ -95,8 +95,18 @@ int Shotgun::Fire() {
   Vec3 aim_end;
   Vec3 heading;
   Vec3 aim_direction;
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int temp[2];
+    TempZ2 *temp_z;
+  } together;
+  auto &temp = together.temp;
+  auto &temp_z = together.temp_z;
+#else
   TempZ2 *temp_z;
   int temp[2];
+#endif
   Vec3 away;
   Vec3 target_position;
   App *app;
@@ -555,10 +565,24 @@ int Shotgun::Load() {
 }
 
 void Shotgun::LoadAnimations(int unused, int unused2, int unused3) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    Name *name;
+    char files[60];
+    char shoot_file[60];
+    char reload_file[60];
+  } together;
+  auto &name = together.name;
+  auto &files = together.files;
+  auto &shoot_file = together.shoot_file;
+  auto &reload_file = together.reload_file;
+#else
   char reload_file[60];
   char shoot_file[60];
   char files[60];
   Name *name;
+#endif
   unsigned int slot;
   unsigned int index;
   char *file_name;

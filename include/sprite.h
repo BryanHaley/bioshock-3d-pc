@@ -187,11 +187,13 @@ struct AnimatedSprite {
   Textures frames;
 };
 
+#ifndef PC
 extern const char Quad_methods[];
 extern const char TexturedQuad_methods[];
 extern const char empty_text_2[];
 extern const char empty_text_3[];
 extern const char table_52[];
+#endif
 
 void Sprite_BlendSpanRows(Sprite *, Edge *, EdgeRight *, Texture3 *, unsigned short *, int, int, Surface *);
 void Sprite_GetPosition(Position *, Sprite *);

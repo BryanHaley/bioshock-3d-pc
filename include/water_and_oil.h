@@ -66,7 +66,9 @@ public:
   Vec3 unknown_1f4;
 };
 
+#ifndef PC
 extern const char OilSlick_methods[];
 extern const char Water_methods[];
+#endif
 
 #endif

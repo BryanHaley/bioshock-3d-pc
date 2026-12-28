@@ -199,7 +199,11 @@ struct FrameEntry {
   FrameData *frame_data;
 };
 
+#ifdef PC
+struct alignas(4) Data {
+#else
 struct Data {
+#endif
   char reserved_0[1];
   signed char animation_kind;
   signed char pivot_kind;
@@ -346,6 +350,7 @@ struct Slot28 {
   Frames *frames;
 };
 
+#ifndef PC
 extern const char Animator_methods[];
 extern const char BoneList_methods[];
 extern const char Array4_methods[];
@@ -356,6 +361,7 @@ extern const char table_51[];
 extern const char empty_name[];
 extern const char table_64[];
 extern const char text_anager_heap_used_d[];
+#endif
 
 void AnimatedModel_CopyForward(Vec3 *, AnimatedModel *);
 void AnimatedModel_GetForward(Vec3 *, AnimatedModel *);

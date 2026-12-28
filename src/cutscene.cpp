@@ -1318,8 +1318,18 @@ Cutscene::~Cutscene() {
 }
 
 Tenenbaum::Tenenbaum(char *name) : Entity(name) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int vector[2];
+    int animation_name;
+  } together;
+  auto &vector = together.vector;
+  auto &animation_name = together.animation_name;
+#else
   int animation_name;
   int vector[2];
+#endif
   char *path;
   AnimatedModel *scene_model;
   AnimatedModel *model_again;
@@ -1613,6 +1623,9 @@ void Cutscene::Render(AnyData *font) {
   unsigned int j;
   int unused_frame;
 
+#ifdef PC
+  SceneView scene_view;
+#endif
   if (scene_id >= 12 && scene_id <= 20) {
     box_phase = *(signed char *)&phase;
     if (box_phase == 1) {
@@ -2027,6 +2040,9 @@ draw_skip_hint:;
   skip_width = app12->game->engine->renderer->GetWidth();
   skip_text = GetApp()->game->text;
   corner_d.x = 0;
+#ifdef PC
+  HudAnchor anchor(HUD_END, HUD_END);
+#endif
   skip_text->DrawText("SKIP [RSK]", skip_width - 62, skip_height - 20, 21, corner_d.x);
 }
 

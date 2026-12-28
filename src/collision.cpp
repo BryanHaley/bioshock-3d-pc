@@ -220,6 +220,39 @@ void Vec3::GetTriangleNormal(Octree *map, int triangle_index) {
 
 // True when no wall or closed door stands between the point and the target.
 int Octree::HasLineOfSight(Vec3 *from, Target3 *target) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    Vec3 intersection;
+    Vec3 hit_point;
+    Vec3 corner_temp;
+    Vec3 corner_c;
+    Vec3 corner_b;
+    Vec3 corner_a;
+    Vec3 sample;
+    Vec3 direction;
+    Vec3 segment_end;
+    Vec3 segment_start;
+    Ray ray;
+    Vec3 target_copy;
+    Vec3 target_position;
+    int cell_list[8];
+  } together;
+  auto &intersection = together.intersection;
+  auto &hit_point = together.hit_point;
+  auto &corner_temp = together.corner_temp;
+  auto &corner_c = together.corner_c;
+  auto &corner_b = together.corner_b;
+  auto &corner_a = together.corner_a;
+  auto &sample = together.sample;
+  auto &direction = together.direction;
+  auto &segment_end = together.segment_end;
+  auto &segment_start = together.segment_start;
+  auto &ray = together.ray;
+  auto &target_copy = together.target_copy;
+  auto &target_position = together.target_position;
+  auto &cell_list = together.cell_list;
+#else
   int cell_list[8];
   Vec3 target_position;
   Vec3 target_copy;
@@ -234,6 +267,7 @@ int Octree::HasLineOfSight(Vec3 *from, Target3 *target) {
   Vec3 corner_temp;
   Vec3 hit_point;
   Vec3 intersection;
+#endif
   int target_y;
   int target_height;
   unsigned int cell;
@@ -485,6 +519,25 @@ int Octree::HasLineOfSight(Vec3 *from, Target3 *target) {
 
 // Fixed-point test of where a line segment crosses a triangle; returns zero when it misses.
 void Vec3::IntersectSegmentTriangle(Octree *map, Triangle *triangle, Vec3 *start, Vec3 *end, Vec3 *direction) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    Hit hit;
+    Scratch scratch;
+    MethodOwner *direction_x;
+    Scratch difference;
+    Scratch result;
+    Scratch to_end;
+    ToStart to_start;
+  } together;
+  auto &hit = together.hit;
+  auto &scratch = together.scratch;
+  auto &direction_x = together.direction_x;
+  auto &difference = together.difference;
+  auto &result = together.result;
+  auto &to_end = together.to_end;
+  auto &to_start = together.to_start;
+#else
   ToStart to_start;
   Scratch to_end;
   Scratch result;
@@ -492,6 +545,7 @@ void Vec3::IntersectSegmentTriangle(Octree *map, Triangle *triangle, Vec3 *start
   MethodOwner *direction_x;
   Scratch scratch;
   Hit hit;
+#endif
   int start_distance;
   int end_distance;
   int start_side;
@@ -641,11 +695,27 @@ int Octree::IsPointInSector(Vec3 *point, int sector_index) {
 
 // Scales numbers down as needed so the whole-number math does not overflow.
 int Octree::IsPointInTriangle(Triangle *triangle, Point6 *point) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int difference_temp[3];
+    Vec3 difference;
+    Vec3 to_point;
+    Vec3 edge_c;
+    Vec3 edge_b;
+  } together;
+  auto &difference_temp = together.difference_temp;
+  auto &difference = together.difference;
+  auto &to_point = together.to_point;
+  auto &edge_c = together.edge_c;
+  auto &edge_b = together.edge_b;
+#else
   Vec3 edge_b;
   Vec3 edge_c;
   Vec3 to_point;
   Vec3 difference;
   int difference_temp[3];
+#endif
   int edge_b_x;
   int edge_c_x;
   int edge_b_y;
@@ -881,6 +951,39 @@ int Octree::SegmentHitsCylinder(Vec3 *start, Vec3 *end, Vec3 *center, int mover_
 
 // Finds the floor or surface under a move and reports where it was hit and which way it faces.
 RayHit *Octree::TraceGround(Vec3 *start, Vec3 *end, Mover *mover) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    Vec3 intersection;
+    Vec3 hit_point;
+    Vec3 normal;
+    Vec3 corner_c_temp;
+    Vec3 corner_b;
+    Vec3 corner_a_temp;
+    Vec3 corner_a;
+    Vec3 corner_c;
+    Vec3 mover_position;
+    Vec3 up;
+    Vec3 direction;
+    Vec3 best_normal;
+    BestHit best_hit;
+    int sector_list[3];
+  } together;
+  auto &intersection = together.intersection;
+  auto &hit_point = together.hit_point;
+  auto &normal = together.normal;
+  auto &corner_c_temp = together.corner_c_temp;
+  auto &corner_b = together.corner_b;
+  auto &corner_a_temp = together.corner_a_temp;
+  auto &corner_a = together.corner_a;
+  auto &corner_c = together.corner_c;
+  auto &mover_position = together.mover_position;
+  auto &up = together.up;
+  auto &direction = together.direction;
+  auto &best_normal = together.best_normal;
+  auto &best_hit = together.best_hit;
+  auto &sector_list = together.sector_list;
+#else
   int sector_list[3];
   BestHit best_hit;
   Vec3 best_normal;
@@ -895,6 +998,7 @@ RayHit *Octree::TraceGround(Vec3 *start, Vec3 *end, Mover *mover) {
   Vec3 normal;
   Vec3 hit_point;
   Vec3 intersection;
+#endif
   int start_sector;
   RayHit *result;
   int end_sector;
@@ -1124,6 +1228,43 @@ RayHit *Octree::TraceMovement(Vec3 *from, Vec3 *to, AnimatedEntity *mover, int m
 }
 
 RayHit *Octree::TraceMovementRay(Vec3 *start, Vec3 *end, Entity *mover, int mode) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    Vec3 slide_end;
+    Vec3 slide_direction;
+    Vec3 wall_direction;
+    Vec3 intersection;
+    Vec3 hit_point;
+    Vec3 corner_temp;
+    Vec3 corner_c;
+    Vec3 corner_b;
+    Vec3 corner_a;
+    int box_max[2];
+    char *min_z;
+    Vec3 box_min;
+    Vec3 to;
+    Destination from;
+    Ray2 ray;
+    int cell_list[13];
+  } together;
+  auto &slide_end = together.slide_end;
+  auto &slide_direction = together.slide_direction;
+  auto &wall_direction = together.wall_direction;
+  auto &intersection = together.intersection;
+  auto &hit_point = together.hit_point;
+  auto &corner_temp = together.corner_temp;
+  auto &corner_c = together.corner_c;
+  auto &corner_b = together.corner_b;
+  auto &corner_a = together.corner_a;
+  auto &box_max = together.box_max;
+  auto &min_z = together.min_z;
+  auto &box_min = together.box_min;
+  auto &to = together.to;
+  auto &from = together.from;
+  auto &ray = together.ray;
+  auto &cell_list = together.cell_list;
+#else
   int cell_list[13];
   Ray2 ray;
   Destination from;
@@ -1140,6 +1281,7 @@ RayHit *Octree::TraceMovementRay(Vec3 *start, Vec3 *end, Entity *mover, int mode
   Vec3 wall_direction;
   Vec3 slide_direction;
   Vec3 slide_end;
+#endif
   unsigned int cell;
   int start_sector;
   int end_sector;
@@ -1563,8 +1705,18 @@ RayHit *Octree::TraceMovementRay(Vec3 *start, Vec3 *end, Entity *mover, int mode
 }
 
 RayHit *Octree::TraceProps(Vec3 *start, Vec3 *end, int mode, char *radius) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    Vec3 prop_position;
+    int sector_list[4];
+  } together;
+  auto &prop_position = together.prop_position;
+  auto &sector_list = together.sector_list;
+#else
   int sector_list[4];
   Vec3 prop_position;
+#endif
   int start_sector;
   int end_sector;
   unsigned int sector_total;
@@ -1620,6 +1772,45 @@ RayHit *Octree::TraceProps(Vec3 *start, Vec3 *end, int mode, char *radius) {
 
 // Follows a shot from start to end and reports the first wall, enemy or object it hits.
 RayHit *Octree::TraceShot(Vec3 *start, Vec3 *end, Entity *shooter, int mode) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    Vec3 intersection;
+    Vec3 hit_point;
+    Vec3 corner_temp;
+    Vec3 corner_c;
+    Vec3 corner_b;
+    Vec3 corner_a_temp;
+    Vec3 corner_a;
+    Vec3 sample;
+    int box_max[2];
+    int box_min_z;
+    Vec3 to;
+    Vec3 from;
+    Vec3 direction;
+    Vec3 end_copy;
+    Point trace;
+    Vec3 hit_end;
+    int cell_list[13];
+  } together;
+  auto &intersection = together.intersection;
+  auto &hit_point = together.hit_point;
+  auto &corner_temp = together.corner_temp;
+  auto &corner_c = together.corner_c;
+  auto &corner_b = together.corner_b;
+  auto &corner_a_temp = together.corner_a_temp;
+  auto &corner_a = together.corner_a;
+  auto &sample = together.sample;
+  auto &box_max = together.box_max;
+  auto &box_min_z = together.box_min_z;
+  auto &to = together.to;
+  auto &from = together.from;
+  auto &direction = together.direction;
+  auto &end_copy = together.end_copy;
+  auto &trace = together.trace;
+  auto &hit_end = together.hit_end;
+  auto &cell_list = together.cell_list;
+#else
   int cell_list[13];
   Vec3 hit_end;
   Point trace;
@@ -1637,6 +1828,7 @@ RayHit *Octree::TraceShot(Vec3 *start, Vec3 *end, Entity *shooter, int mode) {
   Vec3 corner_temp;
   Vec3 hit_point;
   Vec3 intersection;
+#endif
   int hit;
   unsigned int cell;
   int start_sector;
@@ -2131,6 +2323,37 @@ done:;
 }
 
 RayHit *Octree::TraceSlideRay(Vec3 *start, Vec3 *end, Entity *mover, int mode) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    Vec3 intersection;
+    Vec3 hit_point;
+    Vec3 corner_temp;
+    Vec3 corner_c;
+    Vec3 corner_b;
+    Vec3 ray_extra;
+    int box_max[2];
+    int min_z;
+    Vec3 box_min;
+    Vec3 to;
+    Vec3 from;
+    Ray3 ray;
+    int cell_list[10];
+  } together;
+  auto &intersection = together.intersection;
+  auto &hit_point = together.hit_point;
+  auto &corner_temp = together.corner_temp;
+  auto &corner_c = together.corner_c;
+  auto &corner_b = together.corner_b;
+  auto &ray_extra = together.ray_extra;
+  auto &box_max = together.box_max;
+  auto &min_z = together.min_z;
+  auto &box_min = together.box_min;
+  auto &to = together.to;
+  auto &from = together.from;
+  auto &ray = together.ray;
+  auto &cell_list = together.cell_list;
+#else
   int cell_list[10];
   Ray3 ray;
   Vec3 from;
@@ -2144,6 +2367,7 @@ RayHit *Octree::TraceSlideRay(Vec3 *start, Vec3 *end, Entity *mover, int mode) {
   Vec3 corner_temp;
   Vec3 hit_point;
   Vec3 intersection;
+#endif
   unsigned int cell;
   int start_sector;
   int end_sector;

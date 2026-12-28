@@ -3,8 +3,10 @@
 
 #include "common.h"
 
+#ifndef PC
 extern int crc_table_built;
 extern char crc_table[];
+#endif
 
 int Adler32_Compute(int, DataBuffer *, int);
 int Adler32_Update(int, unsigned int, DataBuffer *, unsigned int);

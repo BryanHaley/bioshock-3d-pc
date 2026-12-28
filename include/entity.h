@@ -8,6 +8,9 @@
 class Entity {
 public:
   Entity(char *name);
+#ifdef PC
+  Entity(InPlace) {}
+#endif
   virtual ~Entity();
   virtual int Update(BaseEngine *engine) = 0;
   virtual int Render() = 0;
@@ -361,6 +364,7 @@ public:
   int unknown_4;
 };
 
+#ifndef PC
 extern const char EntityView_methods[];
 extern const char Machine_methods[];
 extern const char EntityBase_methods[];
@@ -368,6 +372,7 @@ extern const char Character_methods[];
 extern const char table_21[];
 extern const char table_22[];
 extern const char table_57[];
+#endif
 
 int Entity_CountDownStateTimer(Entity *);
 int Entity_FinishAnimation(Entity *);

@@ -200,6 +200,63 @@ int ListHolder::DrawSingleModel() {
 
 // Reads every mesh of a model file, with its vertices, triangles, bounds and animations.
 int Model::LoadMeshes(char *data) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    Box2 box;
+    NamePointer *name_pointer;
+    int temp_name;
+    int animation_name;
+    alignas(4) unsigned char animation_length;
+    alignas(4) unsigned char second_count;
+    alignas(4) unsigned char count_byte;
+    alignas(4) unsigned char red;
+    alignas(4) signed char green;
+    alignas(4) unsigned char blue;
+    alignas(4) unsigned char alpha;
+    alignas(4) unsigned char shared_length;
+    alignas(4) unsigned char has_shared_name;
+    alignas(4) short scale_z;
+    alignas(4) short scale_y;
+    alignas(4) short scale_x;
+    UnusedVersion temp_z;
+    UnusedVersion source_name;
+    Holder2 holder;
+    int skip_name[64];
+    int mesh_name[64];
+    alignas(4) unsigned char skip_count;
+    alignas(4) unsigned char skip_length;
+    Header3 header;
+    Record2 record;
+    Message2 message;
+  } together;
+  auto &box = together.box;
+  auto &name_pointer = together.name_pointer;
+  auto &temp_name = together.temp_name;
+  auto &animation_name = together.animation_name;
+  auto &animation_length = together.animation_length;
+  auto &second_count = together.second_count;
+  auto &count_byte = together.count_byte;
+  auto &red = together.red;
+  auto &green = together.green;
+  auto &blue = together.blue;
+  auto &alpha = together.alpha;
+  auto &shared_length = together.shared_length;
+  auto &has_shared_name = together.has_shared_name;
+  auto &scale_z = together.scale_z;
+  auto &scale_y = together.scale_y;
+  auto &scale_x = together.scale_x;
+  auto &temp_z = together.temp_z;
+  auto &source_name = together.source_name;
+  auto &holder = together.holder;
+  auto &skip_name = together.skip_name;
+  auto &mesh_name = together.mesh_name;
+  auto &skip_count = together.skip_count;
+  auto &skip_length = together.skip_length;
+  auto &header = together.header;
+  auto &record = together.record;
+  auto &message = together.message;
+#else
   Message2 message;
   Record2 record;
   Header3 header;
@@ -226,6 +283,7 @@ int Model::LoadMeshes(char *data) {
   int temp_name;
   NamePointer *name_pointer;
   Box2 box;
+#endif
   unsigned int mesh_index;
   int mesh_offset;
   String *name_string;

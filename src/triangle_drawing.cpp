@@ -996,9 +996,21 @@ int Triangle_IsFrontFacing(int triangle) {
 }
 
 void Triangle_Render(Triangle *triangle) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    alignas(4) short indices;
+    int colours[8];
+    int vertices[6];
+  } together;
+  auto &indices = together.indices;
+  auto &colours = together.colours;
+  auto &vertices = together.vertices;
+#else
   int vertices[6];
   int colours[8];
   short indices;
+#endif
 
   Array_Construct((int)vertices, (int)&vertices[6], 12, (int)Vec3_Create);
   Array_Construct((int)colours, (int)&colours[8], 16, (int)ColourSlot_Create);
@@ -5711,8 +5723,18 @@ int ClipPolygonToEdge(int edge, int vertex_count, int *out_count, int vertices, 
   EdgeState edge_state;
   int vertex_extra;
   Vec3 previous;
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int vertex[4];
+    int edge_storage[8];
+  } together;
+  auto &vertex = together.vertex;
+  auto &edge_storage = together.edge_storage;
+#else
   int edge_storage[8];
   int vertex[4];
+#endif
   int crossing[12];
   TestArguments test_arguments;
   EdgeArguments edge_arguments;
@@ -6144,8 +6166,18 @@ int ClipTriangleAffine(Polygon *polygon, ClipVertex *corners, int unused, int un
 
 int RenderState::ClipTriangleNear(int corners, ClippedVertex *out, CameraNode *unused) {
   int count;
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int start[8];
+    int end[8];
+  } together;
+  auto &start = together.start;
+  auto &end = together.end;
+#else
   int end[8];
   int start[8];
+#endif
   int edge[16];
   int near_depth;
 

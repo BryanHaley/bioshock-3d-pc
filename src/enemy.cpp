@@ -824,8 +824,18 @@ int Enemy_FireDeathTrigger(Player *enemy) {
 int LeadheadSplicer::FireGun() {
   Vec3 muzzle;
   Vec3 aim_point;
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int effect_size[2];
+    char damage[4];
+  } together;
+  auto &effect_size = together.effect_size;
+  auto &damage = together.damage;
+#else
   char damage[4];
   int effect_size[2];
+#endif
   PlayerView2 *player;
   BrewHelpers *helpers;
   App *app;
@@ -949,8 +959,18 @@ int AnimatedEntity::FollowPath() {
 // Runs straight at the target when it can, otherwise follows the patrol points toward it.
 int Enemy_FollowPathToTarget(int enemy) {
   Eye eye;
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int offset[2];
+    Best best;
+  } together;
+  auto &offset = together.offset;
+  auto &best = together.best;
+#else
   Best best;
   int offset[2];
+#endif
   Vec3 step;
   CollisionWorld *collision;
   RayHit *sight;

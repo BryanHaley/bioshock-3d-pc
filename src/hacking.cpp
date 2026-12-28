@@ -4,6 +4,31 @@
 
 // Builds every picture the hacking game needs and reads its tile descriptions.
 HackingGame::HackingGame() {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int scratch[62];
+    Position corner;
+    int corner_x;
+    int tile_path;
+    Vec3 shade_corner_2;
+    Vec3 shade_corner_3;
+    int shade_corner_4[2];
+    char *file_name;
+    int source[2];
+    int path[2];
+  } together;
+  auto &scratch = together.scratch;
+  auto &corner = together.corner;
+  auto &corner_x = together.corner_x;
+  auto &tile_path = together.tile_path;
+  auto &shade_corner_2 = together.shade_corner_2;
+  auto &shade_corner_3 = together.shade_corner_3;
+  auto &shade_corner_4 = together.shade_corner_4;
+  auto &file_name = together.file_name;
+  auto &source = together.source;
+  auto &path = together.path;
+#else
   int path[2];
   int source[2];
   char *file_name;
@@ -14,6 +39,7 @@ HackingGame::HackingGame() {
   int corner_x;
   Position corner;
   int scratch[62];
+#endif
   GameEngine *engine;
   Sprite *backdrop;
   int finished_backdrop_name;
@@ -868,6 +894,31 @@ void HackingGame_Release(int *holder, int free_memory) {
 
 // Draws the hacking game: its help pages, start menu, pipe board and the win or lose message.
 int HackingGame::Render(int unused) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    char auto_hack_text[104];
+    Buttons buttons;
+    int wallet_corner[2];
+    char *digit_text;
+    Position corner;
+    int digit_string;
+    char text[12];
+    char dollar_digits[28];
+    Position tile_position;
+    TileOffset tile_offset;
+  } together;
+  auto &auto_hack_text = together.auto_hack_text;
+  auto &buttons = together.buttons;
+  auto &wallet_corner = together.wallet_corner;
+  auto &digit_text = together.digit_text;
+  auto &corner = together.corner;
+  auto &digit_string = together.digit_string;
+  auto &text = together.text;
+  auto &dollar_digits = together.dollar_digits;
+  auto &tile_position = together.tile_position;
+  auto &tile_offset = together.tile_offset;
+#else
   TileOffset tile_offset;
   Position tile_position;
   char dollar_digits[28];
@@ -878,6 +929,7 @@ int HackingGame::Render(int unused) {
   int wallet_corner[2];
   Buttons buttons;
   char auto_hack_text[104];
+#endif
   App *app;
   unsigned int failure_page_height;
   char *page_y;
@@ -1910,6 +1962,29 @@ void HackingGame::Shuffle(int *values, int count) {
 
 // Reads a hacking board from a text file, shuffles the pipes and makes it easier if the player owns the right tonics.
 void HackingGame::Start(int difficulty, int board_number, Entity *target, int buyout_cost) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int scratch;
+    int random_value;
+    int list_file[68];
+    int shuffled_order[36];
+    int movable_kinds[36];
+    char label[28];
+    int pieces[18];
+    int layout[18];
+    int board_file[76];
+  } together;
+  auto &scratch = together.scratch;
+  auto &random_value = together.random_value;
+  auto &list_file = together.list_file;
+  auto &shuffled_order = together.shuffled_order;
+  auto &movable_kinds = together.movable_kinds;
+  auto &label = together.label;
+  auto &pieces = together.pieces;
+  auto &layout = together.layout;
+  auto &board_file = together.board_file;
+#else
   int board_file[76];
   int layout[18];
   int pieces[18];
@@ -1919,6 +1994,7 @@ void HackingGame::Start(int difficulty, int board_number, Entity *target, int bu
   int list_file[68];
   int random_value;
   int scratch;
+#endif
   int dollars_left;
   unsigned char options;
   unsigned char options_before_auto_hack;

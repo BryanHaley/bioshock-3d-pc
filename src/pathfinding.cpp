@@ -196,10 +196,24 @@ int Pathfinder::FindNearestNodeInArea(AnimatedEntity *entity, Sector *area) {
 // Finds the cheapest route between two path points (A star search).
 int Pathfinder::FindPath(int start, int goal) {
   int fill_value;
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int zero;
+    int queue;
+    int open_list[5];
+    int queue_values[6];
+  } together;
+  auto &zero = together.zero;
+  auto &queue = together.queue;
+  auto &open_list = together.open_list;
+  auto &queue_values = together.queue_values;
+#else
   int queue_values[6];
   int open_list[5];
   int queue;
   int zero;
+#endif
   int node_count;
   int pop_unused;
   int neighbour;

@@ -206,10 +206,12 @@ struct Status {
   int unknown_290;
 };
 
+#ifndef PC
 extern const char SecurityBot_methods[];
 extern const char SecurityBotState_methods[];
 extern const char SecurityBotStateMachine_methods[];
 extern const char table_59[];
+#endif
 
 int SecurityBot_Activate(SecurityBot *, int, int, Entity *);
 int SecurityBot_Attack(SecurityBot *);

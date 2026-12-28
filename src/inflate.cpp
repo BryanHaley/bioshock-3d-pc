@@ -831,8 +831,18 @@ int UintArray::BuildFixedLiteral() {
 // Works out code lengths, no longer than the limit, from how often each symbol appears.
 void UintArray::BuildFromCounts(UintArray *counts, unsigned int max_length) {
   FloatArray weights;
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int previous_packages[3];
+    int zero;
+  } together;
+  auto &previous_packages = together.previous_packages;
+  auto &zero = together.zero;
+#else
   int zero;
   int previous_packages[3];
+#endif
   int packages[4];
   IndexArray single;
   IndexArray padding;
@@ -1234,9 +1244,21 @@ void Inflate_BuildFixedCodes(Inflater *inflater, int *lengths, int *codes) {
 
 // Unpacks compressed data.
 int Inflate_Decompress(Inflater *inflater, unsigned int data_length, Compressed *data) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int block[4];
+    int bit_mask;
+    int position;
+  } together;
+  auto &block = together.block;
+  auto &bit_mask = together.bit_mask;
+  auto &position = together.position;
+#else
   int position;
   int bit_mask;
   int block[4];
+#endif
   int distance;
   int code_length_count;
   int *literal_lengths;

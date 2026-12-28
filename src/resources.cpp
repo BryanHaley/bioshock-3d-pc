@@ -371,12 +371,30 @@ char *ResourceManager::LoadById(AnyData *id, SizeOut *size_out) {
 
 // Opens the index of packed game files, or a single pack if there is no index.
 int ResourceManager::OpenIndex(String *name) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    char *text;
+    char *pack_path;
+    char line[300];
+    int index_file[68];
+    int magic[1];
+    int path;
+  } together;
+  auto &text = together.text;
+  auto &pack_path = together.pack_path;
+  auto &line = together.line;
+  auto &index_file = together.index_file;
+  auto &magic = together.magic;
+  auto &path = together.path;
+#else
   int path;
   int magic[1];
   int index_file[68];
   char line[300];
   char *pack_path;
   char *text;
+#endif
   int file;
   unsigned char second_letter;
   unsigned char third_letter;
@@ -483,10 +501,24 @@ int ResourceManager::OpenIndex(String *name) {
 
 // Reads the list of files packed inside one data file.
 int ResourceManager::ReadArchive(String *name, ResourceArchive *archive) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int empty;
+    int full_path;
+    int number[1];
+    int path;
+  } together;
+  auto &empty = together.empty;
+  auto &full_path = together.full_path;
+  auto &number = together.number;
+  auto &path = together.path;
+#else
   int path;
   int number[1];
   int full_path;
   int empty;
+#endif
   String *folder;
   NameBuffer *folder_length;
   int finished_empty;
@@ -784,7 +816,7 @@ int ResourceList_RemoveById(Resources *resources, int id) {
       if (found_slot->unknown_0 != NULL) {
         method_table = found_slot->unknown_0->method_table;
         method_offset = method_table->method_offset_2;
-        ((Function)(method_offset + (int)method_table))(found_slot->unknown_0, 1);
+        METHOD(METHOD_ADDRESS(method_offset, method_table))(found_slot->unknown_0, 1);
       }
       empty_slot = (Slot8 *)(AT(PointerList, &(*(IntList *)resources->list), 4).unknown_0 + i * 4);
       empty_slot->unknown_0 = NULL;

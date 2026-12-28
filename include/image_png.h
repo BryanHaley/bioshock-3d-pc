@@ -133,13 +133,21 @@ struct ByteArrayPosition {
   signed char *end;
 };
 
+#ifdef PC
+struct alignas(4) RgbOffset {
+#else
 struct RgbOffset {
+#endif
   char reserved_0[1];
   signed char green;
   signed char blue;
 };
 
+#ifdef PC
+struct alignas(4) WideRgb {
+#else
 struct WideRgb {
+#endif
   char reserved_0[1];
   unsigned char unknown_1;
   signed char red_high;
@@ -199,7 +207,11 @@ struct SourcePalette {
   signed char *palette_data;
 };
 
+#ifdef PC
+struct alignas(4) PngBytes {
+#else
 struct PngBytes {
+#endif
   unsigned char unknown_0;
   unsigned char unknown_1;
   unsigned char unknown_2;
@@ -224,8 +236,10 @@ struct DataBuffer {
   int reserved_c[61];
 };
 
+#ifndef PC
 extern const char PngImage_methods[];
 extern char crc_checksum_object[];
+#endif
 
 int PngImage_ConvertColor(int, DataBuffer *, PngDecoder *, PngDecoder *, int, int);
 void PngImage_DecodePass(DataBuffer *, DataBuffer *, DataBuffer *, DataBuffer *, signed char *, int, int, int, int, int,

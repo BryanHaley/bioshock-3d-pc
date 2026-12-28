@@ -503,8 +503,18 @@ int PauseMenu::DrawControls() {
 }
 
 int PauseMenu::DrawDownloadStatus() {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    char number_text[8];
+    char label[16];
+  } together;
+  auto &number_text = together.number_text;
+  auto &label = together.label;
+#else
   char label[16];
   char number_text[8];
+#endif
   App *app;
   int title_height;
   int required_id;
@@ -701,8 +711,18 @@ int PauseMenu::DrawHelpIndex() {
 
 // Runs the pages shown after finishing a level, fading from one to the next.
 int PauseMenu::DrawLevelComplete() {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    ModelPosition model_position;
+    int save_name;
+  } together;
+  auto &model_position = together.model_position;
+  auto &save_name = together.save_name;
+#else
   int save_name;
   ModelPosition model_position;
+#endif
   int save_marker[2];
   char diary_text[80];
   char tonic_text[100];
@@ -1310,11 +1330,27 @@ int PauseMenu::DrawLoadConfirm() {
 
 // Draws the pause menu with money, Adam and the Little Sister tally, offering Load only if a save exists.
 int PauseMenu::DrawMainMenu() {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int save_name;
+    int scratch[4];
+    int amount;
+    char digits[100];
+    char amount_text[8];
+  } together;
+  auto &save_name = together.save_name;
+  auto &scratch = together.scratch;
+  auto &amount = together.amount;
+  auto &digits = together.digits;
+  auto &amount_text = together.amount_text;
+#else
   char amount_text[8];
   char digits[100];
   int amount;
   int scratch[4];
   int save_name;
+#endif
   App *app;
   BrewHelpers *helpers;
   BrewHelpers *helpers2;
@@ -3824,8 +3860,18 @@ void PauseMenu::LoadGoalText(unsigned int goal_id) {
 }
 
 void PauseMenu::LoadHelpPages(int section) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    char file_name[52];
+    int file[68];
+  } together;
+  auto &file_name = together.file_name;
+  auto &file = together.file;
+#else
   int file[68];
   char file_name[52];
+#endif
   int i;
   int entry;
 
@@ -4695,8 +4741,18 @@ int PauseMenu::UpdateLoadConfirm(int event, int event_data) {
 // Handles keys on the top pause menu, which has a Load entry only when a save exists.
 int PauseMenu::UpdateMainMenu(int event, int event_data) {
   char save_header[16];
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    char save_check[8];
+    int save_name;
+  } together;
+  auto &save_check = together.save_check;
+  auto &save_name = together.save_name;
+#else
   int save_name;
   char save_check[8];
+#endif
   int other_save_name;
   FileManager *file_manager;
   int save_file;

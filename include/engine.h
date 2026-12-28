@@ -155,6 +155,7 @@ public:
   int unknown_8;
 };
 
+#ifndef PC
 extern const char StringManager_methods[];
 extern const char FileManager_methods[];
 extern const char InputManager_methods[];
@@ -163,6 +164,7 @@ extern const char table_5[];
 extern const char Engine_methods[];
 extern const char Object2_methods[];
 extern const char Timer_methods[];
+#endif
 
 void BrewHelpers_ForwardCall(int, int, int, int, int, int, int, int);
 int CompareLeadingZeros(int, int, int);

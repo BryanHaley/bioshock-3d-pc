@@ -25,10 +25,24 @@ HelpText::HelpText() {
 }
 
 void HelpText::LoadMessages(unsigned int level_number) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    char text[500];
+    char file_name[152];
+    int general_file[68];
+    int level_file[68];
+  } together;
+  auto &text = together.text;
+  auto &file_name = together.file_name;
+  auto &general_file = together.general_file;
+  auto &level_file = together.level_file;
+#else
   int level_file[68];
   int general_file[68];
   char file_name[152];
   char text[500];
+#endif
   int general_count;
   int i;
   int level_count;

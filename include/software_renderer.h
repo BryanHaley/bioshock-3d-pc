@@ -99,7 +99,11 @@ public:
   virtual int GetModelMatrix();
   virtual int GetViewMatrix();
   virtual int Method31();
+#ifdef PC
+  virtual int Method32(int x, int y, int colour);
+#else
   virtual int Method32();
+#endif
 
   void CreateFrameBuffer(int bits_per_pixel);
   void AddLevelMeshes(Model *level);
@@ -316,7 +320,11 @@ struct Renderer4 {
   int matrix_depth;
 };
 
+#ifdef PC
+struct alignas(4) Indices2 {
+#else
 struct Indices2 {
+#endif
   char reserved_0[1];
   unsigned char unknown_1;
   unsigned char unknown_2;
@@ -332,7 +340,11 @@ struct Renderer5 {
   short index_count;
 };
 
+#ifdef PC
+struct alignas(4) Indices4 {
+#else
 struct Indices4 {
+#endif
   short first_index;
   unsigned short unknown_2;
   unsigned short unknown_4;
@@ -683,7 +695,11 @@ struct Settings {
   short key_color;
 };
 
+#ifdef PC
+struct alignas(4) Texels {
+#else
 struct Texels {
+#endif
   short unknown_0;
   char pad_2[510];
   unsigned char unknown_200;
@@ -1040,7 +1056,11 @@ struct ThirdCopy {
   int reserved_20[16];
 };
 
+#ifdef PC
+struct alignas(4) Vertex4 {
+#else
 struct Vertex4 {
+#endif
   short unknown_0;
   short unknown_2;
   short unknown_4;
@@ -1052,7 +1072,11 @@ struct ModePair {
   int shift;
 };
 
+#ifdef PC
+struct alignas(4) Texcoords {
+#else
 struct Texcoords {
+#endif
   char reserved_0[2];
 };
 
@@ -1070,7 +1094,11 @@ struct Renderer13 {
   Scratch2 *scratch;
 };
 
+#ifdef PC
+struct alignas(4) WideIndices {
+#else
 struct WideIndices {
+#endif
   short first_vertex;
   char reserved_2[2];
   unsigned short unknown_4;
@@ -1097,7 +1125,11 @@ struct SortedMesh {
   unsigned short index_count;
 };
 
+#ifdef PC
+struct alignas(4) Indices3 {
+#else
 struct Indices3 {
+#endif
   unsigned short unknown_0;
   unsigned short unknown_2;
   unsigned short unknown_4;
@@ -1986,6 +2018,7 @@ public:
   int unknown_38;
 };
 
+#ifndef PC
 extern const char SoftwareRenderer_methods[];
 extern const char ColourArray_methods[];
 extern const char RendererBase_methods[];
@@ -2032,6 +2065,7 @@ extern unsigned char table_82;
 extern unsigned char empty_text_11;
 extern unsigned char empty_text_12;
 extern int graphics_instance;
+#endif
 
 void Renderer_BindTexture(int, int);
 int Renderer_ClearBuffers(int);

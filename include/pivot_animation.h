@@ -190,6 +190,7 @@ struct Key4 {
   int unknown_10;
 };
 
+#ifndef PC
 extern const char sequence_methods[];
 extern const char PivotAnimator_methods[];
 extern const char PivotAnimation_methods[];
@@ -197,6 +198,7 @@ extern const char unnamed_animation[];
 extern const char unnamed_pivot_animation[];
 extern const char default_text[];
 extern const char table_65[];
+#endif
 
 void PivotAnimation_SetupSegment(PivotAnimation *, Keys *, Frames3 *, int, int);
 void PivotTrack_Initialise(PivotTrack *);

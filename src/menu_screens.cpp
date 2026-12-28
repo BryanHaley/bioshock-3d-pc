@@ -28,7 +28,14 @@ int Screen::Draw() {
   app2 = GetApp();
   screen_width = app2->game->renderer->GetWidth();
   GetApp()->game->text->SetFontStyle(10);
+#ifdef PC
+  // Only the paper at the edge goes on, not the photo.
+  repeated_edge = 3;
   AT(Quad *, this, 4)->SpriteRender(0);
+  repeated_edge = 0;
+#else
+  AT(Quad *, this, 4)->SpriteRender(0);
+#endif
   if (GetApp()->game->level_number == 0 || GetApp()->game->level_number == 1) {
     GetApp()->game->text->DrawText("WELCOME TO RAPTURE", 0, 70, 13, 1);
   }
@@ -250,9 +257,21 @@ int LoseProgressScreen::Render() {
 }
 
 int LoseProgressScreen::Update(int) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int header[21];
+    int path_source[3];
+    int path;
+  } together;
+  auto &header = together.header;
+  auto &path_source = together.path_source;
+  auto &path = together.path;
+#else
   int path;
   int path_source[3];
   int header[21];
+#endif
   App *app;
   App *app2;
   App *app3;

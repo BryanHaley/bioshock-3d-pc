@@ -8,6 +8,9 @@
 
 class VendingMachine : public Entity {
 public:
+#ifdef PC
+  VendingMachine(InPlace place) : Entity(place) {}
+#endif
   virtual ~VendingMachine();
   virtual int Update(BaseEngine *engine);
   virtual int Render();
@@ -201,7 +204,9 @@ public:
   int unknown_30;
 };
 
+#ifndef PC
 extern const char VendingMachine_methods[];
+#endif
 
 void Shop_DisableOwnedItems(char *, Entity *, int, Shop *);
 void Shop_DrawPurchaseFrame(char *, int);

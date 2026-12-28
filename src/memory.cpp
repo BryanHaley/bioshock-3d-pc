@@ -122,6 +122,7 @@ void MemoryTracker::SetAllocation(int size, int address, char *path, int line, i
   STRCPY(entries[index].file_name, file_name);
 }
 
+#ifndef PC
 void operator delete(void *block) {
   FREE(block);
   return;
@@ -140,6 +141,7 @@ void *operator new(unsigned int size) {
 }
 
 void *operator new[](unsigned int size) { return operator new(size); }
+#endif
 
 int MemoryTracker::ReportLeaks() {
   char text[100];

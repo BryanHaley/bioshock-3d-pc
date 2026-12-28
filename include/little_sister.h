@@ -344,11 +344,13 @@ struct Scratch9 {
   int unknown_8;
 };
 
+#ifndef PC
 extern const char LittleSister_methods[];
 extern const char table_8[];
 extern const char table_15[];
 extern const char VentList_methods[];
 extern const char text_sk_m3d[];
+#endif
 
 int LittleSister_Activate(LittleSister *);
 int LittleSister_EnterAlertState(LittleSister *);

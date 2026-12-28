@@ -87,7 +87,11 @@ public:
   virtual int Reload() = 0;
   virtual int PlaySound();
   virtual int LoadAmmo(int argument1);
+#ifdef PC
+  virtual int GetAmmo(int empty_only) = 0;
+#else
   virtual int GetAmmo() = 0;
+#endif
   virtual int SetAmmo() = 0;
 
   int reserved_60;
@@ -127,7 +131,11 @@ public:
   virtual int Reload();
   virtual int PlaySound();
   virtual int LoadAmmo(int argument1);
+#ifdef PC
+  virtual int GetAmmo(int empty_only);
+#else
   virtual int GetAmmo();
+#endif
   virtual int SetAmmo();
 };
 
@@ -159,7 +167,11 @@ public:
   virtual int Reload();
   virtual int PlaySound();
   virtual int LoadAmmo(int argument1);
+#ifdef PC
+  virtual int GetAmmo(int empty_only);
+#else
   virtual int GetAmmo();
+#endif
   virtual int SetAmmo();
 
   void LoadAnimations(int unused, int unused2, int unused3);
@@ -179,7 +191,11 @@ public:
   virtual int Reload();
   virtual int PlaySound();
   virtual int LoadAmmo(int argument1);
+#ifdef PC
+  virtual int GetAmmo(int empty_only);
+#else
   virtual int GetAmmo();
+#endif
   virtual int SetAmmo();
 };
 
@@ -197,7 +213,11 @@ public:
   virtual int Reload();
   virtual int PlaySound();
   virtual int LoadAmmo(int argument1);
+#ifdef PC
+  virtual int GetAmmo(int empty_only);
+#else
   virtual int GetAmmo();
+#endif
   virtual int SetAmmo();
 
   void DamageNearby(int grenade_index);
@@ -352,6 +372,7 @@ struct TempZ3 {
   int reserved_0[16];
 };
 
+#ifndef PC
 extern const char Weapon_methods_2[];
 extern const char Pistol_methods[];
 extern const char Wrench_methods[];
@@ -360,6 +381,7 @@ extern const char MachineGun_methods[];
 extern const char GrenadeLauncher_methods[];
 extern const char Weapon3_methods[];
 extern const char text_hem[];
+#endif
 
 void WheelSlot_Destroy(int, int);
 

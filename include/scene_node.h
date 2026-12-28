@@ -67,7 +67,11 @@ public:
   BoneNode();
   virtual ~BoneNode();
   virtual void AddChild(Children *child);
+#ifdef PC
+  virtual int Method2(int unused, Bone *bone);
+#else
   virtual int Method2();
+#endif
   virtual int Method3();
   virtual int GetKind();
   virtual int Update(int unused0, int copy_transform);
@@ -167,9 +171,11 @@ struct Block153 {
   int *unknown_0;
 };
 
+#ifndef PC
 extern const char OrientedNode_methods[];
 extern const char BoneNode_methods[];
 extern const char SceneNode_methods[];
+#endif
 
 SceneNode *SceneNode_CreateWithAngles(SceneNode *, Vec3 *, int, int, int);
 int SceneNode_PartitionByOrder(int, Items2 **, int, int);

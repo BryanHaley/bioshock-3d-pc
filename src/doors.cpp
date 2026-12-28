@@ -405,11 +405,11 @@ int Door_TurnSecondModel(int door, int angle) {
     model = second_model;
     model->SetScale(0, 0, 0);
     is_first_quarter = (unsigned int)((angle >> 16) + 99) < 19;
-    rotate = AT(int, *(int *)AT(int, door, 356), 36) + *(int *)AT(int, door, 356);
+    rotate = METHOD_ADDRESS(AT(int, *(int *)AT(int, door, 356), 36), *(int *)AT(int, door, 356));
     if (!(!is_first_quarter && (unsigned int)((angle >> 16) - 81) >= 19)) {
-      return ((Function)rotate)(AT(int, door, 356), 0x10e0000, 0, 0);
+      return METHOD(rotate)(AT(int, door, 356), 0x10e0000, 0, 0);
     }
-    return ((Function)rotate)(AT(int, door, 356), 0xb40000, 0, 0);
+    return METHOD(rotate)(AT(int, door, 356), 0xb40000, 0, 0);
   }
   return 0;
 }

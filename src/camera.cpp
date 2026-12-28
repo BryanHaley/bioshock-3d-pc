@@ -37,9 +37,21 @@ void Camera::Follow(Vec3 *target_position, TurnData *turn) {
   Quaternion turn_z;
   Quaternion facing;
   Quaternion rotation;
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int step[2];
+    int rotation_z[1];
+    Vec3 offset;
+  } together;
+  auto &step = together.step;
+  auto &rotation_z = together.rotation_z;
+  auto &offset = together.offset;
+#else
   Vec3 offset;
   int rotation_z[1];
   int step[2];
+#endif
   Vec3 new_position;
   char *angle_x;
   char *angle_z;
@@ -550,8 +562,18 @@ void Camera::Turn(int angle) {
   Quaternion turn;
   Quaternion facing;
   Quaternion turned;
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int scratch[1];
+    Vec3 side;
+  } together;
+  auto &scratch = together.scratch;
+  auto &side = together.side;
+#else
   Vec3 side;
   int scratch[1];
+#endif
   Quaternion product;
   int new_heading;
   signed char is_within_range;
@@ -789,9 +811,21 @@ int PlayerCamera::SetView(int) {
 }
 
 void PlayerCamera::UpdateFollow() {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int view[10];
+    Vec3 position;
+    Vec3 offset;
+  } together;
+  auto &view = together.view;
+  auto &position = together.position;
+  auto &offset = together.offset;
+#else
   Vec3 offset;
   Vec3 position;
   int view[10];
+#endif
   int world[16];
   FollowTarget *target;
   int *target_position;
@@ -1043,6 +1077,18 @@ void CameraNode_GetOrbitOffset(Vec3 *offset, CameraNode *angle, int angle_offset
   offset->z = ((cosine >> 6) * small_distance >> 10) * 64;
 }
 
+#ifdef PC
+// What the last camera was set up with, to set it up again after the options change.
+static int last_perspective[5];
+
+void Camera_RefreshPerspective(Camera *camera) {
+  const int *last = last_perspective;
+  if (last[0] != 0) {
+    camera->SetPerspective(last[0], last[1], last[2], last[3], last[4]);
+  }
+}
+#endif
+
 int SceneNode::SetPerspective(int width, int height, int field_of_view, int near_z, int far_z) {
   int view_angle;
   double half_angle;
@@ -1055,10 +1101,29 @@ int SceneNode::SetPerspective(int width, int height, int field_of_view, int near
   double sine;
   double cosine;
 
+#ifdef PC
+  const int settings[] = {width, height, field_of_view, near_z, far_z};
+  memcpy(last_perspective, settings, sizeof(settings));
+
+  // The player sees 60 degrees unless the options say otherwise; cutscenes stay as they were made.
+  if (field_of_view == 0x3c0000) {
+    field_of_view += extra_field_of_view << 16;
+  }
+#endif
+#ifdef PC
+  // The view fills the whole picture: a wide one shows more at the sides, a high one more above and below.
+  width = picture_width << 16;
+  height = picture_height << 16;
+#endif
   view_angle = field_of_view + 0x1e0000;
   half_angle = (double)((float)((double)view_angle * *&pi_value / *&table_33) * 0.5f);
+#ifdef PC
+  sine = sin(half_angle);
+  cosine = cos(half_angle);
+#else
   sine = sin(*(int *)&half_angle, AT(int, &half_angle, 4));
   cosine = cos(*(int *)&half_angle, AT(int, &half_angle, 4));
+#endif
   if (height == 0) {
     aspect = 0x10000;
   } else {
@@ -1071,14 +1136,29 @@ int SceneNode::SetPerspective(int width, int height, int field_of_view, int near
   }
   ((CameraNode *)((int)(field_of_view + ((unsigned int)(field_of_view + 0x3c0000) >> 31) + 0x3c0000) >> 1))->FixedTan();
   top = (int)((float)near_z * (float)sine / (float)cosine);
+#ifdef PC
+  if (picture_height * SCREEN_WIDTH > picture_width * SCREEN_HEIGHT) {
+    top = (int)((long long)top * picture_height * SCREEN_WIDTH / (picture_width * SCREEN_HEIGHT));
+  }
+#endif
   right = ((aspect >> 6) * (top >> 6) >> 10) * 64;
   Renderer_SetMatrixMode(1)->LoadIdentity();
   projection->SetFrustum(-right, right, -top, top, near_z, far_z);
   (*(BoundingBox *)&projection->vector_5.sin_x).offset_2.y = view_angle;
+#ifdef PC
+  radians = (double)field_of_view * table_34 * pi_value * table_35 * degrees_to_half_radians;
+#else
   radians = (double)field_of_view * *&table_34 * *&pi_value * *&table_35 * *(double *)degrees_to_half_radians;
+#endif
   pixel_width = width >> 16;
   focal_length =
+#ifdef PC
+      (int)(table_34 / tan(radians) * (double)(SCREEN_WIDTH * picture_scale) * table_35 * table_36);
+  const double NORMAL_VIEW = 0x3c0000;
+  View_PlaceHands((float)(tan(radians * NORMAL_VIEW / field_of_view) / tan(radians)));
+#else
       (int)(*&table_34 / tan(*(int *)&radians, AT(int, &radians, 4)) * (double)pixel_width * *&table_35 * *&table_36);
+#endif
   clip_right = pixel_width;
   clip_bottom = height >> 16;
   return Renderer_SetViewSize(near_z >> 16, far_z >> 16);

@@ -622,9 +622,21 @@ done:;
 int BigDaddy::LaunchProjectile() {
   Vec3 muzzle;
   Vec3 target_position;
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    char *scratch;
+    alignas(4) short damage;
+    Vec3 direction;
+  } together;
+  auto &scratch = together.scratch;
+  auto &damage = together.damage;
+  auto &direction = together.direction;
+#else
   Vec3 direction;
   short damage;
   char *scratch;
+#endif
   int dispatcher;
 
   if (effect->is_thrown != 0) {
@@ -651,6 +663,49 @@ int BigDaddy::LaunchProjectile() {
 }
 
 void BigDaddy::LoadBouncerAnimations() {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    char alert_name[100];
+    char alert_option_name[100];
+    char charge_name[100];
+    char die_name[100];
+    char drill_name[100];
+    char fall_name[100];
+    char fall_back_name[300];
+    char hit_name[100];
+    char hurt_name[100];
+    char hurt_electro_name[100];
+    char hurt_heavy_name[100];
+    char hurt_fire_name[100];
+    char push_name[100];
+    char push_name_2[100];
+    char run_name[100];
+    char summon_name[100];
+    char threaten_name[100];
+    char walk_name[300];
+    char cut_scene_name[100];
+  } together;
+  auto &alert_name = together.alert_name;
+  auto &alert_option_name = together.alert_option_name;
+  auto &charge_name = together.charge_name;
+  auto &die_name = together.die_name;
+  auto &drill_name = together.drill_name;
+  auto &fall_name = together.fall_name;
+  auto &fall_back_name = together.fall_back_name;
+  auto &hit_name = together.hit_name;
+  auto &hurt_name = together.hurt_name;
+  auto &hurt_electro_name = together.hurt_electro_name;
+  auto &hurt_heavy_name = together.hurt_heavy_name;
+  auto &hurt_fire_name = together.hurt_fire_name;
+  auto &push_name = together.push_name;
+  auto &push_name_2 = together.push_name_2;
+  auto &run_name = together.run_name;
+  auto &summon_name = together.summon_name;
+  auto &threaten_name = together.threaten_name;
+  auto &walk_name = together.walk_name;
+  auto &cut_scene_name = together.cut_scene_name;
+#else
   char cut_scene_name[100];
   char walk_name[300];
   char threaten_name[100];
@@ -670,6 +725,7 @@ void BigDaddy::LoadBouncerAnimations() {
   char charge_name[100];
   char alert_option_name[100];
   char alert_name[100];
+#endif
   unsigned int index;
   BrewHelpers *helpers;
   Function copy_string;
@@ -766,6 +822,53 @@ int BigDaddy::LoadModel(AnyData *unused_value) {
 }
 
 void BigDaddy::LoadRosieAnimations() {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    char alert_name[100];
+    char alert_name_2[100];
+    char charge_name[100];
+    char die_name[100];
+    char drill_name[100];
+    char fall_name[100];
+    char fall_name_2[100];
+    char fire_name[100];
+    char grenade_name[100];
+    char hit_name[100];
+    char hurt_name[100];
+    char hurt_electro_name[100];
+    char hurt_heavy_name[100];
+    char hurt_fire_name[100];
+    char push_name[100];
+    char push_name_2[100];
+    char run_name[100];
+    char summon_name[200];
+    char walk_name[100];
+    char strafe_forward_name[100];
+    char strafe_left_name[200];
+  } together;
+  auto &alert_name = together.alert_name;
+  auto &alert_name_2 = together.alert_name_2;
+  auto &charge_name = together.charge_name;
+  auto &die_name = together.die_name;
+  auto &drill_name = together.drill_name;
+  auto &fall_name = together.fall_name;
+  auto &fall_name_2 = together.fall_name_2;
+  auto &fire_name = together.fire_name;
+  auto &grenade_name = together.grenade_name;
+  auto &hit_name = together.hit_name;
+  auto &hurt_name = together.hurt_name;
+  auto &hurt_electro_name = together.hurt_electro_name;
+  auto &hurt_heavy_name = together.hurt_heavy_name;
+  auto &hurt_fire_name = together.hurt_fire_name;
+  auto &push_name = together.push_name;
+  auto &push_name_2 = together.push_name_2;
+  auto &run_name = together.run_name;
+  auto &summon_name = together.summon_name;
+  auto &walk_name = together.walk_name;
+  auto &strafe_forward_name = together.strafe_forward_name;
+  auto &strafe_left_name = together.strafe_left_name;
+#else
   char strafe_left_name[200];
   char strafe_forward_name[100];
   char walk_name[100];
@@ -787,6 +890,7 @@ void BigDaddy::LoadRosieAnimations() {
   char charge_name[100];
   char alert_name_2[100];
   char alert_name[100];
+#endif
   unsigned int slot;
   char *file_name;
 
@@ -1444,8 +1548,18 @@ int BigDaddy_UpdateApproach(BigDaddy *big_daddy) {
 
 // Times the Big Daddy's drill hits to its animation.
 int BigDaddy_UpdateAttack(BigDaddy *big_daddy) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int target_position[2];
+    alignas(4) short damage;
+  } together;
+  auto &target_position = together.target_position;
+  auto &damage = together.damage;
+#else
   short damage;
   int target_position[2];
+#endif
   Vec3 position;
   Message3 message;
   unsigned int frame;
@@ -1740,8 +1854,18 @@ int BigDaddy_UpdateFollowSister(BigDaddy *big_daddy) {
 // Keeps the Big Daddy with its Little Sister and fights whoever gets close.
 int BigDaddy_UpdateGuardSister(BigDaddy *big_daddy) {
   Vec3 direction;
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int sister_position[2];
+    alignas(4) short damage;
+  } together;
+  auto &sister_position = together.sister_position;
+  auto &damage = together.damage;
+#else
   short damage;
   int sister_position[2];
+#endif
   Vec3 own_position;
   int player;
   Vec3 *waypoint;
@@ -1862,8 +1986,18 @@ int BigDaddy_UpdateGuardSister(BigDaddy *big_daddy) {
 
 // The gun-carrying Big Daddy circles around, keeps its distance and shoots.
 int BigDaddy::UpdateGunAttack() {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    Point3 point;
+    PointZ point_z;
+  } together;
+  auto &point = together.point;
+  auto &point_z = together.point_z;
+#else
   PointZ point_z;
   Point3 point;
+#endif
   Offset offset;
   Scratch3 scratch;
   Vec3 *direction;

@@ -82,8 +82,10 @@ public:
   int reserved_21c[4282];
 };
 
+#ifndef PC
 extern const char GeneSlots_methods[];
 extern const char empty_item_name[];
+#endif
 
 char *SlotScreen_GetItemTrack(char *, unsigned int);
 void ItemList_Destroy(ItemList *, int);

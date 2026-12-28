@@ -1392,6 +1392,39 @@ model_loaded:;
 }
 
 void Entity::NitroSplicerLoadAnimations() {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    Name name;
+    alignas(4) char files[50];
+    alignas(4) char idle_option_file[50];
+    alignas(4) char hit_file[50];
+    alignas(4) char run_file[50];
+    alignas(4) char electrobolt_file[50];
+    alignas(4) char wrench_file[50];
+    alignas(4) char shot_file[50];
+    alignas(4) char incinerate_file[50];
+    alignas(4) char fall_file[50];
+    alignas(4) char walk_file[50];
+    alignas(4) char timepass_file[50];
+    alignas(4) char peach_wilkins_file[50];
+    char strafe_file[52];
+  } together;
+  auto &name = together.name;
+  auto &files = together.files;
+  auto &idle_option_file = together.idle_option_file;
+  auto &hit_file = together.hit_file;
+  auto &run_file = together.run_file;
+  auto &electrobolt_file = together.electrobolt_file;
+  auto &wrench_file = together.wrench_file;
+  auto &shot_file = together.shot_file;
+  auto &incinerate_file = together.incinerate_file;
+  auto &fall_file = together.fall_file;
+  auto &walk_file = together.walk_file;
+  auto &timepass_file = together.timepass_file;
+  auto &peach_wilkins_file = together.peach_wilkins_file;
+  auto &strafe_file = together.strafe_file;
+#else
   char strafe_file[52];
   char peach_wilkins_file[50];
   char timepass_file[50];
@@ -1406,6 +1439,7 @@ void Entity::NitroSplicerLoadAnimations() {
   char idle_option_file[50];
   char files[50];
   Name name;
+#endif
   unsigned int slot;
   unsigned int index;
   char *file_name;
@@ -1735,12 +1769,12 @@ int NitroSplicer::Update(BaseEngine *engine) {
       if (burn_cooldown > 0) {
         burn_cooldown--;
       }
-      animate_function = AT(Block31 *, model, 0)->unknown_14 + (int)AT(Block31 *, model, 0);
+      animate_function = METHOD_ADDRESS(AT(Block31 *, model, 0)->unknown_14, AT(Block31 *, model, 0));
       if (is_dead == 0) {
-        ((Function)animate_function)(model, 0, 1);
+        METHOD(animate_function)(model, 0, 1);
         harvest_timer->Update(0, 1);
       } else {
-        ((Function)animate_function)(model, 0, 1);
+        METHOD(animate_function)(model, 0, 1);
         harvest_timer->Update(0, 1);
         if (GetApp()->game->level->state != 5 && Player_IsFacingTarget((PlayerView3 *)player_3, this) != 0) {
           AT(NitroSplicer *, player_3, 712) = this;
@@ -2703,6 +2737,31 @@ void Entity::LeadheadSplicerLoad(int variant, AnyData *weapon_kind) {
 }
 
 void Entity::LeadheadSplicerLoadAnimations(int unused) {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    Name name;
+    char files[60];
+    char shoot_file[60];
+    char electrobolt_file[60];
+    char fall_file[60];
+    char run_file[60];
+    char alert_file[60];
+    char walk_file[60];
+    char strafe_file[60];
+    int late_files[17];
+  } together;
+  auto &name = together.name;
+  auto &files = together.files;
+  auto &shoot_file = together.shoot_file;
+  auto &electrobolt_file = together.electrobolt_file;
+  auto &fall_file = together.fall_file;
+  auto &run_file = together.run_file;
+  auto &alert_file = together.alert_file;
+  auto &walk_file = together.walk_file;
+  auto &strafe_file = together.strafe_file;
+  auto &late_files = together.late_files;
+#else
   int late_files[17];
   char strafe_file[60];
   char walk_file[60];
@@ -2713,6 +2772,7 @@ void Entity::LeadheadSplicerLoadAnimations(int unused) {
   char shoot_file[60];
   char files[60];
   Name name;
+#endif
   unsigned int slot;
   BrewHelpers *helpers;
   Function copy_string;
@@ -2971,7 +3031,7 @@ int LeadheadSplicer::Update(BaseEngine *) {
           if (waypoints_passed.z != 0) {
             methods = (MethodOffsets *)*(int *)waypoints_passed.z;
             animate_offset = methods->animate_offset;
-            ((Function)(animate_offset + (int)methods))(waypoints_passed.z, 0, 1);
+            METHOD(METHOD_ADDRESS(animate_offset, methods))(waypoints_passed.z, 0, 1);
           }
           if (is_dead == 0) {
             CheckStillTargeted();
@@ -3184,9 +3244,21 @@ int LeadheadSplicer::UpdateNothing() { return 0; }
 
 // Plays out the set pieces some splicers have before they fight.
 int LeadheadSplicer::UpdateScript() {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int to_x;
+    int to_y;
+    int to_z;
+  } together;
+  auto &to_x = together.to_x;
+  auto &to_y = together.to_y;
+  auto &to_z = together.to_z;
+#else
   int to_z;
   int to_y;
   int to_x;
+#endif
   Scratch7 scratch;
   BrewHelpers *helpers;
   Rosie *rosie;
@@ -4312,11 +4384,11 @@ int ThuggishSplicer::Update(BaseEngine *engine) {
             goto draw_extras;
           }
         }
-        animate_function = AT(Block31 *, this->model, 0)->unknown_14 + (int)AT(Block31 *, this->model, 0);
+        animate_function = METHOD_ADDRESS(AT(Block31 *, this->model, 0)->unknown_14, AT(Block31 *, this->model, 0));
         if (is_dead == 0) {
-          ((Function)animate_function)(this->model, 0, 1);
+          METHOD(animate_function)(this->model, 0, 1);
         } else {
-          ((Function)animate_function)(this->model, 0, 1);
+          METHOD(animate_function)(this->model, 0, 1);
           if (GetApp()->game->level->state != 5 && Player_IsFacingTarget((PlayerView3 *)player_2_2, this) != 0) {
             AT(int, player_2_2, 712) = (int)this;
             GetApp()->game->level->ChangeState(5, 10);
@@ -4375,7 +4447,7 @@ int ThuggishSplicer::Update(BaseEngine *engine) {
         if (move_choice != NULL) {
           methods = (MethodOffsets *)*(int *)move_choice;
           animate_offset = methods->animate_offset;
-          ((Function)(animate_offset + (int)methods))(move_choice, 0, 1);
+          METHOD(METHOD_ADDRESS(animate_offset, methods))(move_choice, 0, 1);
         }
         animation = this->model->GetAnimationSlot();
         if (animation == 19) {
@@ -5494,6 +5566,67 @@ int Splicer_FaceWaypoint(NitroSplicer *splicer) {
 }
 
 void Entity::SplicerLoadAnimations() {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    char anim_splicer_babyjane_steinman_cutscene[60];
+    char anim_johny_johny_cut_scene[60];
+    char anim_babyjane_johny_cut_scene[60];
+    char anim_babyjane_theatre_murder_cut_scene[60];
+    char anim_tennenbaum_cut_scene_grossman[60];
+    char anim_jhonny_smugglers_hideout_01[60];
+    char anim_babyjane_smugglers_hideout_02[60];
+    char anim_jhonny_smugglers_hideout_02[60];
+    char anim_splicer_bread_smugglers_hideout_02[60];
+    char anim_thuggish_splicer_fall[60];
+    char anim_thuggish_splicer_hit[60];
+    char anim_thuggish_splicer_hit_option_1[60];
+    char anim_thuggish_splicer_hit_option_2[60];
+    char anim_thuggish_splicer_hit_option_3[60];
+    char anim_thuggish_splicer_hurt_electrobolt[60];
+    char anim_thuggish_splicer_hurt_incinerate[60];
+    char anim_thuggish_splicer_hurt_shoot[60];
+    char anim_thuggish_splicer_hurt_wrench[60];
+    char anim_thuggish_splicer_idle[60];
+    char anim_thuggish_splicer_run[60];
+    char anim_thuggish_splicer_strafe[60];
+    char anim_thuggish_splicer_walk[60];
+    char anim_thuggish_splicer_sitting_loop[60];
+    char anim_thuggish_splicer_idle_option[60];
+    char anim_thuggish_splicer_getting_up[60];
+    char anim_thuggish_splicer_hit_option_1_reverse[60];
+    char anim_thuggish_splicer_pipe_run[60];
+    char anim_thuggish_splicer_jump_waterfall[60];
+  } together;
+  auto &anim_splicer_babyjane_steinman_cutscene = together.anim_splicer_babyjane_steinman_cutscene;
+  auto &anim_johny_johny_cut_scene = together.anim_johny_johny_cut_scene;
+  auto &anim_babyjane_johny_cut_scene = together.anim_babyjane_johny_cut_scene;
+  auto &anim_babyjane_theatre_murder_cut_scene = together.anim_babyjane_theatre_murder_cut_scene;
+  auto &anim_tennenbaum_cut_scene_grossman = together.anim_tennenbaum_cut_scene_grossman;
+  auto &anim_jhonny_smugglers_hideout_01 = together.anim_jhonny_smugglers_hideout_01;
+  auto &anim_babyjane_smugglers_hideout_02 = together.anim_babyjane_smugglers_hideout_02;
+  auto &anim_jhonny_smugglers_hideout_02 = together.anim_jhonny_smugglers_hideout_02;
+  auto &anim_splicer_bread_smugglers_hideout_02 = together.anim_splicer_bread_smugglers_hideout_02;
+  auto &anim_thuggish_splicer_fall = together.anim_thuggish_splicer_fall;
+  auto &anim_thuggish_splicer_hit = together.anim_thuggish_splicer_hit;
+  auto &anim_thuggish_splicer_hit_option_1 = together.anim_thuggish_splicer_hit_option_1;
+  auto &anim_thuggish_splicer_hit_option_2 = together.anim_thuggish_splicer_hit_option_2;
+  auto &anim_thuggish_splicer_hit_option_3 = together.anim_thuggish_splicer_hit_option_3;
+  auto &anim_thuggish_splicer_hurt_electrobolt = together.anim_thuggish_splicer_hurt_electrobolt;
+  auto &anim_thuggish_splicer_hurt_incinerate = together.anim_thuggish_splicer_hurt_incinerate;
+  auto &anim_thuggish_splicer_hurt_shoot = together.anim_thuggish_splicer_hurt_shoot;
+  auto &anim_thuggish_splicer_hurt_wrench = together.anim_thuggish_splicer_hurt_wrench;
+  auto &anim_thuggish_splicer_idle = together.anim_thuggish_splicer_idle;
+  auto &anim_thuggish_splicer_run = together.anim_thuggish_splicer_run;
+  auto &anim_thuggish_splicer_strafe = together.anim_thuggish_splicer_strafe;
+  auto &anim_thuggish_splicer_walk = together.anim_thuggish_splicer_walk;
+  auto &anim_thuggish_splicer_sitting_loop = together.anim_thuggish_splicer_sitting_loop;
+  auto &anim_thuggish_splicer_idle_option = together.anim_thuggish_splicer_idle_option;
+  auto &anim_thuggish_splicer_getting_up = together.anim_thuggish_splicer_getting_up;
+  auto &anim_thuggish_splicer_hit_option_1_reverse = together.anim_thuggish_splicer_hit_option_1_reverse;
+  auto &anim_thuggish_splicer_pipe_run = together.anim_thuggish_splicer_pipe_run;
+  auto &anim_thuggish_splicer_jump_waterfall = together.anim_thuggish_splicer_jump_waterfall;
+#else
   char anim_thuggish_splicer_jump_waterfall[60];
   char anim_thuggish_splicer_pipe_run[60];
   char anim_thuggish_splicer_hit_option_1_reverse[60];
@@ -5522,6 +5655,7 @@ void Entity::SplicerLoadAnimations() {
   char anim_babyjane_johny_cut_scene[60];
   char anim_johny_johny_cut_scene[60];
   char anim_splicer_babyjane_steinman_cutscene[60];
+#endif
   unsigned int slot;
   unsigned int index;
   char *file_name;

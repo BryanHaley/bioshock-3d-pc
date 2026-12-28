@@ -92,7 +92,9 @@ struct UseState {
   int unknown_4;
 };
 
+#ifndef PC
 extern const char Grenade_methods[];
+#endif
 
 void Trajectory_CalculateSamples(Trajectory *, Vec3 *, Vec3 *);
 void Trajectory_Launch(Trajectory *, Vec3 *, Vec3 *, Entity *, int, int);

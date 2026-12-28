@@ -297,8 +297,18 @@ void Entity::PropLoadGlowModel(char *file_name, int scale) {
 
 // Gives each thing lying in the level its model, its name and the prompt shown next to it.
 int Entity::PropLoadModel() {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int animation_text[2];
+    int animation_name;
+  } together;
+  auto &animation_text = together.animation_text;
+  auto &animation_name = together.animation_name;
+#else
   int animation_name;
   int animation_text[2];
+#endif
   char *animation_chars;
   int scene_text[3];
   char unknown_name[12];
@@ -1095,13 +1105,13 @@ int Prop::Render() {
         effect->scale_x = animated_model->scale_x;
         effect->scale_y = rotation_y;
         effect->scale_z = rotation_z;
-        set_position = AT(int, *(int *)model_2, 36) + *(int *)model_2;
+        set_position = METHOD_ADDRESS(AT(int, *(int *)model_2, 36), *(int *)model_2);
         anchor = animated_model;
         z = (int)anchor->roll + 0x5a0000;
         if (GetApp()->game->level_number == 6) {
-          ((Function)set_position)(model_2, (int)anchor->yaw - 0x5a0000, (int)anchor->pitch - 0x5a0000, z);
+          METHOD(set_position)(model_2, (int)anchor->yaw - 0x5a0000, (int)anchor->pitch - 0x5a0000, z);
         } else {
-          ((Function)set_position)(model_2, (int)anchor->yaw - 0x5a0000, anchor->pitch, z);
+          METHOD(set_position)(model_2, (int)anchor->yaw - 0x5a0000, anchor->pitch, z);
         }
       } else {
         model_rotation_y = this->model->scale_y;
@@ -1718,7 +1728,11 @@ PointMarker *PointMarker_Create(PointMarker *marker, Vec3 *position) {
       return marker;
     }
   }
+#ifdef PC
+  CONSTRUCT(marker, BasicEntity, ("point"));
+#else
   CONSTRUCT(marker, Entity, ("point"));
+#endif
   AT(int, marker, 0) = (int)PointMarker_methods;
   marker->position = &marker->x;
   marker->right = (Vec3 *)((int)marker + 332);

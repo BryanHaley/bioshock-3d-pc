@@ -98,10 +98,12 @@ struct Start {
   int unknown_c;
 };
 
+#ifndef PC
 extern const char Weapon_methods[];
 extern const char Incinerate_methods[];
 extern const char Electrobolt_methods[];
 extern const char Telekinesis_methods[];
+#endif
 
 void Telekinesis_Use(int);
 

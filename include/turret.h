@@ -137,10 +137,12 @@ struct MuzzleZ {
   int reserved_0[16];
 };
 
+#ifndef PC
 extern const char TurretState_methods[];
 extern const char TurretStateMachine_methods[];
 extern const char Turret_methods[];
 extern const char text_glow_m3d[];
+#endif
 
 int Turret_Alert(Turret *);
 int Turret_Attack(Turret *);

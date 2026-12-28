@@ -104,7 +104,11 @@ public:
   virtual int ClearAllKeys();
   virtual int KeyPressed();
   virtual int KeyReleased(int argument1, int argument2, int argument3);
+#ifdef PC
+  virtual int Method6(int mask);
+#else
   virtual int Method6();
+#endif
   virtual int Method7(int argument1, int argument2, int argument3);
   virtual int GetLastKey();
   virtual int Method9();
@@ -113,7 +117,9 @@ public:
   int reserved_4[197];
 };
 
+#ifndef PC
 extern const char BaseEngine_methods[];
+#endif
 
 void App_FreeData(App *);
 int App_HandleEvent(App *, int, int, int);

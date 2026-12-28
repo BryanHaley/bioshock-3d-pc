@@ -232,8 +232,18 @@ void SceneNode_PitchByAngle(Node *node, int angle) {
   Quaternion rotation;
   Quaternion forward;
   Quaternion result;
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int temporary[1];
+    Vec3 up;
+  } together;
+  auto &temporary = together.temporary;
+  auto &up = together.up;
+#else
   Vec3 up;
   int temporary[1];
+#endif
   Quaternion product;
   int total_angle;
   signed char is_in_range;
@@ -792,7 +802,7 @@ BoneNode::~BoneNode() {
     if (slot->unknown_0 != NULL) {
       methods = slot->unknown_0->unknown_0;
       destructor_offset = *methods;
-      ((Function)(destructor_offset + (int)methods))(slot->unknown_0, 1);
+      METHOD(METHOD_ADDRESS(destructor_offset, methods))(slot->unknown_0, 1);
     }
     clear_slot = (Slot9 *)(children.children + i * 4);
     clear_slot->unknown_0 = NULL;
@@ -834,8 +844,18 @@ OrientedNode *OrientedNode_Create(OrientedNode *node, Vec3 *position, Rotation2 
 }
 
 OrientedNode::OrientedNode() {
+#ifdef PC
+  // The game relies on these being side by side.
+  struct {
+    int rotation[1];
+    Vec3 vector;
+  } together;
+  auto &rotation = together.rotation;
+  auto &vector = together.vector;
+#else
   Vec3 vector;
   int rotation[1];
+#endif
   Quaternion *node_rotation;
 
   this->rotation.x = 0;

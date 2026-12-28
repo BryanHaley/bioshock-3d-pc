@@ -33,8 +33,10 @@ struct Message4 {
   unsigned char unknown_8;
 };
 
+#ifndef PC
 extern const char GeneMachine_methods[];
 extern const char text_onics_improve_your_ability[];
+#endif
 
 char *GeneMachine_SetTonic(GeneMachine *, AnyData *, int);
 char *TonicType_GetName(int, int);

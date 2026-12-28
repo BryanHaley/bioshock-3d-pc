@@ -74,7 +74,9 @@ public:
   int unknown_4;
 };
 
+#ifndef PC
 extern const char table_20[];
+#endif
 
 Vec3 *Vec3_Create(Vec3 *);
 void Vec3_CreateEmpty(Vec3 *);

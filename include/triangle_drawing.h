@@ -991,6 +991,7 @@ struct Attributes {
   S4522 *unknown_a4;
 };
 
+#ifndef PC
 extern const unsigned int sign_limit_low;
 extern const int sign_limit_high;
 extern const unsigned int affine_area_limit_low;
@@ -1007,6 +1008,7 @@ extern int clip_polygon_third;
 extern int clip_polygon_first;
 extern char clip_output[];
 extern char clip_output_next[];
+#endif
 
 int Triangle_ContainsPoint(int, int, int, int, int, int, int, int);
 void Triangle_FillAlphaDepth(Steps *, LeftEdge *, RightEdge *, Texture26 *, unsigned short *, int, unsigned short *,

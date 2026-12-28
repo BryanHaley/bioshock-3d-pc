@@ -63,11 +63,19 @@ struct Message {
   int unknown_c;
 };
 
+#ifdef PC
+struct alignas(4) QueueScreenHeight {
+#else
 struct QueueScreenHeight {
+#endif
   char reserved_0[11];
 };
 
+#ifdef PC
+struct alignas(4) LineWidth4 {
+#else
 struct LineWidth4 {
+#endif
   char reserved_0[5];
 };
 
@@ -85,7 +93,11 @@ struct Tip {
   int reserved_0;
 };
 
+#ifdef PC
+struct alignas(4) ScreenHeight {
+#else
 struct ScreenHeight {
+#endif
   char reserved_0[11];
 };
 
@@ -115,7 +127,11 @@ struct Lengths {
   int unknown_4;
 };
 
+#ifdef PC
+struct alignas(4) EntryLines {
+#else
 struct EntryLines {
+#endif
   char reserved_0[501];
 };
 
@@ -149,7 +165,9 @@ public:
   int unknown_9f4;
 };
 
+#ifndef PC
 extern const char HelpText_methods[];
+#endif
 
 int MessageQueue_Deliver(Queue *, int *, Message *);
 void MessageQueue_Update(Queue *);

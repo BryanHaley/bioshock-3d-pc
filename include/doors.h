@@ -135,9 +135,11 @@ struct PlayerEntity {
   int unknown_90;
 };
 
+#ifndef PC
 extern const char Door_methods[];
 extern const char IntList_methods2[];
 extern const char Lock_methods[];
+#endif
 
 int Door_TurnSecondModel(int, int);
 void Lock_Ignore(int, TriggerZone *);
