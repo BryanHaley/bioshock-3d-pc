@@ -1,0 +1,48 @@
+name: Release
+
+# Pushing a version tag (v1.2.3, v1.2.3-beta, ...) builds the PC version and publishes it as a GitHub release.
+# The program holds none of the game's files: it asks for them when it first starts.
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and publish ${{ github.ref_name }}
+    # Visual Studio 2022: GitHub is retiring its machines with Visual Studio 2026, which the "windows" preset asks for.
+    runs-on: windows-2022
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v5
+        with:
+          submodules: recursive
+
+      - name: Configure
+        shell: pwsh
+        run: cmake -S . -B build/windows -G "Visual Studio 17 2022" -A Win32
+
+      - name: Build
+        shell: pwsh
+        run: cmake --build build/windows --config Release --parallel
+
+      - name: Create GitHub release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          $program = "build/windows/bin/Release/BioShock 3D.exe"
+          if (-not (Test-Path $program)) { throw "$program was not built" }
+
+          $arguments = @($env:TAG, $program, "--title", $env:TAG, "--verify-tag", "--generate-notes",
+            "--notes", "Needs the game files (check MyAbandonware)")
+
+          # v1.2.3-beta and the like are marked as pre-releases
+          if ($env:TAG -match '-') { $arguments += "--prerelease" }
+
+          gh release create @arguments
