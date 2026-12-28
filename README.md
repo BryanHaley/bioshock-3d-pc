@@ -2,21 +2,21 @@
 
 ![The PC version: the wrench lies in front of a blocked door while Atlas talks on the radio](docs/screenshot.png)
 
-A decompilation of BioShock 3D (Mobile) based on the ICE3D engine rebuilt from the game itself. The names are ours: the original has none, so each one is our best guess from what the code does.
+A decompilation of BioShock 3D (Mobile) based on the ICE3D engine rebuilt from the game itself.
 
 The code can be built for BREW or for PC:
 
 | | How it's built | Result |
 |---|---|---|
-| **Matching** (the default) | Ad hoc linker script puts each function where the original had it | Same as the original where the code matches |
-| **Plain** | ADS's own linker | Behaves the same, but nothing is in its old place |
+| **Matching** (the default) | ADS compiler + Ad hoc linker script puts each function where the original had it | Behaves the same and instruction matching (partial) |
+| **Plain** | ADS compiler and linker | Behaves the same, but nothing is in its old place |
 | **PC** | Modern MSVC | Behaves the same, but runs on Windows 10+ |
 
 ### Playing
 
 1. Start `BioShock 3D.exe`.
 2. The first time, drag your `bio3d.mod` onto the window or choose it. The game's other files (`bio3d.idx` and `bio1.dat` to `bio7.dat`) have to be in the same folder as it.
-3. The files are copied into `assets`, and from then on the game starts right away.
+3. The files are automatically copied into `assets`, and from then on the game starts right away.
 
 Saved games go in `saves` and the options in `settings.ini`, next to the program. If nothing can be written there, all of it goes in your own AppData folder. The exe holds none of the game's files, so it is distributable.
 
@@ -39,11 +39,11 @@ Saved games go in `saves` and the options in `settings.ini`, next to the program
 In the options you can change the window, the resolution, the field of view and the volume while you play.
 
 - The framerate is fixed. The game is locked to 15 fps as it would be on mobile phones of the era; much game code must be rewritten to make it framerate-independent.
-- In landscape mode, some backgrounds are stretched or repeated to fill the screen; the game was originally meant for vertical phone screens.
+- In landscape mode some backgrounds are stretched or repeated to fill the screen; the game was originally meant for vertical phone screens.
 
 ### Building
 
-You need CMake 3.21 or newer (4.2 or newer for Visual Studio 2026) and the Visual Studio 2026 build tools with C++. Get SDL and Dear ImGui first:
+You need CMake 4.2 or newer and the Visual Studio 2026 build tools with C++. Make sure to clone recursively or init submodules if you didn't (needed for SDL and imgui).
 
 ```
 git submodule update --init
@@ -57,13 +57,13 @@ It's Win32 because the game keeps addresses in 32-bit numbers. There's a `linux`
 
 ### How it works
 
-- `pc/phone.cpp` does what the phone did: files, timers, pictures, sound and keys.
+- `pc/phone.cpp` simulates the phone environment: files, timers, pictures, sound and keys.
 - `pc/view.cpp` fits the phone's screen of 240 by 320 into a window of any shape.
 - `pc/bridge.h` and `pc/method_tables.cpp` let today's compilers call the game's methods by their place in the original's tables.
 - `pc/routines.cpp` has the small routines that have no source in `src/`.
 - `pc/game_data.h` stands for the game's constants, which are read from your `bio3d.mod` when the game starts.
 - In `src/`, everything for the PC is inside `#ifdef PC`. Most of it keeps variables side by side that the game reads past the end of.
-- `pc/speech.cpp` decodes the sound effects, written from the public standard TIA/EIA/IS-733. `pc/music.cpp` plays the MIDI music with simple instruments of its own, so it won't sound just like any one phone.
+- `pc/speech.cpp` decodes the sound effects, written from the public standard TIA/EIA/IS-733. `pc/music.cpp` plays the MIDI music; note that the MIDI instruments were supplied by the phone, so it may not sound exactly as you remember with your PC's MIDI instruments.
 
 ## Building the phone version
 
