@@ -1,3 +1,4 @@
 BasedOnStyle: LLVM
 ColumnLimit: 120
 SortIncludes: Never
+BreakStringLiterals: false
